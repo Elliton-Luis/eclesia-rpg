@@ -4,6 +4,11 @@ export const SHOP = {
     cost: () => 150,
     effect: (g, p) => { p.grantFulmen(1); }
   },
+  pao: {
+    name: 'Pão', desc: 'Pão de trigo humilde: recupera 30 de vida ao ser comido (hotbar) ou é doado em obras de caridade. Cada unidade vale para a jornada atual — começa zerada em qualquer nova partida.',
+    cost: () => 20,
+    effect: (g, p) => { p.grantPao(1); }
+  },
   potion: {
     name: 'Poção de Cura', desc: 'Recupera 60% da vida máxima.',
     cost: n => 30 + n * 12,

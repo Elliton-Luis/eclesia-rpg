@@ -67,7 +67,8 @@ export const inventory = {
 
   hotbarHtml(p) {
     let html = '';
-    for (let i = 0; i < HOTBAR_SLOTS; i++) {
+    // Slot 0 é o ataque fixo (tecla "1"); começa em 1 para habilidades equipadas.
+    for (let i = 1; i < HOTBAR_SLOTS; i++) {
       const s = p.hotSkill(i);
       const color = s ? s.color : '#4a5468';
       html += `<div class="invslot${s ? '' : ' empty'}" data-slot="${i}" style="--c:${color}"${s ? ' draggable="true"' : ''}>
@@ -127,7 +128,7 @@ export const inventory = {
         <div class="sicon" style="background:${s.color}"></div>
         <div class="meta">
           <b>${s.name}</b>
-          <div class="stats">${this.statsHtml(p, s)}${s.id === 'fulmen_ruptor' ? `<span class="stat" data-tip="Unidades de Fulmen Ruptor desta jornada.">Estoque ${p.fulmen}</span>` : ''}</div>
+          <div class="stats">${this.statsHtml(p, s)}${s.id === 'fulmen_ruptor' ? `<span class="stat" data-tip="Unidades de Fulmen Ruptor desta jornada.">Estoque ${p.fulmen}</span>` : ''}${s.id === 'pao' ? `<span class="stat" data-tip="Pães desta jornada: curam 30 de vida ou são doados em obras de caridade.">Estoque ${p.paos || 0}</span>` : ''}</div>
           <div class="desc">${s.desc}</div>
         </div>
         <div class="side">${tag}</div>
@@ -193,8 +194,8 @@ export const inventory = {
     const s = p.learnedSkill(this.invSel);
     if (!s) return '';
     const slot = p.findSlot(s.id);
-    const btns = KEY_LABELS.map((k, i) =>
-      `<button class="slotbtn" data-assign="${i}" title="Atribuir ao slot ${k}">${k}</button>`).join('');
+    const btns = KEY_LABELS.slice(1).map((k, i) =>
+      `<button class="slotbtn" data-assign="${i + 1}" title="Atribuir ao slot ${k}">${k}</button>`).join('');
     return `<div class="assignbar">
       <span class="lbl">Atribuir «${s.name}» ao slot:</span>${btns}
       ${slot !== -1 ? `<button class="btn ghost min" data-remove="1">Remover (slot ${KEY_LABELS[slot]})</button>` : ''}

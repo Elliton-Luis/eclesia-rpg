@@ -317,5 +317,16 @@ export function greetingFor(npc, g) {
   if (!def || npc.kind === 'talk') return '';
   const stage = stageFor(npc, g);
   const casta = g.player ? g.player.sub.casta : null;
-  return stageText(stage, casta);
+  const base = stageText(stage, casta);
+  // Obras de Caridade: a fama bondosa antecipa o benefício das boas obras.
+  // Faixas: 1-9 simpática; 10+ receptiva.
+  const c = g.stats ? (g.stats.charity || 0) : 0;
+  let warm = '';
+  if (c >= 10) warm = 'Vossa fama de generoso corre à frente dos vossos passos.';
+  else if (c >= 1) warm = 'Andam dizendo na vila que vós não passais de larga mão ao próximo.';
+  if (warm) {
+    const sep = base ? ' ' : '';
+    return `«${warm}»${base ? ` — «${base}»` : sep}`;
+  }
+  return base;
 }

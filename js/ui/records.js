@@ -22,6 +22,7 @@ export const records = {
       if (rec.bestDeaths === undefined || s.deaths < rec.bestDeaths) { rec.bestDeaths = s.deaths; newBest.push('Poucas mortes'); }
       if (!rec.bestDmgDealt || s.dmgDealt > rec.bestDmgDealt) { rec.bestDmgDealt = s.dmgDealt; newBest.push('Dano causado'); }
       if (!rec.bestExploration || s.exploration > rec.bestExploration) { rec.bestExploration = s.exploration; newBest.push('Exploração'); }
+      if (!rec.bestCharity || (s.charity || 0) > rec.bestCharity) { rec.bestCharity = s.charity || 0; newBest.push('Caridade'); }
       this.newRecords = newBest;
       // Snapshot completo da jornada vitoriosa, exibida nos recordes locais.
       rec.lastRun = {
@@ -37,6 +38,7 @@ export const records = {
         maxCombo: s.maxCombo,
         powerups: s.powerups,
         exploration: s.exploration,
+        charity: s.charity || 0,
         weaponTier: this.player.weapon.tier,
         date: new Date().toLocaleString('pt-BR')
       };
@@ -98,6 +100,7 @@ export const records = {
       <div class="resc"><span>Nível da arma</span><b>+${this.player.weapon.tier}</b></div>
       <div class="resc"><span>Power-ups</span><b>${s.powerups}</b></div>
       <div class="resc"><span>Exploração</span><b>${s.exploration} zonas</b></div>
+      <div class="resc"><span>Caridade</span><b>🕊 ${s.charity || 0} pts</b></div>
     </div>
     <div class="timePlayed">TEMPO JOGADO: <b>${this.formatTime(s.time)}</b></div>
     <div class="finalScore">PONTUAÇÃO: <span style="color:${cls.accent}">${sc}</span></div>`;
@@ -142,6 +145,7 @@ export const records = {
       if (rec.bestDeaths !== undefined) html += `<div class="resc"><span>Menos mortes</span><b>${rec.bestDeaths}</b></div>`;
       if (rec.bestDmgDealt) html += `<div class="resc"><span>Mais dano causado</span><b>${rec.bestDmgDealt}</b></div>`;
       if (rec.bestExploration) html += `<div class="resc"><span>Mais exploração</span><b>${rec.bestExploration} zonas</b></div>`;
+      if (rec.bestCharity) html += `<div class="resc"><span>Maior Caridade</span><b>🕊 ${rec.bestCharity} pts</b></div>`;
       if (rec.wins) html += `<div class="resc"><span>Zeramentos</span><b>${rec.wins}</b></div>`;
       html += `</div>`;
       html += `<div class="recclass"><h3>Melhor por classe</h3>`;

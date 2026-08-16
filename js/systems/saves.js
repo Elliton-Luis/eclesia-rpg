@@ -84,7 +84,7 @@ export const saves = {
       subId: p.sub.id,
       x: p.x, y: p.y, hp: p.hp, maxHp: p.maxHp,
       spd: p.spd, str: p.str, int: p.int,
-      gold: p.gold, fulmen: p.fulmen,
+      gold: p.gold, fulmen: p.fulmen, paos: p.paos,
       atkSpd: p.atkSpd, facing: p.facing,
       weapon: JSON.parse(JSON.stringify(p.weapon)),
       status: JSON.parse(JSON.stringify(p.status)),
@@ -194,6 +194,7 @@ export const saves = {
     p.int = this._num(pl.int, p.int);
     p.gold = this._num(pl.gold, p.gold);
     p.fulmen = this._num(pl.fulmen, p.fulmen);
+    p.paos = this._num(pl.paos, p.paos);
     p.atkSpd = this._num(pl.atkSpd, p.atkSpd);
     if (typeof pl.facing === 'number') p.facing = pl.facing;
     if (pl.weapon && typeof pl.weapon.tier === 'number') p.weapon = Object.assign({}, p.weapon, pl.weapon);

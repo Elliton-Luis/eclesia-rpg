@@ -196,7 +196,13 @@ export const combat = {
     const p = this.player;
     const w = p.weapon.dmg;
     const stat = type === T.PHYS ? p.str : p.int;
-    return Math.round((w + stat * 0.7) * mult * (1 + (p.status.dmg || 0)));
+    // Obras de Caridade: a casta Clero amplia o dano mágico/sagrado conforme a
+    // Caridade acumulada na jornada (+4% por 5 pts, teto +40%).
+    let bonus = 1;
+    if (p.sub.casta === 'clero' && (type === T.HOLY || type === T.MAGIC)) {
+      bonus += this.charityBonus();
+    }
+    return Math.round((w + stat * 0.7) * mult * (1 + (p.status.dmg || 0)) * bonus);
   },
 
   shootPlayer(mult, atk) {
@@ -529,6 +535,7 @@ export const combat = {
       case 'beam': this.beam(b); break;
       case 'supreme': this.useSupreme(); break;
       case 'fulmen': this.useFulmen(); break;
+      case 'pao': this.usePao(); break;
     }
   },
 

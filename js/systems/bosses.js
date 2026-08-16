@@ -47,6 +47,8 @@ export const bosses = {
     this.stats.kills++;
     if (!this.stats.killsByType) this.stats.killsByType = {};
     this.stats.killsByType[d.id] = (this.stats.killsByType[d.id] || 0) + 1;
+    // Obras de Caridade: morte próxima conta para a defesa da refugiada.
+    this.onCharityKill(m);
     this.addGoal(m);
     if (d.boss) {
       this.stats.bosses++;

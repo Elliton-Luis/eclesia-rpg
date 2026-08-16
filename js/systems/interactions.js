@@ -55,6 +55,8 @@ export const interactions = {
       this.doAnjo(npc);
     } else if (npc.kind === 'talk') {
       this.doTalk(npc);
+    } else if (npc.kind === 'charity') {
+      this.doCharity(npc);
     } else if (npc.kind === 'seal') {
       this.trySeal(npc);
     }

@@ -4,16 +4,8 @@ import { HOTBAR_SLOTS } from '../data/constants.js';
 import { byId } from '../dom.js';
 
 export const hud = {
-  // Hotbar de HOTBAR_SLOTS slots (rótulos 1–0, em ordem). Cada slot abriga uma
-  // habilidade equipada; a seleção é por scroll e a ativação por clique esquerdo.
-  // O ataque padrão é um slot EXTRA ("offhand", índice ATK_INDEX) que participa
-  // do mesmo ciclo de scroll: scroll até ele e clique para atacar — sem precisar
-  // da tecla J.
   HOTBAR_SLOTS,
-
-  // Índice do slot "offhand" do ataque padrão no ciclo de scroll da Hotbar.
-  ATK_INDEX: HOTBAR_SLOTS,
-
+  // Ataque principal no slot 0 (tecla "1"). Não há mais slot "offhand".
   SKILL_KEYS: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
 
   skillKey(i) {
@@ -27,23 +19,16 @@ export const hud = {
     bar.innerHTML = '';
     this.skillEls = [];
     if (this.hotSel === undefined) this.hotSel = 0;
-    this.hotSel = clamp(this.hotSel, 0, this.ATK_INDEX);
-    // Ataque padrão em slot próprio ("offhand"), à esquerda da Hotbar: entra no
-    // ciclo de scroll junto com os slots 1–0. Clicar nele seleciona E ataca.
-    const atk = document.createElement('div');
-    atk.className = 'skill atkslot';
-    atk.dataset.slot = 'atk';
-    atk.title = 'Ataque padrão — selecione com o scroll e clique para atacar';
-    atk.innerHTML = `<span class="skey">A</span><span class="sicon atkIcon">⚔</span><span class="sname" id="atkName"></span><div class="cdfill"></div><div class="cdnum"></div>`;
-    atk.onclick = () => { if (this.state === 'play') { this.selectHot(this.ATK_INDEX); this.doAttack(); } };
-    bar.appendChild(atk);
-    this.atkEl = atk;
+    this.hotSel = clamp(this.hotSel, 0, HOTBAR_SLOTS - 1);
     for (let i = 0; i < HOTBAR_SLOTS; i++) {
       const d = document.createElement('div');
       d.className = 'skill hotslot';
       d.dataset.slot = String(i);
-      d.innerHTML = `<span class="skey">${this.skillKey(i)}</span><span class="sicon"></span><span class="sname"></span><div class="cdfill"></div><div class="cdnum"></div>`;
-      d.onclick = () => { if (this.state === 'play') this.selectHot(i); };
+      const isAttack = i === 0;
+      const keyLabel = isAttack ? 'A' : this.skillKey(i);
+      const iconClass = isAttack ? 'atkIcon' : '';
+      d.innerHTML = `<span class="skey">${keyLabel}</span><span class="sicon ${iconClass}">${isAttack ? '⚔' : ''}</span><span class="sname"${isAttack ? ' id="atkName"' : ''}></span><div class="cdfill"></div><div class="cdnum"></div>`;
+      d.onclick = () => { if (this.state === 'play') { this.selectHot(i); if (isAttack) this.doAttack(); } };
       bar.appendChild(d);
       this.skillEls.push(d);
     }
@@ -51,22 +36,20 @@ export const hud = {
   },
 
   selectHot(i) {
-    this.hotSel = clamp(i, 0, this.ATK_INDEX);
+    this.hotSel = clamp(i, 0, HOTBAR_SLOTS - 1);
     this.hudSlots();
   },
 
   scrollHot(dir) {
-    this.selectHot((this.hotSel + dir + HOTBAR_SLOTS + 1) % (HOTBAR_SLOTS + 1));
+    this.selectHot((this.hotSel + dir + HOTBAR_SLOTS) % HOTBAR_SLOTS);
   },
 
-  // Ativa o slot i (usado pelo clique esquerdo sobre o slot selecionado). O
-  // índice ATK_INDEX equivale ao slot "offhand" do ataque padrão: nada a lançar,
-  // apenas o ataque básico na direção da mira.
+  // Ativa o slot i. Slot 0 = ataque principal (tecla "1").
   useSlot(i) {
-    if (i < 0 || i > this.ATK_INDEX) return;
+    if (i < 0 || i >= HOTBAR_SLOTS) return;
     this.selectHot(i);
     if (this.state !== 'play') return;
-    if (i === this.ATK_INDEX) { this.doAttack(); return; }
+    if (i === 0) { this.doAttack(); return; }
     const s = this.player.hotSkill(i);
     if (s) this.castSkillId(s.id);
     else this.banner('Slot vazio — selecione outro com o scroll.', '#9aa0ab', 1.2);
@@ -117,48 +100,53 @@ export const hud = {
   hudSlots() {
     const p = this.player;
     if (!p) return;
-    if (this.atkEl) {
-      const el = this.atkEl;
-      const atkSel = (this.hotSel || 0) === this.ATK_INDEX;
-      el.classList.toggle('selected', atkSel);
-      const w = p.weapon;
-      const col = w.color || '#ffb020';
-      el.style.setProperty('--c', col);
-      const ic = el.querySelector('.sicon');
-      const nm = el.querySelector('.sname');
-      const cf = el.querySelector('.cdfill');
-      if (ic) ic.style.background = col;
-      if (nm) { nm.textContent = w.name + ' +' + w.tier + ' (dano ' + w.dmg + ')'; nm.style.color = '#fff'; }
-      if (cf) cf.style.height = '0%';
-      // Esmaece quando não está selecionada (mas continua visível para o scroll).
-      el.style.opacity = atkSel ? '' : '0.55';
-    }
     if (!this.skillEls) return;
     for (let i = 0; i < HOTBAR_SLOTS; i++) {
       const el = this.skillEls[i];
       if (!el) continue;
       const s = p.hotSkill(i);
-      el.classList.toggle('selected', i === (this.hotSel || 0));
-      const ic = el.querySelector('.sicon');
-      const nm = el.querySelector('.sname');
-      const cf = el.querySelector('.cdfill');
-      const cn = el.querySelector('.cdnum');
+      const isAttack = i === 0;
+      const atkSel = (this.hotSel || 0) === 0;
+      if (!s && isAttack) {
+        const w = p.weapon;
+        const col = w.color || '#ffb020';
+        el.style.setProperty('--c', col);
+        const ic = el.querySelector('.sicon');
+        const nm = el.querySelector('.sname');
+        const cf = el.querySelector('.cdfill');
+        if (ic) ic.style.background = col;
+        if (nm) { nm.textContent = w.name + ' +' + w.tier + ' (dano ' + w.dmg + ')'; nm.style.color = '#fff'; }
+        if (cf) cf.style.height = '0%';
+        el.classList.toggle('selected', atkSel);
+        el.style.opacity = atkSel ? '' : '0.55';
+        continue;
+      }
       if (!s) {
         el.style.setProperty('--c', '#4a5468');
+        const ic = el.querySelector('.sicon');
+        const nm = el.querySelector('.sname');
+        const cf = el.querySelector('.cdfill');
+        const cn = el.querySelector('.cdnum');
         ic.style.background = 'rgba(255,255,255,0.08)';
         nm.textContent = 'vazio';
         cf.style.height = '0%';
         cn.textContent = '';
         el.style.opacity = '';
+        el.classList.toggle('selected', i === (this.hotSel || 0));
         continue;
       }
       el.style.setProperty('--c', s.color);
+      const ic = el.querySelector('.sicon');
+      const nm = el.querySelector('.sname');
+      const cf = el.querySelector('.cdfill');
+      const cn = el.querySelector('.cdnum');
       ic.style.background = s.color;
       nm.textContent = s.name;
       el.style.opacity = '';
-      // Bênção Suprema consumida: o orbe esmaece para mostrar que não há mais uso.
+      el.classList.toggle('selected', i === (this.hotSel || 0));
       if (s.bless === 'supreme') el.style.opacity = p.supremeUses > 0 ? '' : '0.4';
       if (s.bless === 'fulmen') el.style.opacity = p.fulmen > 0 ? '' : '0.4';
+      if (s.bless === 'pao') el.style.opacity = p.paos > 0 ? '' : '0.4';
       const cd = p.cd[s.id] || 0;
       const mx = s.cd || 1;
       const f = clamp(cd / mx, 0, 1);
@@ -175,6 +163,8 @@ export const hud = {
     byId('goldval').textContent = p.gold;
     byId('fulmenval').textContent = p.fulmen;
     byId('fulmenTips').textContent = p.fulmen;
+    const chEl = byId('charityval');
+    if (chEl) chEl.textContent = this.statsCharity();
     byId('st_vida').textContent = p.maxHp;
     byId('st_vel').textContent = p.spd;
     byId('st_for').textContent = p.str;

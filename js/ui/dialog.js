@@ -95,7 +95,9 @@ doTalk(npc) {
     }
     const relLine = hasRel && relStage ? (relStage.text && relStage.text[casta]) || relStage.text : '';
     const spoken = hasRel && relLine ? relLine : finalLine;
-    this.showDialog(npc.name, `"${spoken}"${relLabelTag}`, extra + '<button class="btn ghost" id="dlgOk">Continuar</button>');
+    // Comentário cínico quando a Caridade é alta mas só de confissão (sem obras).
+    const cynic = this.charityCynic();
+    this.showDialog(npc.name, `"${spoken}"${relLabelTag}${cynic ? `<div class="cynicline">${cynic}</div>` : ''}`, extra + '<button class="btn ghost" id="dlgOk">Continuar</button>');
     byId('dlgOk').onclick = () => this.closeDialog();
     if (extra) {
       const btn = byId('dlgEvent');
@@ -187,6 +189,8 @@ doTalk(npc) {
     this.sfx.heal();
     this.sfx.upgrade();
     this.discoverLore('clero', 'confissao');
+    // Obras de Caridade: toda Confissão concedida soma +1 de Caridade na jornada.
+    if (this.stats) this.grantCharity(1);
     this.showDialog('⛪ Confissão Aceita', '"Que a luz do Senhor vos cubra, filho."<div class="confessTag">+10 de vida · +2 inteligência · dano +35% (temporário)</div>' + (npc.id === 'bispo_central' ? '<div class="confessTag">+15% Fé temporária</div>' : ''), '<button class="btn" id="dlgOk2">Amém</button>');
     byId('dlgOk2').onclick = () => this.closeDialog();
     this.hud();

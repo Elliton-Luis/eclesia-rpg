@@ -1,6 +1,7 @@
 import { T, RUN, HOTBAR_SLOTS } from '../data/constants.js';
 import { rand, clamp } from '../data/utils.js';
 import { BLESSINGS } from '../data/blessings.js';
+import { PAO } from '../data/charity.js';
 import { RELICS, MAX_RELICS } from '../data/relics.js';
 import { Particle } from './effects.js';
 
@@ -35,6 +36,7 @@ export class Player {
     this.weapon = Object.assign({}, sub.weapon, { tier: 0, dmg: sub.weapon.base });
     this.gold = 0;
     this.fulmen = 0;
+    this.paos = 0;
     this.vx = 0;
     this.vy = 0;
     this.facing = 1;
@@ -80,8 +82,9 @@ export class Player {
     this.hotKeys = new Array(HOTBAR_SLOTS).fill(null);
     this.atkSpd = 0; // +0.1 por nível de treino de reflexos
     this.sub.skills.forEach(s => { this.cd[s.id] = 0; });
-    // As duas habilidades base da classe já iniciam equipadas nos primeiros slots.
-    this.sub.skills.forEach((s, i) => { if (i < HOTBAR_SLOTS) this.hotKeys[i] = s.id; });
+    // As duas habilidades base da classe iniciam equipadas a partir do slot 2 (índice 1),
+// pois o slot 1 (índice 0) é fixo para o ataque principal.
+    this.sub.skills.forEach((s, i) => { if (i + 1 < HOTBAR_SLOTS) this.hotKeys[i + 1] = s.id; });
   }
 
   allSkills() {
@@ -117,6 +120,15 @@ export class Player {
     if (n <= 0 || this.learnedSkill('fulmen_ruptor')) return;
     this.blessings.push(Object.assign({}, BLESSINGS.fulmen_ruptor));
     this.tryEquip('fulmen_ruptor');
+  }
+
+  // Garante o item Pão (Obras de Caridade), análogo ao Fulmen: compra no
+  // Vendedor de uma unidade da jornada e equipa na hotbar quando necessário.
+  grantPao(n) {
+    this.paos += n;
+    if (n <= 0 || this.learnedSkill('pao')) return;
+    this.blessings.push(Object.assign({}, PAO));
+    this.tryEquip('pao');
   }
 
   // A classe do personagem pode usar a relíquia? 'all' libera para todos;
@@ -193,18 +205,19 @@ export class Player {
     return this.learnedSkill(this.hotKeys[i]);
   }
 
-  // Equipa a habilidade no primeiro slot livre; retorna false se a hotbar
-  // estiver cheia (a restrição de equipamento fica somente na hotbar).
+  // Equipa a habilidade no primeiro slot livre (a partir do slot 2 / índice 1,
+// pois o slot 1 / índice 0 é fixo para o ataque principal); retorna false se
+// a hotbar estiver cheia.
   tryEquip(id) {
     if (!this.learnedSkill(id) || this.findSlot(id) !== -1) return true;
-    for (let i = 0; i < this.hotKeys.length; i++) {
+    for (let i = 1; i < this.hotKeys.length; i++) {
       if (!this.hotKeys[i]) { this.hotKeys[i] = id; return true; }
     }
     return false;
   }
 
   equipSkill(id, slot) {
-    if (slot < 0 || slot >= this.hotKeys.length) return;
+    if (slot <= 0 || slot >= this.hotKeys.length) return; // slot 0 reservado p/ ataque
     if (!this.learnedSkill(id)) return;
     // Garante que nunca haja a mesma habilidade duplicada em dois slots.
     for (let i = 0; i < this.hotKeys.length; i++) {

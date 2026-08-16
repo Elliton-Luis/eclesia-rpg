@@ -25,6 +25,7 @@ import { enemyCombat } from './systems/enemy-combat.js';
 import { bosses } from './systems/bosses.js';
 import { progression } from './systems/progression.js';
 import { saves } from './systems/saves.js';
+import { charity } from './systems/charity.js';
 import { sfx } from './systems/audio.js';
 
 const GAME = {
@@ -80,7 +81,7 @@ const GAME = {
   comboT: 0,
   visited: {},
   defeatedBosses: {},
-  stats: { time: 0, kills: 0, bosses: 0, deaths: 0, dmgDealt: 0, dmgTaken: 0, maxCombo: 0, powerups: 0, exploration: 0 },
+  stats: { time: 0, kills: 0, bosses: 0, deaths: 0, dmgDealt: 0, dmgTaken: 0, maxCombo: 0, powerups: 0, exploration: 0, charity: 0, charitySolved: 0, breadDonated: 0 },
   // --- Sistema de salvamento ---
   saveSlot: 1,
   _lastAuto: 0,
@@ -107,8 +108,11 @@ const GAME = {
     this.indoorNames = {};
     REGIONS.forEach(r => { if (r.indoor) this.indoorNames[r.name] = true; });
 
+    // Obras de Caridade: NPCs carregados com o mundo (mesmo pipeline de saves).
+    this.spawnCharityNpcs();
+
     window.addEventListener('keydown', e => this.keydown(e));
-    window.addEventListener('keyup', e => { this.keys[e.code] = false; if (e.code === 'KeyJ' || e.code === 'KeyX') this.attackHeld = false; if (e.code === 'KeyP' || e.code === 'KeyM') {} });
+    window.addEventListener('keyup', e => { this.keys[e.code] = false; if (e.code === 'Digit1' || e.code === 'KeyX') this.attackHeld = false; if (e.code === 'KeyP' || e.code === 'KeyM') {} });
     this.canvas.addEventListener('mousemove', e => this.mousemove(e));
     this.canvas.addEventListener('mousedown', e => this.mousedown(e));
     // Rodinha do mouse: seleciona os slots da Hotbar ciclicamente. Scroll para
@@ -221,7 +225,7 @@ const GAME = {
     this.defeatedBosses = {};
     this.progressLevel = 0;
     this.auraT = 0;
-    this.stats = { time: 0, kills: 0, bosses: 0, deaths: 0, dmgDealt: 0, dmgTaken: 0, maxCombo: 0, powerups: 0, exploration: 0, killsByType: {} };
+    this.stats = { time: 0, kills: 0, bosses: 0, deaths: 0, dmgDealt: 0, dmgTaken: 0, maxCombo: 0, powerups: 0, exploration: 0, killsByType: {}, charity: 0, charitySolved: 0, breadDonated: 0 };
     this.newRecords = [];
     this.zoneId = '';
     this.hotSel = 0;
@@ -363,6 +367,9 @@ const GAME = {
     // Nova lógica: aura da Igreja Central protege a cidade
     this.churchAura();
 
+    // Obras de Caridade: hazard de proximidade e contador de escolta.
+    this.charityTick(dt);
+
     this.checkZone();
 
     this.shake = Math.max(0, this.shake - dt * 30);
@@ -500,28 +507,31 @@ churchAura() {
       return; // ignore qualquer outra tecla de jogo durante overlays
     }
 
-    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyJ', 'KeyF', 'KeyE', 'KeyP', 'KeyX', 'KeyM', 'KeyH', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'].includes(e.code)) e.preventDefault();
     this.keys[e.code] = true;
     this.sfx.unlock();
 
     if (this.state === 'play') {
-      if (e.code === 'KeyJ' || e.code === 'KeyX') { this.attackHeld = true; this.doAttack(); }
+      if (e.code === 'Digit1') { this.attackHeld = true; this.useSlot(0); }
+      if (e.code === 'KeyX') { this.attackHeld = true; this.doAttack(); }
       if (e.code === 'KeyF') this.tryInteract();
       if (e.code === 'KeyE') this.useFulmen();
+      if (e.code === 'KeyI') this.openInventory();
       if (e.code === 'KeyP') this.pause(true);
       if (e.code === 'KeyM') this.toggleMute();
-      if (e.code === 'KeyI') this.openInventory();
       if (e.code === 'KeyH') this.useSupremeKey();
       // F5 abre o menu de salvamento (escolher o slot) e F9 continua o slot atual.
       if (e.code === 'F5') { e.preventDefault(); this.openSaveMenu(); return; }
       if (e.code === 'F9') { e.preventDefault(); this.loadGame(this.saveSlot || 1); return; }
       // O também abre o menu de salvamento dentro do jogo.
       if (e.code === 'KeyO') { e.preventDefault(); this.openSaveMenu(); return; }
-      // Teclas 1–9 e 0 apenas SELECIONAM o slot correspondente (não ativam o
-      // efeito): a ativação é pelo clique esquerdo sobre o slot selecionado.
+      // Teclas 2–9 e 0 selecionam o slot; tecla "1" (Digit1) ativa o ataque principal.
       if (e.code.indexOf('Digit') === 0) {
-        const n = e.code === 'Digit0' ? 10 : parseInt(e.code.slice(5), 10);
-        if (n >= 1 && n <= this.HOTBAR_SLOTS) this.selectHot(n - 1);
+        if (e.code === 'Digit1') {
+          this.useSlot(0);
+        } else {
+          const n = e.code === 'Digit0' ? 10 : parseInt(e.code.slice(5), 10);
+          if (n >= 2 && n <= this.HOTBAR_SLOTS) this.selectHot(n - 1);
+        }
       }
     } else if (this.state === 'paused') {
       if (e.code === 'KeyP' || e.code === 'Escape') this.pause(false);
@@ -555,9 +565,7 @@ churchAura() {
     this.aim.y = this.mouse.y + this.cam.y;
     this.sfx.unlock();
     // Botão esquerdo do mouse = ativar o slot atualmente selecionado na Hotbar
-    // (seleção feita pelo scroll). O ataque padrão é um slot "offhand" próprio
-    // (ATK_INDEX) dentro do mesmo ciclo de scroll — scrolle até ele e clique.
-    // A tecla J continua funcionando como atalho de teclado.
+    // (seleção feita pelo scroll). Slot 0 (tecla "1") = ataque principal.
     if (this.state === 'play') this.useSlot(this.hotSel);
   },
 
@@ -582,6 +590,6 @@ churchAura() {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, dialog, buildings, shops, records, inventory, cheats, interactions, combat, effects, render, playerDamage, enemyCombat, bosses, progression, saves);
+Object.assign(GAME, menu, hud, dialog, buildings, shops, records, inventory, cheats, interactions, combat, effects, render, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

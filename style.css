@@ -823,6 +823,17 @@ html, body {
   color: #ffe66d; 
   text-align: left;
 }
+.cynicline {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(90,100,120,0.15);
+  border: 1px dashed rgba(160,175,195,0.35);
+  border-radius: 6px;
+  font-size: 12px;
+  font-style: italic;
+  color: #b8c4d4;
+  text-align: left;
+}
 .introText p { margin: 8px 0; font-size: 15px; line-height: 1.5; text-align: left; }
 .endingMsg { text-align: center; line-height: 1.5; }
 
