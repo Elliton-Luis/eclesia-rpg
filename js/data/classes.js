@@ -16,9 +16,9 @@ export const SUBCLASSES = {
     attack: { kind: 'aura', dmg: 1.15, type: T.HOLY, radius: 150, cd: 0.7, color: '#fff3b0' },
     aura: { radius: 95, dmg: 0.4, tick: 0.6 },
     skills: [
-      { id: 'confession', name: 'Confissão', key: 'Q', cd: 9, color: '#ffe66d',
-        desc: 'O Padre se recolhe espiritualmente: imune a qualquer dano por 10s.',
-        immune: 10 },
+      { id: 'confession', name: 'Confissão', key: 'Q', cd: 20, color: '#ffe66d',
+        desc: 'O Padre se recolhe espiritualmente: imune a qualquer dano por 5s.',
+        immune: 5 },
       { id: 'uncao', name: 'Unção dos Enfermos', key: 'E', cd: 22, color: '#ffd27f',
         desc: 'Cura 100% da vida e aumenta o dano em 30% por 15s.',
         heal: 1.0, dmg: 0.30, dur: 15 }

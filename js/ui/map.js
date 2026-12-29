@@ -2,6 +2,7 @@ import { SURFACE_H, TILE } from '../data/constants.js';
 import { DUNGEONS } from '../data/dungeons.js';
 import { bossesOnMap, isMapMark, knowledgeOf, MAP_CHESTS, MAP_PLACES, MAP_REGIONS } from '../data/map.js';
 import { MONSTERS } from '../data/monsters.js';
+import { dungeonAt } from '../systems/hunt.js';
 import { byId } from '../dom.js';
 import { drawBossMark, drawChestMark, drawHero, drawPaper, drawPlace, drawRegion, drawRegionName, SHEET, writtenAreas } from '../sprites/map-sheet.js';
 
@@ -71,6 +72,6 @@ export const paperMap = {
   heroOnMap() {
     const x = this.player.x / TILE, y = this.player.y / TILE;
     if (y < SURFACE_H) return { x, y };
-    return DUNGEONS.find(d => x >= d.x && x < d.x + d.w).gate;
+    return (dungeonAt(this.player.x, this.player.y) || DUNGEONS[0]).gate;
   }
 };

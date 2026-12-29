@@ -44,6 +44,11 @@ import { progression } from './systems/progression.js';
 import { saves } from './systems/saves.js';
 import { charity } from './systems/charity.js';
 import { sfx } from './systems/audio.js';
+import { graces, newGrace } from './systems/graces.js';
+import { hunt } from './systems/hunt.js';
+import { bossArts } from './systems/boss-arts.js';
+import { spoils } from './systems/spoils.js';
+import { DEV } from './dev.js';
 
 const MAX_STEP = 1 / 30;
 const MAX_FRAME = 0.1;
@@ -71,6 +76,8 @@ const GAME = {
   texts: [],
   pickups: [],
   rings: [],
+  marks: [],       // avisos dos golpes no chão
+  grace: newGrace(),
   delayed: [],
   npcs: [],
   zones: [],
@@ -140,6 +147,7 @@ const GAME = {
     keepPanelsOnScreen();
 
     byId('btnRespawn').onclick = () => this.respawn();
+    document.body.classList.toggle('dev', DEV);
     byId('btnCheats').onclick = () => this.toggleCheatMenu();
     byId('btnRecords').onclick = () => this.showRecords();
     byId('btnSaves').onclick = () => this.openSaveMenu();
@@ -173,6 +181,9 @@ const GAME = {
     this.texts = [];
     this.pickups = [];
     this.rings = [];
+    this.marks = [];
+    this.grace = newGrace();
+    this.dungeon = this.field = null;
     this.churchRing = false;
     this.delayed = [];
     this.shopN = {};
@@ -327,6 +338,8 @@ const GAME = {
     const au = p.sub.aura;
     if (au && !p.dying) this.tickAura(dt);
 
+    this.huntTick(dt);
+    this.emberTick(dt);
     for (const m of this.monsters) m.update(dt, this);
     this.monsters = this.monsters.filter(m => !m.dead && !this.isAbandonedMinion(m));
     this.bossesActive = this.bossesActive.filter(m => !m.dead);
@@ -350,6 +363,8 @@ const GAME = {
     this.texts = this.texts.filter(tx => tx.life > 0);
     for (const r of this.rings) r.update(dt);
     this.rings = this.rings.filter(r => r.life > 0);
+    for (const mark of this.marks) mark.life -= dt;
+    this.marks = this.marks.filter(mark => mark.life > 0);
 
     this.npcs.forEach(n => { n.bobT += dt; });
 
@@ -397,7 +412,7 @@ const GAME = {
 
   toggleMute() {
     this.sfx.muted = !this.sfx.muted;
-    this.banner(this.sfx.muted ? 'Som desativado (M)' : 'Som ativado (M)', '#fff', 1);
+    this.banner(this.sfx.muted ? 'Som desativado (N)' : 'Som ativado (N)', '#fff', 1);
   },
 
   banner(msg, color, dur) {
@@ -411,6 +426,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, crystals, paperMap, collectionSystem, unlocks, tailor, wardrobe, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, crystals, paperMap, collectionSystem, unlocks, tailor, wardrobe, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity, graces, hunt, bossArts, spoils);
 
 export { GAME };

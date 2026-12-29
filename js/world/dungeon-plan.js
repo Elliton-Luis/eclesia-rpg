@@ -2,6 +2,7 @@ import { DUNGEONS, CRYSTAL_SITES } from '../data/dungeons.js';
 import { hash2 } from './noise.js';
 
 const VOID = 0, WALL = 1, FLOOR = 2, PATH = 3; // PATH nunca recebe obstáculo
+const HALF = 2; // metade da largura do corredor
 const plans = new Map();
 const chance = (x, y, k) => ((hash2(x * 31 + k * 101, y * 17 + k * 57) >>> 0) % 1000) / 1000;
 
@@ -23,11 +24,11 @@ function carveRoom(grid, d, [rx, ry, w, h]) {
   }
 }
 
-// Corredor de 3 tiles entre os centros das duas salas, em forma de L.
+// Corredor de 5 tiles entre os centros das duas salas, em forma de L.
 function carveCorridor(grid, d, a, b) {
   const mid = ([x, y, w, h]) => [x + (w >> 1), y + (h >> 1)];
   const [ax, ay] = mid(a), [bx, by] = mid(b);
-  const dig = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) grid[(y + dy) * d.w + x + dx] = PATH; };
+  const dig = (x, y) => { for (let dy = -HALF; dy <= HALF; dy++) for (let dx = -HALF; dx <= HALF; dx++) grid[(y + dy) * d.w + x + dx] = PATH; };
   for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) dig(x, ay);
   for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) dig(bx, y);
 }
@@ -61,7 +62,8 @@ export function dungeonTile(id, gx, gy) {
   if (cell === WALL) return 'v';
   if (isCrystalTile(gx, gy)) return 'M';
   const nearEntry = Math.hypot(gx - d.entry.x, gy - d.entry.y) < 4, nearBoss = Math.hypot(gx - d.bossAt.x, gy - d.bossAt.y) < ARENA_CLEAR;
-  if (cell === PATH || nearEntry || nearBoss) return 'c';
+  const nearVault = Math.hypot(gx - d.vaultAt.x, gy - d.vaultAt.y) < 3;
+  if (cell === PATH || nearEntry || nearBoss || nearVault) return 'c';
   const p = chance(gx, gy, 2);
   if (p < 0.045) return 'm';
   if (d.lava && p < 0.13) return 'l';

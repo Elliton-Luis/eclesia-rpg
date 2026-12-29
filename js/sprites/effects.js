@@ -1,5 +1,7 @@
 import { clamp } from '../data/utils.js';
 
+const TAIL = 0.05; // segundos de voo que o rastro mostra
+
 export function drawParticle(ctx, p) {
   const a = clamp(p.life / p.max, 0, 1);
   ctx.globalAlpha = a;
@@ -40,6 +42,14 @@ export function drawRing(ctx, r) {
 
 export function drawProjectile(ctx, p) {
   ctx.save();
+  ctx.globalAlpha = 0.4;
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = p.size * 1.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(p.x - p.vx * TAIL, p.y - p.vy * TAIL);
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
   ctx.translate(p.x, p.y);
   ctx.globalAlpha = 0.35;
   ctx.fillStyle = p.color;
@@ -51,6 +61,11 @@ export function drawProjectile(ctx, p) {
   ctx.beginPath();
   ctx.arc(0, 0, p.size, 0, 6.283);
   ctx.fill();
+  if (p.owner === 'enemy') { // tiro inimigo: contorno escuro, para a pessoa ver de longe
+    ctx.strokeStyle = '#1a0a10';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
   ctx.fillStyle = '#fff';
   ctx.globalAlpha = 0.85;
   ctx.beginPath();

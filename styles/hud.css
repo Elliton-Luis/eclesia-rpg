@@ -300,3 +300,13 @@ body:has(.overlay:not(.hidden)) #banner {
   letter-spacing: 1px;
   background: rgba(14, 9, 14, 0.9);
 }
+
+/* ---------- Graças ---------- */
+#gracebar { position: relative; height: 20px; margin-top: 7px; overflow: hidden; background: rgba(14, 7, 10, 0.6); border-radius: 3px; box-shadow: var(--carved); font-size: 12.5px; line-height: 20px; }
+#gracefill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#e8c25c, #a8741c); }
+#graceval { position: relative; color: #fff; font-weight: 700; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+#gracebar.ready { animation: grace-ready 1.1s ease-in-out infinite; }
+#gracebar.ready #gracefill { width: 100% !important; }
+@keyframes grace-ready { 50% { box-shadow: 0 0 14px #ffe08a; } }
+.dev-only { display: none; }
+body.dev .dev-only { display: revert; }

@@ -1,3 +1,4 @@
+import { graceNeed } from '../data/graces.js';
 import { clamp } from '../data/utils.js';
 import { BLESSINGS } from '../data/blessings.js';
 import { CASTAS } from '../data/classes.js';
@@ -198,6 +199,11 @@ export const hud = {
     setText(byId('weapon'), p.mw ? p.mw.name + ' (dano ' + p.weapon.dmg + ')' : p.weapon.name + ' +' + p.weapon.tier + ' (dano ' + p.weapon.dmg + ')');
     const lvEl = byId('lvlval');
     if (lvEl) setText(lvEl, this.progressLevel);
+
+    const { level, xp, offers } = this.grace;
+    setStyle(byId('gracefill'), 'width', Math.round(xp / graceNeed(level) * 100) + '%');
+    setText(byId('graceval'), offers.length ? `G: escolher graça (${offers.length})` : `Graça ${level}`);
+    byId('gracebar').classList.toggle('ready', offers.length > 0);
 
     this.hudSlots();
 

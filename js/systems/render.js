@@ -9,6 +9,7 @@ import { drawChest } from '../sprites/chests.js';
 import { drawGate } from '../sprites/gates.js';
 import { drawEvilCrystal } from '../sprites/crystals.js';
 import { CRYSTAL_SITES } from '../data/dungeons.js';
+import { drawDarkness, drawEliteAura, drawFx, drawMark } from '../sprites/fx.js';
 import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
 
@@ -85,8 +86,7 @@ export const render = {
 
     const inCave = this.indoorNames[this.zoneTitle];
     if (inCave) {
-      ctx.fillStyle = 'rgba(8,10,18,0.30)';
-      ctx.fillRect(cam.x, cam.y, this.cw, this.ch);
+      drawDarkness(ctx, cam, this.player);
     }
 
     // Culling por viewport: só desenha entidades visíveis (com margem de 64px
@@ -95,12 +95,14 @@ export const render = {
     const vx = cam.x - 64, vy = cam.y - 64, vw = this.cw + 128, vh = this.ch + 128;
     const vis = (x, y, pad) => x + pad >= vx && x - pad <= vx + vw && y + pad >= vy && y - pad <= vy + vh;
     for (const pk of this.pickups) if (vis(pk.x, pk.y, 20)) drawPickup(ctx, pk);
+    for (const mark of this.marks) drawMark(ctx, mark);
+    for (const m of this.monsters) if (m.elite && !m.dying && vis(m.x, m.y, m.w)) drawEliteAura(ctx, m, t);
     this.drawByDepth(ctx, t, vis);
     const focus = this.monsters.filter(m => m.isBoss);
     if (this.player) focus.push(this.player);
     drawCanopies(ctx, this.world, cam, t, this.pixelRatio, focus);
     for (const pr of this.projectiles) if (vis(pr.x, pr.y, pr.size + 6)) drawProjectile(ctx, pr);
-    for (const r of this.rings) if (vis(r.x, r.y, r.r + 10)) drawRing(ctx, r);
+    for (const r of this.rings) if (vis(r.x, r.y, r.r + 10)) (r.kind ? drawFx : drawRing)(ctx, r);
     for (const pa of this.particles) if (vis(pa.x, pa.y, pa.size + 4)) drawParticle(ctx, pa);
     for (const tx of this.texts) if (vis(tx.x, tx.y, 40)) drawFloatText(ctx, tx);
 

@@ -3,7 +3,7 @@ export const RUN = 1.55;
 
 export const T = { PHYS: 'phys', HOLY: 'holy', MAGIC: 'magic' };
 
-export const TYPE_MULT = { WEAK: 1.6, RESIST: 0.45 };
+export const TYPE_MULT = { WEAK: 1.6, RESIST: 0.45, BOSS_RESIST: 0.7 };
 
 // Aprendizado de habilidades é ilimitado; a restrição fica somente na hotbar
 // (até HOTBAR_SLOTS habilidades equipadas para uso rápido, teclas 1–0).
@@ -16,7 +16,7 @@ export const BLESSING_KEYS = ['B', 'G', 'U', 'V', 'N'];
 // --- Mundo: dados da geração procedural ---
 export const WORLD_W = 400;   // largura em tiles
 export const SURFACE_H = 240; // altura da superfície em tiles
-export const WORLD_H = 336;   // superfície + faixa das masmorras
+export const WORLD_H = 480;   // superfície + duas fileiras de masmorras
 export const ZOOM = 1.25;    // aproximação da câmera
 export const CHUNK = 16;      // tiles por lado de chunk
 // Barreira da Igreja Central, em unidades do mundo.

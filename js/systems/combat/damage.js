@@ -27,7 +27,8 @@ export const damage = {
   damageMonster(m, base, type, src) {
     if (m.dying || m.dead) return;
     const mult = m.weakMult(type);
-    let dmg = Math.max(1, Math.round(base * mult));
+    const crit = src === 'echo' ? 1 : this.rollCrit();
+    let dmg = Math.max(1, Math.round(base * mult * crit));
     if (m.shield > 0) {
       const absorbed = Math.min(m.shield, dmg);
       m.shield -= absorbed;
@@ -38,17 +39,19 @@ export const damage = {
     m.hp -= dmg;
     m.hitT = 0.12;
     this.stats.dmgDealt += dmg;
-    const p = this.player, leech = p.giftLeech();
+    const p = this.player, leech = p.giftSum('leech');
     if (leech) p.hp = Math.min(p.maxHp, p.hp + dmg * leech);
     const color = mult > 1 ? '#ffd23f' : mult < 1 ? '#9aa0aa' : '#ffffff';
     const size = mult > 1 ? 16 : mult < 1 ? 12 : 14;
-    this.text(m.x, m.y - 20, dmg, color, size);
+    this.text(m.x, m.y - 20, crit > 1 ? `${dmg}!` : dmg, crit > 1 ? '#ff9a3c' : color, crit > 1 ? size + 9 : size);
+    this.sparkFx(m.x, m.y - 8, crit > 1 ? '#ff9a3c' : '#fff', crit > 1 ? 46 : 24);
     this.burst(m.x, m.y - 8, color, mult > 1 ? 8 : 5, 130);
     this.shake += mult > 1 ? 4 : 2;
     this.sfx.hit();
     this.addCombo(1);
     if (this.comboStreak > this.stats.maxCombo) this.stats.maxCombo = this.comboStreak;
     if (m.isBoss && dmg > 0 && m.hp > 0) this.checkBossPhase(m);
+    if (src !== 'echo') this.chainFrom(m, dmg / mult, type);
     if (m.hp <= 0) this.killMonster(m);
   },
 

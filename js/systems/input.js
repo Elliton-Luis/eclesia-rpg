@@ -1,4 +1,5 @@
 import { ZOOM } from '../data/constants.js';
+import { DEV } from '../dev.js';
 import { byId } from '../dom.js';
 
 export const input = {
@@ -28,9 +29,9 @@ export const input = {
 
   keydown(e) {
     const typing = document.activeElement === byId('cheatInput');
-    if (e.code === 'F3') { e.preventDefault(); this.toggleCheatBar(); return; }
+    if (DEV && e.code === 'F3') { e.preventDefault(); this.toggleCheatBar(); return; }
     if (typing) return;
-    if (e.code === 'F2') { e.preventDefault(); this.toggleCheatMenu(); return; }
+    if (DEV && e.code === 'F2') { e.preventDefault(); this.toggleCheatMenu(); return; }
 
     // Em estados de overlay (diálogo/loja/forja/etc.), bloqueamos as teclas de
     // jogo para não dispararem combate/movimento, mas deixamos Escape/Enter livres.
@@ -61,6 +62,7 @@ export const input = {
       if (e.code === 'KeyI') this.openInventory();
       if (e.code === 'KeyP') this.pause(true);
       if (e.code === 'KeyM') this.openMap();
+      if (e.code === 'KeyG') this.openGraces();
       if (e.code === 'KeyN') this.toggleMute();
       if (e.code === 'KeyH') this.useSupremeKey();
       // F5 abre o menu de salvamento (escolher o slot) e F9 continua o slot atual.

@@ -4,6 +4,7 @@ import { byId } from '../dom.js';
 export const playerDamage = {
   damagePlayer(amount) {
     const p = this.player;
+    if (this.state === 'death') return; // dois golpes no mesmo quadro: a morte cobra uma vez só
     if (this.cheats.hp) return;
     if (this.cheats.ghost) return; // modo fantasma: imortal por completo
     if (p.status.immune > 0) return; // Confissão: imune a qualquer dano
@@ -34,8 +35,10 @@ export const playerDamage = {
   },
 
   death() {
+    if (this.state === 'death') return;
     this.state = 'death';
     this.stats.deaths++;
+    this.payDeath();
     byId('death').classList.remove('hidden');
     this.sfx.death();
   },
@@ -57,6 +60,7 @@ export const playerDamage = {
     this.projectiles = [];
     this.delayed = [];
     this.particles = [];
+    this.marks = [];
     this.boss = null;
     this.bossAggroed = false;
     this.bossesActive = [];

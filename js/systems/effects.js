@@ -1,6 +1,9 @@
 import { rand } from '../data/utils.js';
 import { Particle, FloatText, Ring } from '../entities/effects.js';
 
+const MAX_SPARKS = 40; // desenhos curtos ao mesmo tempo, para não pesar
+const EMBERS = 16;     // brasas por segundo nas masmorras
+
 export const effects = {
   blessingFx(p, color, n) {
     for (let i = 0; i < n; i++) {
@@ -73,6 +76,50 @@ export const effects = {
         color: '#7cff8a', size: rand(3, 6), grav: -200
       }));
     }
+  },
+
+  // Desenho curto com forma própria (sprites/fx.js).
+  fx(kind, o) { this.rings.push(Object.assign(new Ring(o.x, o.y, o.r, o.life, o.color, o.width), o, { kind })); },
+
+  pillar(x, y, color, width = 40, life = 0.7) { this.fx('pillar', { x, y, r: 300, life, color, width }); },
+
+  arcFx(x, y, angle, r, color, side) { this.fx('slash', { x, y, r, life: 0.22, color, angle, side }); },
+
+  sparkFx(x, y, color, r) {
+    if (this.rings.length < MAX_SPARKS) this.fx('spark', { x, y, r, life: 0.2, color, angle: rand(0, 1) });
+  },
+
+  boltFx(x1, y1, x2, y2, color) {
+    const points = Array.from({ length: 6 }, (_, i) => {
+      const k = i / 5, off = i % 5 ? 14 : 0;
+      return [x1 + (x2 - x1) * k + rand(-off, off), y1 + (y2 - y1) * k + rand(-off, off)];
+    });
+    this.fx('bolt', { x: x1, y: y1, r: Math.hypot(x2 - x1, y2 - y1), life: 0.25, color, points });
+  },
+
+  // A alma sobe do monstro morto.
+  soulFx({ x, y, w, def, elite }) {
+    if (this.particles.length < 300) for (let i = 0; i < 7; i++) {
+      this.particles.push(new Particle({ x: x + rand(-w, w) * 0.4, y: y + rand(-10, 10), vx: rand(-16, 16), vy: rand(-90, -30), life: rand(0.6, 1.1), color: i % 2 ? '#d8c4ff' : def.color, size: rand(3, 6), grav: -60 }));
+    }
+    this.ring(x, y, w * 1.4, 0.3, def.color, 4);
+    if (elite) { this.pillar(x, y + w / 2, '#ff5a48', 46); this.shake += 6; }
+  },
+
+  bossFallFx({ x, y, def }) {
+    for (let i = 0; i < 9; i++) this.delayed.push({ t: i * 0.16, fn: () => {
+      const px = x + rand(-120, 120), py = y + rand(-70, 90);
+      this.pillar(px, py, def.color, 36);
+      this.burst(px, py, i % 2 ? '#fff' : def.color, 14, 320);
+      this.shake += 5;
+    } });
+    this.delayed.push({ t: 1.5, fn: () => { this.pillar(x, y, '#fff', 130, 1.1); this.ring(x, y, 420, 1, '#ffe9a0', 12); this.sfx.explosion(); } });
+  },
+
+  emberTick(dt) {
+    if (!this.dungeon || this.particles.length > 200 || Math.random() > dt * EMBERS) return;
+    const { x, y, w, h } = this.cam;
+    this.particles.push(new Particle({ x: x + rand(0, w), y: y + rand(0, h), vx: rand(-14, 14), vy: rand(-40, -14), life: rand(1.4, 2.8), color: this.dungeon.color, size: rand(1.5, 3.4) }));
   },
 
   ring(x, y, r, life, color, width) {

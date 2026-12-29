@@ -22,6 +22,9 @@ export const bosses = {
   killMonster(m) {
     const d = m.def;
     if (d.explodeOnDeath) this.selfDestruct(m);
+    this.corpseBlast(m);
+    this.gainGrace(m);
+    this.soulFx(m);
     m.dying = true;
     m.dieT = 0.3;
     this.burst(m.x, m.y, d.color, 16, 220);
@@ -69,6 +72,7 @@ export const bosses = {
     this.closeCrystal(d.id);
     this.defeatedBosses[d.id] = true;
     this.freeBossChest(d.id);
+    this.returnLostGift(d.id);
     this.noteFeats();
 
     // Handle crystals and seal progression
@@ -93,6 +97,7 @@ export const bosses = {
       }
     }
 
+    this.bossFallFx(m);
     // Default boss defeated logic for any boss that doesn't trigger immediate ending
     this.banner(d.name.toUpperCase() + ' CAIU: O CRISTAL SE PARTIU!', '#ffd23f', 3);
     this.pickups.push(new Pickup(m.x, m.y - 20, 'chest', 1));
@@ -119,6 +124,8 @@ export const bosses = {
     if (m.aggro > 0 && !this.bossAggroed) this.bossAggro(m);
     if (m.aggro <= 0) return;
     if (m.stunned > 0) return;
+
+    this.bossArtTick(m, dt);
 
     // Intro for final bosses
     if (m.def.finalBoss && !m.introShown) {

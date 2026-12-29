@@ -1,5 +1,6 @@
 import { BOSS_GIFTS } from './boss-gifts.js';
 import { DUNGEONS } from './dungeons.js';
+import { GRACES } from './graces.js';
 
 // Dons dos baús: valem pela jornada inteira e ficam no save.
 // `add` soma uma vez nos atributos (hpPct e spdPct são partes do valor atual).
@@ -21,7 +22,9 @@ export const GIFTS = {
 
   veias_negras: { name: 'Sangue Negro', color: '#b05cff', look: true, add: { hpPct: -0.15 }, mult: { damage: 1.25 }, text: '+25% de dano', price: '−15% de vida máxima', lore: 'O cristal corre nas vossas veias.' },
   chifres_pacto: { name: 'Pacto dos Chifres', color: '#d23a3f', look: true, mult: { taken: 1.15 }, leech: 0.04, text: '4% do dano causado volta como vida', price: '+15% de dano recebido', lore: 'Algo assinou o pacto por vós.' },
-  bruma_cova: { name: 'Bruma da Cova', color: '#5cffb0', look: true, add: { spdPct: 0.2 }, mult: { dodge: 1.4 }, text: '+20% de velocidade', price: 'A esquiva recarrega 40% mais devagar', lore: 'O chão já não vos reconhece.' }
+  bruma_cova: { name: 'Bruma da Cova', color: '#5cffb0', look: true, add: { spdPct: 0.2 }, mult: { dodge: 1.4 }, text: '+20% de velocidade', price: 'A esquiva recarrega 40% mais devagar', lore: 'O chão já não vos reconhece.' },
+
+  ...GRACES
 };
 // Junta o item com o efeito da casta de quem o usa.
 export const giftFor = (id, casta) => ({ ...GIFTS[id], ...GIFTS[id].castas?.[casta] });
@@ -51,5 +54,6 @@ export const CHESTS = [
   ...Object.entries(COMMON_SPOTS).map(([id, [x, y]]) => ({ id: `bau_${id}`, tier: 'comum', x, y })),
   { id: 'bau_krol', tier: 'raro', x: 83, y: 62, gift: giftOf('krol_chefe'), boss: 'krol_chefe' },
   ...DUNGEONS.map(d => ({ id: `bau_${d.id}`, tier: 'raro', x: d.bossAt.x + CHEST_FROM_BOSS, y: d.bossAt.y, gift: giftOf(d.boss), boss: d.boss })),
+  ...DUNGEONS.map(d => ({ id: `bau_cofre_${d.id}`, tier: 'comum', vault: true, ...d.vaultAt })),
   ...CURSED.map(([id, [x, y], gift]) => ({ id: `bau_${id}`, tier: 'maldito', x, y, gift }))
 ];

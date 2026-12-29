@@ -130,6 +130,7 @@ export const saves = {
       bossWins: this.bossWins,
       reopened: this.reopened,
       mapSeen: this.mapSeen,
+      grace: this.grace,
       crystals: this.crystals,
       sealsBroken: this.sealsBroken,
       progressionGranted: this.progressionGranted,
@@ -192,6 +193,8 @@ export const saves = {
       'loreDiscovered', 'shopN', 'visited', 'flags', 'popeHere', 'finished', 'ending',
       'comboStreak', 'comboT', 'learnedNpcSkills', 'npcMet', 'npcStage', 'eventDone',
       'blessingsReceived'].forEach(k => ov(k, run));
+
+    if (run.grace && this._arr(run.grace.offers)) this.grace = run.grace;
 
     // --- Estatísticas (preservando tudo que já existia) ---
     this.stats = Object.assign({}, this.stats, st);

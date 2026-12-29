@@ -84,6 +84,12 @@ const ICONS = {
   veias_negras: [VIOLET, drop('#24123a') + line('M0 -9 L-4 0 L2 5 L-3 14 M2 5 L7 9 M-4 0 L-9 5', VIOLET, 1.4)],
   chifres_pacto: [RED, [1, -1].map(s => `<g transform="scale(${s} 1)">${fill('M-4 8 Q-22 7 -18 -20 Q-12 -7 -3 -4 Z', '#7a2630')}</g>`).join('') + at(0, 9, 0.6, drop(RED))],
   bruma_cova: [GREEN, at(0, -3, 0.8, boot('#2f5a48')) + line('M-19 17 Q-12 11 -5 17 T9 17 T21 15', '#5cffb0', 2.2)],
+  // Graças
+  gra_ira: [RED, flame('#e0402a', '#ffd28a')], gra_pressa: [GOLD, at(-4, 0, 0.8, sword(), 30) + at(9, 3, 0.7, bolt())],
+  gra_couro: [STEEL, shield('#8d6a4a', at(0, 0, 0.6, heart(RED)))], gra_sopro: [GREEN, heart('#46c763') + rise(GREEN)],
+  gra_sede: [RED, drop('#b3172e')], gra_olho: [GOLD, eye(RED)], gra_raio: [SKY, at(0, 0, 1.2, bolt())],
+  gra_pira: [FIRE, burst(11, 22, 12, '#ff7a2b') + at(0, 0, 0.6, skull())], gra_eco: [VIOLET, at(-7, 0, 0.8, sword('#a98fd8')) + at(6, 0, 0.9, sword())],
+  gra_hora: [SKY, fill(circle(17), BONE) + line('M0 -11 V0 L8 5', '#7a4db0', 2.6)],
   // Bênçãos
   bencao_luz: [LIGHT, rays(10, 13, 22, LIGHT) + fill(circle(9), '#ffe27a')],
   bencao_cura: [GREEN, heart('#46c763') + at(0, -1, 0.56, cross('#ffffff'))],

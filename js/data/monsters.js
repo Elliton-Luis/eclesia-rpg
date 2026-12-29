@@ -109,33 +109,33 @@ export const MONSTERS = {
   // `tall`: quanto o corpo sobe acima da área que bate no chão (px). Os golpes acertam essa parte também.
   krol_chefe: {
     id: 'krol_chefe', name: 'Krol, Chefe Tribal', color: '#a14b3c', dark: '#5f2218', size: 46, tall: 56,
-    hp: 420, dmg: 24, speed: 185, behavior: 'boss', gold: [120, 160],
-    resist: [T.HOLY], weak: [T.PHYS], aggro: 520, boss: true, crystal: 'floresta', tier: 3
+    hp: 5200, dmg: 38, speed: 200, behavior: 'boss', gold: [320, 420],
+    resist: [], weak: [T.PHYS], aggro: 520, boss: true, crystal: 'floresta', tier: 3
   },
   gere_osso: {
     id: 'gere_osso', name: 'Gere Osso, Rei da Noite', color: '#d9d0c0', dark: '#8a7a5a', size: 52, tall: 55,
-    hp: 1600, dmg: 34, speed: 115, behavior: 'boss', gold: [180, 240],
+    hp: 13000, dmg: 48, speed: 135, behavior: 'boss', gold: [600, 800],
     resist: [T.PHYS], weak: [T.HOLY], aggro: 540, boss: true, crystal: 'sombrio', tier: 4
   },
   titan: {
     id: 'titan', name: 'Titã do Execra', color: '#8a6a4b', dark: '#4b352a', size: 76, tall: 30,
-    hp: 1600, dmg: 40, speed: 95, behavior: 'boss', gold: [500, 500],
+    hp: 20000, dmg: 58, speed: 115, behavior: 'boss', gold: [1100, 1300],
     resist: [T.PHYS], weak: [T.MAGIC], aggro: 560, boss: true, crystal: 'final', tier: 4
   },
   // --- Chefes finais por casta ---
   demonio: {
     id: 'demonio', name: 'Mastema, o Demônio', color: '#c0504a', dark: '#5f1f1f', size: 88, tall: 46,
-    hp: 6800, dmg: 60, speed: 150, behavior: 'boss', gold: [1500, 1500],
+    hp: 42000, dmg: 78, speed: 165, behavior: 'boss', gold: [3000, 3000],
     resist: [T.PHYS], weak: [T.HOLY], aggro: 720, boss: true, finalBoss: true, casta: 'clero', tier: 5
   },
   general: {
     id: 'general', name: 'General Tarraske', color: '#a0a8a0', dark: '#4b524b', size: 82, tall: 40,
-    hp: 5200, dmg: 55, speed: 142, behavior: 'boss', gold: [1500, 1500],
+    hp: 38000, dmg: 72, speed: 158, behavior: 'boss', gold: [3000, 3000],
     resist: [T.MAGIC], weak: [T.PHYS, T.HOLY], aggro: 720, boss: true, finalBoss: true, casta: 'templarios', tier: 5
   },
   arcano: {
     id: 'arcano', name: 'O Arcano Devorador', color: '#a08ad8', dark: '#4b3f7a', size: 86, tall: 74,
-    hp: 6000, dmg: 60, speed: 118, behavior: 'boss', gold: [1500, 1500],
+    hp: 40000, dmg: 78, speed: 135, behavior: 'boss', gold: [3000, 3000],
     resist: [T.MAGIC], weak: [T.PHYS, T.HOLY], aggro: 720, boss: true, finalBoss: true, casta: 'mago', tier: 5
   }
 };

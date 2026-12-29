@@ -2,7 +2,8 @@ import { TILE } from './constants.js';
 import { REGIONS } from './regions.js';
 
 export function upgradeCost(tier) { return Math.round(35 * Math.pow(tier, 1.7) + 35); }
-export function weaponDamage(w) { return w.base + w.tier * 3; }
+// O ganho cresce a cada nível: a forja vale a pena até o fim.
+export function weaponDamage(w) { return Math.round(w.base + w.tier * 3 + w.tier ** 2 * 0.35); }
 
 export function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 export function lerp(a, b, t) { return a + (b - a) * t; }

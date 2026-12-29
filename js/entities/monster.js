@@ -47,7 +47,7 @@ export class Monster {
 
   multiplier(type) {
     if (this.def.weak.includes(type)) return TYPE_MULT.WEAK;
-    if (this.def.resist.includes(type)) return TYPE_MULT.RESIST;
+    if (this.def.resist.includes(type)) return this.isBoss ? TYPE_MULT.BOSS_RESIST : TYPE_MULT.RESIST;
     return 1;
   }
 
@@ -77,7 +77,8 @@ export class Monster {
     const dx = p.x - this.x, dy = p.y - this.y;
     const d2 = Math.hypot(dx, dy);
     const aggroRange = d.aggro || 380;
-    if (d2 < aggroRange) this.aggro = Math.min(this.aggro + dt * 3, 1);
+    if (d.behavior === 'boss') this.aggro = g.bossSees(this, d2) ? 1 : 0;
+    else if (this.hunter || d2 < aggroRange) this.aggro = Math.min(this.aggro + dt * 3, 1);
     else this.aggro = Math.max(this.aggro - dt * 1.5, 0);
 
     if (this.aggro <= 0 && d2 > 700 && !this.isBoss) {
@@ -98,6 +99,7 @@ export class Monster {
     this.t -= dt;
     if (Math.abs(dx) > 6) this.facing = dx > 0 ? 1 : -1;
 
+    const way = d.behavior === 'boss' ? p : g.routeTo(this, dt);
     const toward = (target, speed, k, wobble) => {
       if (this.stunned > 0) return;
       const lx = target.x - this.x, ly = target.y - this.y;
@@ -114,7 +116,7 @@ export class Monster {
 
     const b = d.behavior;
     if (b === 'hop') {
-      if (this.aggro > 0) toward(p, this.speedJit, 4, 26);
+      if (this.aggro > 0) toward(way, this.speedJit, 4, 26);
       else {
         if (this.t <= 0) {
           this.wander.x = this.home.x + rand(-1, 1) * 70;
@@ -124,9 +126,9 @@ export class Monster {
         toward(this.wander, this.speedJit * 0.55, 3, 0);
       }
     } else if (b === 'swoop') {
-      toward(p, this.speedJit * 1.25, 4, 55);
+      toward(way, this.speedJit * 1.25, 4, way === p ? 55 : 0);
     } else if (b === 'chase') {
-      if (this.aggro > 0) toward(p, this.speedJit * 1.15, 6, 0);
+      if (this.aggro > 0) toward(way, this.speedJit * 1.15, 6, 0);
       else {
         if (this.t <= 0) {
           this.wander.x = this.home.x + rand(-1, 1) * 90;
@@ -142,7 +144,8 @@ export class Monster {
       const want = 240;
       if (this.aggro > 0) {
         const dir = (d2 < want) ? -1 : (d2 > want + 40 ? 1 : 0);
-        toward(p, dir * this.speedJit * 0.8, 4, 0);
+        if (way !== p) toward(way, this.speedJit * 0.8, 4, 0);
+        else toward(p, dir * this.speedJit * 0.8, 4, 0);
       }
       this.shootT -= dt;
       if (this.shootT <= 0 && this.aggro > 0) {
@@ -154,7 +157,7 @@ export class Monster {
         }
       }
     } else if (b === 'slowChase') {
-      toward(p, this.speedJit, 3, 0);
+      toward(way, this.speedJit, 3, 0);
     } else if (b === 'wraith') {
       if (this.aggro > 0 && this.t <= 0 && d.invokes) {
         this.t = 7 + Math.random() * 4;
@@ -164,7 +167,7 @@ export class Monster {
         g.text(this.x, this.y - 28, 'INVOCA', '#9ad0e0', 13);
         g.sfx.skill();
       }
-      toward(p, this.speedJit * 0.85, 5, 40);
+      toward(way, this.speedJit * 0.85, 5, way === p ? 40 : 0);
     } else if (b === 'boss') {
       g.updateBoss(this, dt, dx, dy, d2);
     }

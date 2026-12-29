@@ -1,5 +1,6 @@
 import { CHURCH_BARRIER, TILE, CHUNK, MONSTER_DENSITY, MONSTER_RESPAWN } from '../data/constants.js';
 import { MONSTERS, BOSS_LEVEL_REQ } from '../data/monsters.js';
+import { DUNGEONS } from '../data/dungeons.js';
 import { REGIONS } from '../data/regions.js';
 import { Monster } from '../entities/monster.js';
 import { rand } from '../data/utils.js';
@@ -107,9 +108,10 @@ export const worldSpawns = {
       m = new Monster(g.bossDef(def), d.x, d.y, g, true);
       m.introShown = !!g.reopened[def.id];
       m.bossPoint = d.kind;
+      m.lair = DUNGEONS.find(e => e.boss === d.kind)?.lair;
       g.bossesActive.push(m);
     } else {
-      m = new Monster(def, d.x, d.y, g);
+      m = g.createFoe(def, d.x, d.y);
     }
     if (g.world.solidBox(m.box())) {
       let placed = false;

@@ -94,7 +94,7 @@ export const shops = {
     const p = this.player;
     const w = p.weapon;
     const cost = upgradeCost(w.tier);
-    const next = w.base + (w.tier + 1) * 3;
+    const next = weaponDamage({ ...w, tier: w.tier + 1 });
     const el = byId('forgePanel');
     const greet = this.curNpc ? greetingFor(this.curNpc, this) : '';
     el.innerHTML = (greet ? `<div class="bldGreet">«${greet}»</div>` : '') + `<h2>Ferreiro</h2>

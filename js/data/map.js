@@ -13,7 +13,7 @@ const regionAt = (x, y) => MAP_REGIONS.filter(r => x >= r.x && x < r.x + r.w && 
 export const MAP_PLACES = NPC_DEFS.filter(n => PLACE_KINDS.includes(n.kind) && regionAt(n.x, n.y)?.id !== 'vila')
   .map(({ id, kind, x, y }) => ({ id, kind, x, y }));
 
-export const MAP_CHESTS = CHESTS.filter(c => !c.boss);
+export const MAP_CHESTS = CHESTS.filter(c => !c.boss && !c.vault);
 
 const krol = REGIONS.find(r => r.boss?.kind === 'krol_chefe').boss;
 export const MAP_BOSSES = [{ id: 'krol_chefe', x: krol.x, y: krol.y }, ...DUNGEONS.map(d => ({ id: d.boss, ...d.gate }))];

@@ -56,7 +56,7 @@ São **10 classes**, com armas e habilidades próprias. A décima é o Papa, e e
 
 ![Vila de Pedra, com a igreja aberta](docs/imagens/vila.webp)
 
-**14 regiões · 5 masmorras · 40 criaturas · 41 baús · 12 tesouros · 10 skins**
+**14 regiões · 5 masmorras · 40 criaturas · 46 baús · 12 tesouros · 10 skins**
 
 Tesouros e skins ficam com você para sempre, em todas as jornadas.
 
@@ -76,7 +76,7 @@ Tesouros e skins ficam com você para sempre, em todas as jornadas.
 | Clique | usar a habilidade escolhida | `F` | Fulmen Ruptor |
 | Scroll ou `1`–`0` | escolher a habilidade | `H` | Bênção Suprema |
 | `P` | pausa | `N` | som |
-| `F5` ou `O` | salvar | `F2` | menu de cheats |
+| `F5` ou `O` | salvar | `G` | escolher graça |
 
 ## Rode no seu computador
 

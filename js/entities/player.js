@@ -196,13 +196,24 @@ export class Player {
     this.int += int;
   }
 
+  // Desfaz receiveGift. As partes (hpPct e spdPct) saem do valor atual.
+  loseGift(id) {
+    const { hp = 0, hpPct = 0, spdPct = 0, str = 0, int = 0 } = giftFor(id, this.sub.casta).add || {};
+    this.gifts.splice(this.gifts.indexOf(id), 1);
+    this.maxHp = Math.max(1, Math.round((this.maxHp - hp) / (1 + hpPct)));
+    this.hp = Math.min(this.hp, this.maxHp);
+    this.spd = Math.round(this.spd / (1 + spdPct));
+    this.str -= str;
+    this.int -= int;
+  }
+
   // Efeitos que valem agora: os dons dos baús e os tesouros em uso.
   effects() { return [...this.gifts.map(id => giftFor(id, this.sub.casta)), ...this.charms.map(id => TREASURES[id])]; }
 
   // Produto de todos os efeitos que mexem no mesmo valor (ex.: 'damage').
   giftMult(what) { return this.effects().reduce((m, e) => m * (e.mult?.[what] ?? 1), 1); }
 
-  giftLeech() { return this.effects().reduce((sum, e) => sum + (e.leech || 0), 0); }
+  giftSum(what) { return this.effects().reduce((sum, e) => sum + (e[what] || 0), 0); }
 
   addCharm(id) {
     this.charms.push(id);

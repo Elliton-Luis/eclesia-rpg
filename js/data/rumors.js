@@ -31,6 +31,11 @@ const RUMORS = [
   { who: ['vidente', 'arqueologo'], text: 'O Coração de Âmbar ainda bate. Só os chefes, os raros e os baús já deram um. Ele devolve um pouco do sangue que você tira.' },
 
   // força e classes
+  { who: ['guarda_bira', 'guia', 'cacadora', 'veterano', 'taberneiro'], until: fell('krol_chefe'), text: 'Todo novato corre até Krol no primeiro dia. Nenhum voltou para contar. Junte graças, melhore a arma e abra uns baús antes.' },
+  { who: ['coroinha', 'santa_ana', 'paroco', 'guia'], text: 'Quem limpa a terra dos monstros recebe graças do céu. Aperte G e escolha uma. A mesma graça pode vir muitas vezes, e elas se somam.' },
+  { who: ['coveiro', 'veterano', 'taberneiro', 'soldado_desertor'], text: 'A morte cobra pedágio: metade do ouro e uma coisa sua, por sorteio. Gaste o ouro antes de entrar numa falha.' },
+  { who: ['mineiro', 'arqueologo', 'veterano_fronteira'], text: 'Nas masmorras, eles vêm do escuro e nunca param de vir. No fundo de um corredor sem saída sempre há um baú.' },
+  { who: ['vidente', 'cacadora', 'coveiro'], text: 'Viu um monstro com brasa vermelha nos pés? Está possuído. Aguenta o triplo, e vale por três.' },
   { who: ['veterano', 'guarda_bira', 'veterano_fronteira'], text: 'O rapaz novo queria aprender o arco da Ordem. O Mestre pediu seis melhorias, entre arma e tomos, e a cabeça de Krol ou do Rei da Noite.' },
   { who: ['veterano_fronteira', 'sabio', 'guia'], text: 'Para o ofício mais alto de cada casta, contam doze melhorias numa jornada só e três chefes diferentes. Pouca gente chega lá.' },
   { who: ['santa_ana', 'fazendeiro', 'taberneiro'], text: 'O Ferreiro melhora a arma, e o Vendedor vende tomos. Quem gasta um pouco em cada um vai mais longe do que quem gasta tudo num só.' },
@@ -58,7 +63,7 @@ const howFar = tiles => (tiles < 25 ? 'bem perto daqui' : tiles < 60 ? 'a uma bo
 // O baú comum fechado mais próximo de quem fala.
 function chestRumor(npc, g) {
   const closed = new Set(g.npcs.filter(n => n.kind === 'chest' && !n.eventDone).map(n => n.id));
-  const near = CHESTS.filter(c => c.tier === 'comum' && closed.has(c.id))
+  const near = CHESTS.filter(c => c.tier === 'comum' && !c.vault && closed.has(c.id))
     .map(c => ({ id: c.id, dx: c.x - npc.px / TILE, dy: c.y - npc.py / TILE }))
     .sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0];
   if (!near) return null;

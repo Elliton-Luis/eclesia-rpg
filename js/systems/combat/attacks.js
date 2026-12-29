@@ -24,6 +24,11 @@ export const attacks = {
     p.combo = (p.combo + 1) % (atk.combo || 1);
     p.comboT = 0.8;
     this.tryLooseBlade();
+    this.strikeWith(atk);
+    this.echo(() => this.strikeWith(atk));
+  },
+
+  strikeWith(atk) {
     if (atk.kind === 'melee') {
       this.meleeHit();
       this.sfx.swing();
@@ -60,6 +65,7 @@ export const attacks = {
     if (p.chargeT <= 0) {
       p.charging = false;
       this.fireChargedArrow();
+      this.echo(() => this.fireChargedArrow());
     }
   },
 
@@ -128,6 +134,7 @@ export const attacks = {
     // clarão nasce na altura da cabeça do martelo (proporcional ao alcance).
     const impactDist = p.sub.id === 'inventor' ? Math.round(atk.range * 0.55) : 14;
     this.slashEffect(p.x + ad.x * impactDist, p.y + ad.y * impactDist, ad);
+    this.arcFx(p.x, p.y, Math.atan2(ad.y, ad.x), range, atk.color, p.combo % 2 ? 1 : -1);
   },
 
   // Armas de curta distância também ferem por simples contato físico.
