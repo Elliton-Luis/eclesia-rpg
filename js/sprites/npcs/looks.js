@@ -11,6 +11,22 @@ export const NPC_LOOKS = {
   circulo: { robe: '#372c5e', head: 'hood', headColor: '#2c2350', beard: '#8b8791', prop: 'orbStaff', over: ['shawl'], shawl: '#4a3c7c' },
   talk: { robe: '#5a5044', head: 'hair', headColor: '#4a3a30' },
 
+  cacadora: { robe: '#46533a', head: 'hood', headColor: '#39452f', hair: '#6b3524', prop: 'spear', behind: ['pack'] },
+  lenhador: { robe: '#6a3f2c', head: 'hair', headColor: '#5a2f1c', beard: '#5a2f1c', prop: 'pick', wide: 1.18 },
+  trovador: { robe: '#6d2a45', head: 'cap', headColor: '#4b1d33', prop: 'mug', behind: ['cape'] },
+  barqueiro: { robe: '#3d4d5c', head: 'straw', beard: '#8b8791', prop: 'staff' },
+  // Obras de Caridade
+  fome: { robe: '#5d5247', head: 'widow', headColor: '#4b4238', size: 0.92 },
+  leprosa: { robe: '#6b665a', head: 'hood', headColor: '#5c574b', prop: 'cane', size: 0.92 },
+  alma_atormentada: { robe: '#4a5a72', head: 'darkHood', headColor: '#3b495f' },
+  pecador_arrependido: { robe: '#54483a', head: 'bald', beard: '#8b8791', prop: 'candle' },
+  refugiado_cercado: { robe: '#74503f', head: 'long', headColor: '#4b2f20', over: ['shawl'], shawl: '#8a6a48' },
+  prisioneiro_acorrentado: { robe: '#5b5650', head: 'hair', headColor: '#3a2f28', beard: '#3a2f28' },
+  caravana_sem_escolta: { robe: '#3f5a45', head: 'cap', headColor: '#2f4535', beard: '#5b3d28', prop: 'purse', behind: ['pack'], wide: 1.15 },
+  amaldicoado: { robe: '#4b4060', head: 'hood', headColor: '#3a3150', prop: 'cane' },
+  anomalia_arcana: { robe: '#37456b', head: 'wizard', headColor: '#2b3757', beard: '#a9a4b0', prop: 'orb' },
+  amnesia_mistica: { robe: '#6a6488', head: 'long', headColor: '#a9a4b0', prop: 'book' },
+
   veterano: { robe: '#4b4f5c', head: 'hair', headColor: '#aaa6ae', beard: '#aaa6ae', prop: 'cane', behind: ['cape'], under: ['armor'] },
   santa_ana: { robe: '#6d5c4a', head: 'widow', headColor: '#7a6a52', prop: 'basket', under: ['whiteApron'] },
   guarda_bira: { robe: '#454e4a', head: 'kettle', beard: '#5a3d28', prop: 'spear', under: ['armor'] },

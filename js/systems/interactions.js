@@ -45,10 +45,11 @@ export const interactions = {
         fresh.length
           ? fresh.map(h => `<p>«${h.text}»</p>`).join('')
           : '<p>Nada de novo por ora. O mundo guarda segredos para quem batalha.</p>'
-      }</div><button class="btn" id="closeGuide">Entendido</button>`;
+      }</div><div class="dlgbtns"><button class="btn" id="guideRumor">Ouvir um boato</button><button class="btn ghost" id="closeGuide">Entendido</button></div>`;
       npc.hintsDone = avail;
       byId('guide').classList.remove('hidden');
       byId('closeGuide').onclick = () => this.closeOverlay();
+      byId('guideRumor').onclick = () => { byId('guide').classList.add('hidden'); this.tellRumor(npc); };
     } else if (npc.kind === 'church' || npc.kind === 'tavern' || npc.kind === 'tower' ||
       npc.kind === 'guild' || npc.kind === 'circulo') {
       this.state = 'building';

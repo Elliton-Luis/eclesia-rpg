@@ -44,3 +44,7 @@
 .wardrobe .skin:hover { border-color: var(--gold); }
 .wardrobe .skin.on { background: rgba(120, 78, 16, 0.75); }
 .wardrobe .skin img { width: 64px; height: 64px; }
+
+/* Boato contado por um personagem */
+.rumor { display: flex; align-items: center; gap: 24px; }
+.rumor p { flex: 1; margin: 0; font-style: italic; }

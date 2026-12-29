@@ -17,7 +17,8 @@ import { hasIcon, icon } from './icons/index.js';
 const LEVELS = [0, 1, 2, 3, 4, 5];
 const SEARCH = 24; // tiles em volta do destino onde o menu procura chão livre
 const cheat = (name, ...args) => () => window.cheats[name](...args);
-const regionName = id => (REGIONS.find(r => r.id === id) || { name: { estrada: 'Estrada do sul', krol: 'Krol' }[id] || id }).name;
+const regionName = id => id.startsWith('ermo_') ? `Ermo ${id.slice(5)}` : regionOf(id.replace('_2', ''));
+const regionOf = id => (REGIONS.find(r => r.id === id) || { name: { estrada: 'Estrada do sul', krol: 'Krol' }[id] || id }).name;
 
 // Cada opção: { label, run, icon?, on?, tip?, leave? }. `leave` fecha o menu depois da ação.
 const go = (game, x, y) => () => {

@@ -35,7 +35,12 @@ export const CHEST_TIERS = {
 
 const COMMON_SPOTS = {
   vila: [106, 141], prado: [151, 93], estrada: [90, 160], campos: [33, 153], floresta: [82, 52], lobos: [133, 33],
-  norte: [180, 26], sagrado: [169, 93], pantano: [248, 88], ruinas: [176, 165], colinas: [245, 202], varzea: [186, 213]
+  norte: [180, 26], sagrado: [169, 93], pantano: [248, 88], ruinas: [176, 165], colinas: [245, 202], varzea: [186, 213],
+  prado_2: [86, 141], campos_2: [55, 151], floresta_2: [98, 54], lobos_2: [122, 50], norte_2: [219, 26], sagrado_2: [167, 63],
+  pantano_2: [215, 58], ruinas_2: [163, 130], cemiterio_2: [31, 175], templo_2: [307, 62], varzea_2: [154, 222], fronteira_2: [326, 225],
+  // fora das regiões, para quem sai da trilha
+  ermo_noroeste: [55, 14], ermo_norte: [90, 20], ermo_leste: [346, 103], ermo_sudeste: [312, 162],
+  ermo_sul: [117, 213], ermo_oeste: [10, 147], ermo_nordeste: [323, 35], ermo_centro: [236, 155]
 };
 const CURSED = [['cemiterio', [36, 209], 'chifres_pacto'], ['templo', [301, 88], 'veias_negras'], ['fronteira', [351, 201], 'bruma_cova']];
 const giftOf = boss => Object.keys(BOSS_GIFTS).find(id => BOSS_GIFTS[id].boss === boss);

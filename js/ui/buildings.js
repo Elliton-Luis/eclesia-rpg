@@ -67,6 +67,7 @@ export const buildings = {
       html = `<h2>${npc.name}</h2><div class="bldSub">Guarnição do Templo — aço e histórias</div><div class="goldline">${COIN} <b>${gold}</b></div><div class="items">`;
       html += `<div class="item">${icon('drink')}<div><b>Cerveja & Caldo</b><div class="desc">Recupera toda a vida.</div></div><button class="btn" data-bact="drink">30 ${COIN}</button></div>`;
       html += `<div class="item">${icon('hist')}<div><b>Histórias de Guerra</b><div class="desc">Revela segredos da fronteira.</div></div><button class="btn" data-bact="hist">Ouvir</button></div>`;
+      html += `<div class="item">${icon('boato')}<div><b>Boatos da Taverna</b><div class="desc">Onde há baús, tesouros e chefes. De graça.</div></div><button class="btn" data-bact="boato">Ouvir</button></div>`;
       if (casta === 'templarios') html += `<div class="item">${icon('train')}<div><b>Treino Forjado</b><div class="desc">+5 de força permanente.</div></div><button class="btn" data-bact="train">150 ${COIN}</button></div>`;
       // Treino de Reflexos: aumenta velocidade de ataque/disparo (todas as castas).
       {
@@ -228,6 +229,11 @@ export const buildings = {
         return;
       }
     } else if (npc.kind === 'tavern') {
+      if (act === 'boato') {
+        byId('bld').classList.add('hidden');
+        this.tellRumor(npc);
+        return;
+      }
       if (act === 'drink') {
         if (!ok(30)) { this.openBuilding(npc); return; }
         p.hp = p.maxHp;

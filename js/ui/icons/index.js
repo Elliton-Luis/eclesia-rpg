@@ -47,6 +47,7 @@ const ICONS = {
   rolamento: [WOOD, line('M-15 9 A18 18 0 1 1 5 17', '#f0c27a', 4) + fill('M10 9 L-1 23 L-4 9 Z', '#f0c27a') + at(0, -1, 0.42, shield(STEEL, at(0, 0, 0.9, cross(RED))))],
   salto_arcano: [VIOLET, at(-9, 0, 0.72, portal) + at(11, 0, 0.72, portal) + line('M-7 0 H8 M4 -4 L8 0 L4 4', LIGHT, 2.2)],
   graca_divina: [LIGHT, flat('M-9 -24 H9 L17 22 H-17 Z', 'rgba(255,240,168,.5)') + at(0, 2, 0.86, hands)],
+  boato: [GOLD, fill('M-19 -15 H19 V7 H3 L-8 18 V7 H-19 Z', '#f3e3b5') + line('M-12 -7 H12 M-12 0 H6', '#7a5a2a', 1.4)],
   // Tesouros
   pedra_vermelha: [RED, fill('M-17 6 L-12 -10 L0 -17 L13 -11 L18 4 L9 16 L-9 16 Z', '#c4202c') + flat('M-12 -10 L0 -17 L-3 -4 L-17 6 Z', '#ff7a72') + flat('M-3 -4 L13 -11 L8 5 Z', '#e8434a') + line('M-3 -4 L8 5 L9 16 M-3 -4 L-9 16', '#7a0f1a', 0.6)],
   olho_vidro: [SKY, fill(circle(16), '#f4f1e6') + fill(circle(8.5, 2, 0), '#3f8fd0') + flat(circle(4, 2, 0), '#12101a') + flat(circle(3, -4, -7), '#fff') + line('M-14 6 Q-9 5 -7 8 M-12 -8 Q-9 -6 -8 -7', '#d2575c', 0.5)],

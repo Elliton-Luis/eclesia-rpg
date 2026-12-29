@@ -47,6 +47,31 @@ export const NPC_DEFS = [
       templarios: 'Cavaleiro do Templo, corri até o poço e voltei. A vila inteira me conhece!',
       mago: 'O homem do livro lê palavras que brilham. Juro que brilham!'
     } },
+  // Gente da estrada
+  { id: 'cacadora', name: 'Marta, a Caçadora', kind: 'talk', x: 141, y: 40, color: '#5a6a4a', accent: '#c8d8a0',
+    event: 'lore', lines: {
+      clero: 'Rezo antes de cada flecha, padre. Por mim e pelo lobo.',
+      templarios: 'O vosso aço faz barulho demais, cavaleiro. A mata ouve antes de ver.',
+      mago: 'Os lobos fogem de vós. Bom para mim ou ruim para a janta, ainda não sei.'
+    } },
+  { id: 'lenhador', name: 'Breno, o Lenhador', kind: 'talk', x: 95, y: 60, color: '#7a5a3a', accent: '#e0b878',
+    event: 'lore', lines: {
+      clero: 'Derrubei uma árvore, e saiu fumaça preta dela. Benzei o meu machado, padre.',
+      templarios: 'Goblin rouba lenha, cavaleiro. Lenha! Que se faz com um inimigo desses?',
+      mago: 'A madeira perto dos cristais queima roxa. Não cozinho mais com ela.'
+    } },
+  { id: 'trovador', name: 'Lino, o Trovador', kind: 'talk', x: 190, y: 36, color: '#8a3a5a', accent: '#ffcf9a',
+    event: 'lore', lines: {
+      clero: 'Tenho uma cantiga sobre um padre e seis cristais. Falta o final. Depende de vós.',
+      templarios: 'Cavaleiro! Preciso de uma rima para "Tarraske". Aceito também a queda dele.',
+      mago: 'Um mago me pagou para cantar baixo. Outro, para cantar o nome dele. Eu canto o de quem volta.'
+    } },
+  { id: 'barqueiro', name: 'Abílio, o Barqueiro', kind: 'talk', x: 167, y: 205, color: '#4a5a6a', accent: '#a0c0d8',
+    event: 'lore', lines: {
+      clero: 'O rio secou, padre, e o barco ficou. Eu fiquei com ele.',
+      templarios: 'Levei metade da Ordem para a fronteira. Trouxe um quarto de volta.',
+      mago: 'Sem rio, conto histórias. É quase a mesma coisa: levo gente de um lado para o outro.'
+    } },
   // Campos de Trigo
   { id: 'fazendeiro', name: 'Tomás, Fazendeiro', kind: 'talk', x: 40, y: 122, color: '#c9b37a', accent: '#f0d8a0',
     event: 'lore', lines: {

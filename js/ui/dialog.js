@@ -2,9 +2,25 @@ import { randArr } from '../data/utils.js';
 import { LORE, BIBLIA_PASSAGENS } from '../data/lore.js';
 import { RELATIONS, relationLabel, stageFor, currentStages } from '../data/relations.js';
 import { RELICS } from '../data/relics.js';
+import { rumorsOf } from '../data/rumors.js';
+import { icon } from './icons/index.js';
 import { byId } from '../dom.js';
 
+const RUMOR_BUTTON = '<button class="btn" id="dlgRumor">Ouvir um boato</button>';
+
 export const dialog = {
+  // Conta um boato por vez, em roda: depois do último, volta ao primeiro.
+  tellRumor(npc) {
+    const rumors = rumorsOf(npc, this);
+    const turn = (npc.rumorTurn || 0) % Math.max(1, rumors.length);
+    npc.rumorTurn = turn + 1;
+    this.state = 'talk';
+    this.showDialog(npc.name, `<div class="rumor">${icon('boato', 'big')}<p>«${rumors[turn] || 'Hoje a vila está quieta. Volte outro dia.'}»</p></div>`,
+      `${rumors.length > 1 ? '<button class="btn" id="dlgRumor">Mais um boato</button>' : ''}<button class="btn ghost" id="dlgOk">Continuar</button>`);
+    const more = byId('dlgRumor');
+    if (more) more.onclick = () => this.tellRumor(npc);
+  },
+
   // Próximo registro de lore ainda não descoberto para a casta (ordem de LORE).
   nextLoreId(casta) {
     const list = LORE[casta] || [];
@@ -97,8 +113,9 @@ doTalk(npc) {
     const spoken = hasRel && relLine ? relLine : finalLine;
     // Comentário cínico quando a Caridade é alta mas só de confissão (sem obras).
     const cynic = this.charityCynic();
-    this.showDialog(npc.name, `"${spoken}"${relLabelTag}${cynic ? `<div class="cynicline">${cynic}</div>` : ''}`, extra + '<button class="btn ghost" id="dlgOk">Continuar</button>');
+    this.showDialog(npc.name, `"${spoken}"${relLabelTag}${cynic ? `<div class="cynicline">${cynic}</div>` : ''}`, extra + RUMOR_BUTTON + '<button class="btn ghost" id="dlgOk">Continuar</button>');
     byId('dlgOk').onclick = () => this.closeDialog();
+    byId('dlgRumor').onclick = () => this.tellRumor(npc);
     if (extra) {
       const btn = byId('dlgEvent');
       if (btn) btn.onclick = () => this.doClassEvent(npc);
