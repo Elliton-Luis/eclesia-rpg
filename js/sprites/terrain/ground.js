@@ -1,7 +1,8 @@
 import { TILE } from '../../data/constants.js';
 import { hash2 } from '../../world/noise.js';
 import { pathPalette, pathish, blendColors, shadeColor } from './colors.js';
-import { drawTree, drawRock } from './nature.js';
+import { drawRock } from './nature.js';
+import { drawTreeBase } from './trees.js';
 
 export function grass(ctx, { x, y, tx, ty, region, blendedColor }) {
   ctx.fillStyle = blendedColor;
@@ -164,8 +165,8 @@ export function lava(ctx, { x, y, tx, ty, t }) {
   ctx.fill();
 }
 
-export function tree(ctx, { x, y, tx, ty, region, t }) {
-  drawTree(ctx, x, y, region, tx, ty, t);
+export function tree(ctx, { x, y, tx, ty, region }, world) {
+  drawTreeBase(ctx, world, x, y, tx, ty, region);
 }
 
 export function rock(ctx, { x, y, tx, ty, region }) {

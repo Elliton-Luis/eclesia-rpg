@@ -33,6 +33,7 @@ const PAINTERS = {
 };
 
 // Elementos que não cobrem o tile inteiro: o chão do bioma aparece por baixo.
+// Vão numa segunda passada: passam do tile, e o chão do vizinho os cortaria.
 const NEEDS_GROUND = new Set(['t', 'r', 'b']);
 const USES_GROUND_COLOR = new Set(['g', 'n', 't', 'r', 'b']);
 
@@ -46,7 +47,14 @@ export function drawTile(ctx, world, tx, ty, c, t) {
   if (NEEDS_GROUND.has(c)) {
     ctx.fillStyle = blendedColor;
     ctx.fillRect(x, y, TILE, TILE);
+    return;
   }
   const paint = PAINTERS[c];
   if (paint) paint(ctx, { x, y, tx, ty, region, blendedColor, t }, world);
+}
+
+export function drawTileObject(ctx, world, tx, ty, c) {
+  if (!NEEDS_GROUND.has(c)) return;
+  const region = world.regionGrid[ty * WORLD_W + tx];
+  PAINTERS[c](ctx, { x: tx * TILE, y: ty * TILE, tx, ty, region, blendedColor: null, t: 0 }, world);
 }

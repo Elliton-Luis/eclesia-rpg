@@ -1,5 +1,6 @@
 import { TILE, CHUNK } from '../../data/constants.js';
-import { drawTile, ANIMATED } from './tile.js';
+import { drawTile, drawTileObject, ANIMATED } from './tile.js';
+import { collectCanopies, drawCanopy } from './trees.js';
 
 const CHUNK_PX = CHUNK * TILE;
 const PAD = 8;       // sobra lateral e inferior: copas e bandeiras que passam do tile
@@ -24,6 +25,10 @@ function bakeChunk(world, ch, scale) {
       if (inside && ANIMATED.has(c)) ch.animated.push([tx, ty, c]);
     }
   }
+  for (let ty = Math.max(0, ty0 - 1); ty <= Math.min(world.rows - 1, ty0 + CHUNK + 1); ty++) {
+    for (let tx = Math.max(0, tx0 - 1); tx <= Math.min(world.cols - 1, tx0 + CHUNK); tx++) drawTileObject(ctx, world, tx, ty, world.tileAt(tx, ty));
+  }
+  ch.canopies = collectCanopies(ctx, world, tx0, ty0, CHUNK);
   ch.image = canvas;
   ch.imageScale = scale;
 }
@@ -60,4 +65,20 @@ export function drawTerrain(ctx, world, cam, t, scale) {
     }
   }
   bakeNextNeighbor(world, x0, y0, x1, y1, scale);
+}
+
+const CANOPY_REACH = 150; // a copa passa bastante do tile do tronco
+
+// Desenha as copas por cima dos personagens. Use depois das entidades.
+export function drawCanopies(ctx, world, cam, t, scale, focus) {
+  for (const ch of world.chunks.values()) {
+    if (!isBaked(ch, scale)) continue;
+    const left = ch.cx * CHUNK_PX, top = ch.cy * CHUNK_PX;
+    if (left > cam.x + cam.w + CANOPY_REACH || left + CHUNK_PX < cam.x - CANOPY_REACH
+      || top > cam.y + cam.h + CANOPY_REACH || top + CHUNK_PX < cam.y - CANOPY_REACH) continue;
+    for (const tree of ch.canopies) {
+      if (tree.x < cam.x - 75 || tree.x > cam.x + cam.w + 75 || tree.y < cam.y || tree.y > cam.y + cam.h + CANOPY_REACH) continue;
+      drawCanopy(ctx, tree, t, scale, focus);
+    }
+  }
 }

@@ -29,7 +29,7 @@ export function tones(hex) {
       deep: css(towardHue(h, 265, 26), s * 0.95 + 0.04, l * 0.42),
       shade: css(towardHue(h, 265, 14), s, l * 0.68),
       base: hex,
-      light: css(towardHue(h, 48, 12), s * 0.95, l + (1 - l) * 0.24)
+      light: css(towardHue(h, 48, 12), s * 0.92, Math.min(l + (1 - l) * 0.24, l * 1.32 + 0.035))
     };
     toneCache.set(hex, t);
   }

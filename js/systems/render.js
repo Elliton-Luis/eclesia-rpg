@@ -1,10 +1,12 @@
 import { TILE, CHURCH_BARRIER } from '../data/constants.js';
-import { drawTerrain } from '../sprites/terrain/index.js';
+import { drawTerrain, drawCanopies } from '../sprites/terrain/index.js';
 import { drawMonster } from '../sprites/monsters/index.js';
 import { drawPlayer } from '../sprites/player/index.js';
 import { drawNpc } from '../sprites/npcs.js';
 import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
+
+const BOSS_REACH = 180; // o desenho do chefe passa muito da área de colisão
 
 export const render = {
   render() {
@@ -71,8 +73,11 @@ export const render = {
     const vis = (x, y, pad) => x + pad >= vx && x - pad <= vx + vw && y + pad >= vy && y - pad <= vy + vh;
     for (const pk of this.pickups) if (vis(pk.x, pk.y, 20)) drawPickup(ctx, pk);
     for (const n of this.npcs) if (vis(n.px, n.py, 38)) drawNpc(ctx, n, t, this.player);
-    for (const m of this.monsters) if (vis(m.x, m.y, m.w * 0.6 + 18)) drawMonster(ctx, m, t);
+    for (const m of this.monsters) if (vis(m.x, m.y, m.isBoss ? BOSS_REACH : m.w * 0.6 + 18)) drawMonster(ctx, m, t);
     if (this.player) drawPlayer(ctx, this.player, t);
+    const focus = this.monsters.filter(m => m.isBoss);
+    if (this.player) focus.push(this.player);
+    drawCanopies(ctx, this.world, cam, t, this.pixelRatio, focus);
     for (const pr of this.projectiles) if (vis(pr.x, pr.y, pr.size + 6)) drawProjectile(ctx, pr);
     for (const r of this.rings) if (vis(r.x, r.y, r.r + 10)) drawRing(ctx, r);
     for (const pa of this.particles) if (vis(pa.x, pa.y, pa.size + 4)) drawParticle(ctx, pa);
