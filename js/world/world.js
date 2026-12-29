@@ -1,7 +1,7 @@
 import { TILE, CHUNK, WORLD_W, WORLD_H } from '../data/constants.js';
 import { CHURCHES } from './buildings.js';
 import { worldLayout } from './layout.js';
-import { worldTerrain } from './terrain.js';
+import { PATH_THINNING, worldTerrain } from './terrain.js';
 import { worldSpawns } from './spawns.js';
 import { worldCollision } from './collision.js';
 
@@ -15,6 +15,7 @@ export class World {
     this.access = new Set();
     this.buildAccess();
     this.buildPaths();
+    this.buildPathSides(PATH_THINNING.length);
     this.buildTownWear();
     this.buildRegionGrid();
     this.churches = CHURCHES;

@@ -86,6 +86,20 @@ export const worldLayout = {
     }
   },
 
+  // Distância de cada tile da beira até a trilha mais próxima (1 = encostado nela).
+  buildPathSides(reach) {
+    this.pathSides = new Map();
+    for (const key of this.pathTiles) {
+      const [x, y] = key.split(',').map(Number);
+      for (let dy = -reach; dy <= reach; dy++) {
+        for (let dx = -reach; dx <= reach; dx++) {
+          const side = `${x + dx},${y + dy}`, far = Math.max(Math.abs(dx), Math.abs(dy));
+          if (!this.pathTiles.has(side) && far < (this.pathSides.get(side) ?? Infinity)) this.pathSides.set(side, far);
+        }
+      }
+    }
+  },
+
   // Caminha de (ax, ay) até (bx, by) com viradas suaves e ruído orgânico,
   // marcando os tiles da trilha como um bloco contínuo de 2-3 tiles de largura.
   walkRoute(ax, ay, bx, by, rnd, wobble, maxSteps) {

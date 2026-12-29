@@ -10,6 +10,8 @@ const OPEN_DECORS = new Set(['grass', 'fields', 'forest', 'swamp', 'rocky', 'cem
 // Ninguém fica preso em pedra, árvore ou parede: há uma clareira em volta de cada personagem.
 const CLEARINGS = new Set(NPC_DEFS.flatMap(n => [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => `${n.x + dx},${n.y + dy}`))));
 const isOpen = r => !r || OPEN_DECORS.has(r.decor);
+// Parte das árvores que some a 1, 2 e 3 tiles da trilha, para a copa não cobrir o caminho.
+export const PATH_THINNING = [0.6, 0.45, 0.25];
 const STONE_RATE = 0.0025;   // chance de pedra negra por tile, para cada ponto de perigo
 const BLIGHT_STONES = 0.05;
 const spread = h => ((h >>> 0) % 1000 / 1000 - 0.5) * 2 * MIX_REACH;
@@ -56,11 +58,17 @@ export const worldTerrain = {
     if (this.pathTiles.has(gx + ',' + gy) && (!r || r.decor !== 'town') && this.canBePath(c)) return 'n';
     // trilhas pisadas dentro da vila (ligam portas à praça)
     if (r && r.decor === 'town' && c === 'g' && this.wornTiles.has(gx + ',' + gy)) return 'n';
+    if (c === 't' && this.isThinned(gx, gy)) return 'g';
     // árvores e rochedos destruídos (Fulmen Ruptor) nunca renascem: a chave
     // registrada em destroyedKeys sobrepõe a geração procedural do terreno.
     if ((c === 't' || c === 'r') && this.destroyedKeys.has(gx + ',' + gy)) return 'g';
     if (c === 'g' && this.isBlackStone(gx, gy, r)) return 'm';
     return c;
+  },
+
+  isThinned(gx, gy) {
+    const far = this.pathSides.get(gx + ',' + gy);
+    return far !== undefined && (hash2(gx * 23 + 1, gy * 41 + 13) >>> 0) % 1000 < PATH_THINNING[far - 1] * 1000;
   },
 
   // Pedras negras: a fonte dos monstros. Quanto mais perigosa a região, mais pedras.
