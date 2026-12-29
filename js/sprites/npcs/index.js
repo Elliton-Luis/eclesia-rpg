@@ -155,3 +155,19 @@ export function drawNpc(ctx, n, t, player) {
   drawName(ctx, n.name);
   ctx.restore();
 }
+
+const portraits = new Map();
+const PORTRAIT_SIZE = 208, PORTRAIT_SCALE = 2.5;
+
+export function npcPortrait(n) {
+  if (!portraits.has(n.id)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = PORTRAIT_SIZE;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(PORTRAIT_SIZE / 2 - 4, PORTRAIT_SIZE + 14);
+    ctx.scale(PORTRAIT_SCALE, PORTRAIT_SCALE);
+    drawPerson(ctx, n, 0, PORTRAIT_SCALE);
+    portraits.set(n.id, canvas.toDataURL());
+  }
+  return portraits.get(n.id);
+}

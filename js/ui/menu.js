@@ -62,6 +62,7 @@ export const menu = {
     const img = this.classSprite(s.id);
     const div = document.createElement('div');
     div.className = 'card' + (unlocked ? '' : ' locked');
+    div.dataset.theme = s.id;
     div.style.setProperty('--c', s.accent);
     div.innerHTML = `
       <div class="cswatch" style="--c:${s.color};background-image:url('${img}')"></div>
@@ -88,6 +89,7 @@ export const menu = {
     const img = this.classSprite(disp.id);
     const div = document.createElement('div');
     div.className = 'card pope-variant';
+    div.dataset.theme = disp.id;
     div.style.setProperty('--c', disp.accent);
     div.innerHTML = `
       <div class="vdot" title="Variante do Bispo desbloqueada"></div>

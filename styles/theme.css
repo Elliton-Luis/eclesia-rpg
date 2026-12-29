@@ -1,0 +1,172 @@
+@font-face {
+  font-family: 'Cinzel';
+  src: url('../assets/fonts/Cinzel.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1a1320;
+  --wood: #3b271d;
+  --wood-dark: #21150f;
+  --gold: #d3a957;
+  --amber: #c9803f;
+  --bone: #e6dabf;
+  --parchment: #ddc893;
+  --blood: #8f1d2a;
+  --good: #a9c077;
+  --iron: #5a5e6e;
+  --title: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  --body: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --texture: url('../assets/ui/wood.svg');
+  --tint: linear-gradient(rgba(18, 9, 10, 0.25), rgba(18, 9, 10, 0.66));
+  --frame: #7a5a2c;
+  --mark: '✠';
+  --arm: url('../assets/ui/arm-sword.svg');
+  --drip: url('../assets/ui/drip-blood.svg');
+  --slot: 4px;
+  --metal: linear-gradient(#c89d4e, #6e4c23);
+  --engraved: #21130c;
+  --carved: inset 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 220, 170, 0.14);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0f0b14;
+  font-family: var(--body);
+  color: var(--bone);
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  display: block;
+  cursor: crosshair;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Painéis: madeira ou pedra com cantoneiras de ferro ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: radial-gradient(ellipse at 50% 35%, rgba(74, 38, 18, 0.55), rgba(10, 6, 14, 0.93) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.panel {
+  background:
+    url('../assets/ui/corner.svg') top left / 44px no-repeat,
+    url('../assets/ui/corner-tr.svg') top right / 44px no-repeat,
+    url('../assets/ui/corner-bl.svg') bottom left / 44px no-repeat,
+    url('../assets/ui/corner-br.svg') bottom right / 44px no-repeat,
+    var(--tint),
+    var(--texture);
+  border: 3px solid var(--ink);
+  outline: 2px solid var(--frame);
+  outline-offset: -9px;
+  border-radius: 5px;
+  padding: 32px 36px;
+  max-width: 880px;
+  max-height: 92vh;
+  overflow: auto;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8), inset 0 0 50px rgba(0, 0, 0, 0.55);
+  scrollbar-color: var(--frame) transparent;
+}
+
+.panel.small { max-width: 500px; }
+
+/* O líquido vermelho que escorre da placa. Ninguém na taverna quis explicar. */
+.panel.small {
+  background:
+    var(--drip) top right 58px / 130px no-repeat,
+    url('../assets/ui/corner.svg') top left / 44px no-repeat,
+    url('../assets/ui/corner-tr.svg') top right / 44px no-repeat,
+    url('../assets/ui/corner-bl.svg') bottom left / 44px no-repeat,
+    url('../assets/ui/corner-br.svg') bottom right / 44px no-repeat,
+    var(--tint),
+    var(--texture);
+}
+
+.panel h1, .panel h2, .panel h3 { font-family: var(--title); color: var(--gold); text-shadow: 0 2px 0 var(--ink), 0 0 18px rgba(211, 169, 87, 0.25); }
+.panel h2 { font-size: 24px; letter-spacing: 2px; margin-bottom: 10px; }
+.panel h2::after {
+  content: var(--mark);
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--blood);
+  background: linear-gradient(90deg, transparent, var(--frame) 42%, transparent 42%, transparent 58%, var(--frame) 58%, transparent) center / 220px 1px no-repeat;
+}
+.panel .sub { color: var(--parchment); opacity: 0.85; margin: 6px 0 18px; font-size: 15px; font-style: italic; }
+
+.btn {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 24px;
+  font: 700 14px var(--title);
+  letter-spacing: 0.5px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--metal);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.6), 0 3px 0 var(--ink);
+  color: var(--engraved);
+  cursor: pointer;
+  transition: filter 0.12s, transform 0.12s;
+}
+.btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.btn:active { transform: translateY(2px); }
+.btn:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+.btn.ghost {
+  background: linear-gradient(#4a3226, #2d1c15);
+  box-shadow: inset 0 0 0 1px var(--frame), 0 3px 0 var(--ink);
+  color: var(--parchment);
+}
+.btn.danger { background: linear-gradient(#97303a, #5c131d); color: #f2d9cf; box-shadow: inset 0 1px 0 rgba(255, 190, 180, 0.35), 0 3px 0 var(--ink); }
+.btn.disabled { opacity: 0.45; pointer-events: none; }
+.btn.min { margin: 0; padding: 6px 12px; font-size: 12px; }
+.btn.sm { margin: 0; padding: 6px 12px; font-size: 13px; }
+
+/* Selo de cera: a cor vem da habilidade e a letra é a inicial dela. */
+.sicon {
+  background-image: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.42), transparent 42%), radial-gradient(circle, transparent 52%, rgba(20, 8, 18, 0.5) 56%, transparent 66%), linear-gradient(rgba(20, 8, 24, 0.18), rgba(20, 8, 24, 0.5)) !important;
+  border-radius: 47% 53% 51% 49% / 52% 48% 53% 47%;
+  border: 2px solid var(--ink);
+}
+
+b[data-tip] { cursor: help; }
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  font: 700 12px var(--title);
+  text-align: center;
+  color: #21130c;
+  background: linear-gradient(#e0cfa4, #a98f5f);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* Retrato de quem fala, num nicho no alto do painel. */
+.overlay[data-npc] .panel::before {
+  content: '';
+  display: block;
+  width: 104px;
+  height: 112px;
+  margin: 0 auto 12px;
+  border: 3px solid var(--ink);
+  border-radius: 52px 52px 4px 4px;
+  background: var(--portrait) center / contain no-repeat, radial-gradient(ellipse at 50% 40%, var(--frame), #160f16 78%);
+  box-shadow: 0 0 0 2px var(--frame), inset 0 8px 16px rgba(0, 0, 0, 0.6);
+}

@@ -115,20 +115,16 @@ export const hud = {
         const nm = el.querySelector('.sname');
         const cf = el.querySelector('.cdfill');
         if (ic) ic.style.background = col;
-        if (nm) { nm.textContent = w.name + ' +' + w.tier + ' (dano ' + w.dmg + ')'; nm.style.color = '#fff'; }
+        if (nm) { nm.textContent = w.name; nm.title = w.name + ' +' + w.tier + ' (dano ' + w.dmg + ')'; }
         if (cf) cf.style.height = '0%';
         el.classList.toggle('selected', atkSel);
         el.style.opacity = atkSel ? '' : '0.55';
         continue;
       }
       if (!s) {
-        el.style.setProperty('--c', '#4a5468');
-        const ic = el.querySelector('.sicon');
-        const nm = el.querySelector('.sname');
+        el.classList.add('empty');
         const cf = el.querySelector('.cdfill');
         const cn = el.querySelector('.cdnum');
-        ic.style.background = 'rgba(255,255,255,0.08)';
-        nm.textContent = 'vazio';
         cf.style.height = '0%';
         cn.textContent = '';
         el.style.opacity = '';
@@ -141,7 +137,10 @@ export const hud = {
       const cf = el.querySelector('.cdfill');
       const cn = el.querySelector('.cdnum');
       ic.style.background = s.color;
+      ic.textContent = s.name[0];
       nm.textContent = s.name;
+      nm.title = s.name;
+      el.classList.remove('empty');
       el.style.opacity = '';
       el.classList.toggle('selected', i === (this.hotSel || 0));
       if (s.bless === 'supreme') el.style.opacity = p.supremeUses > 0 ? '' : '0.4';
@@ -162,7 +161,6 @@ export const hud = {
     byId('hptext').textContent = Math.ceil(p.hp) + '/' + p.maxHp;
     byId('goldval').textContent = p.gold;
     byId('fulmenval').textContent = p.fulmen;
-    byId('fulmenTips').textContent = p.fulmen;
     const chEl = byId('charityval');
     if (chEl) chEl.textContent = this.statsCharity();
     byId('st_vida').textContent = p.maxHp;
@@ -182,7 +180,7 @@ export const hud = {
       bb.classList.remove('hidden');
       byId('bossname').textContent = b.def.name.toUpperCase();
       byId('bosshp').style.width = (clamp(b.hp / b.maxHp, 0, 1) * 100) + '%';
-      byId('bosshp').style.background = b.def.finalBoss ? 'linear-gradient(90deg,#ff3c3c,#ffd23f)' : 'linear-gradient(90deg,#ffd23f,#ff6b6b)';
+      byId('bosshp').classList.toggle('final', !!b.def.finalBoss);
     } else {
       bb.classList.add('hidden');
     }

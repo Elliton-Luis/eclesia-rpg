@@ -1,0 +1,84 @@
+/* ---------- Loja, forja e habilidades ---------- */
+.goldline { margin: 4px 0 14px; font-size: 15px; color: var(--gold); }
+
+.items { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  padding: 10px 14px;
+}
+
+.item .desc { font-size: 12px; opacity: 0.7; }
+
+.item .btn { margin-top: 0; padding: 7px 14px; }
+
+.weaponinfo { text-align: left; background: rgba(255,255,255,0.05); border-radius: 3px; padding: 12px 16px; margin: 12px 0; }
+.wtitle { font-size: 18px; font-weight: 800; color: var(--gold); }
+.wrow { font-size: 13px; margin-top: 5px; opacity: 0.9; }
+
+#guidePanel p { line-height: 1.7; font-size: 14px; text-align: left; }
+#skills .hint { font-size: 13px; opacity: 0.8; margin-top: 12px; text-align: center; }
+#skills .owned { font-weight: 700; color: var(--good); font-size: 14px; white-space: nowrap; }
+
+/* ---------- Building / Dialog / Boss Intro ---------- */
+.bldIcon { font-size: 22px; margin-right: 8px; vertical-align: middle; }
+.bldSub { opacity: 0.7; font-size: 13px; margin-bottom: 8px; }
+.bldGreet {
+  margin: 2px 0 10px;
+  padding: 8px 12px;
+  background: rgba(201, 162, 83,0.08);
+  border-left: 3px solid rgba(201, 162, 83,0.55);
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--parchment);
+  text-align: left;
+  line-height: 1.5;
+}
+.relation {
+  margin-top: 10px;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 3px;
+  background: rgba(201, 162, 83,0.14);
+  border: 1px solid rgba(201, 162, 83,0.45);
+  color: var(--parchment);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.dlgbody { line-height: 1.6; margin: 12px 0; text-align: left; }
+.dlgbtns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+.dlgbtns .btn { margin-top: 0; }
+.confessTag { 
+  margin-top: 10px; 
+  padding: 8px 12px; 
+  background: rgba(201, 162, 83,0.15); 
+  border: 1px solid rgba(201, 162, 83,0.4); 
+  border-radius: 3px; 
+  font-size: 12px; 
+  color: var(--parchment); 
+  text-align: left;
+}
+.cynicline {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(90,100,120,0.15);
+  border: 1px dashed rgba(160,175,195,0.35);
+  border-radius: 3px;
+  font-size: 12px;
+  font-style: italic;
+  color: #b8c4d4;
+  text-align: left;
+}
+.introText p { margin: 8px 0; font-size: 15px; line-height: 1.5; text-align: left; }
+.endingMsg { text-align: center; line-height: 1.5; }
+
+.blessRow { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; }
+.blessRow .btn { margin-top: 0; padding: 7px 14px; }

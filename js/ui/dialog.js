@@ -223,6 +223,7 @@ doTalk(npc) {
 
   // Estabelecimentos por casta
   closeOverlay() {
+    this.setNpcTheme(null);
     byId('shop').classList.add('hidden');
     byId('forge').classList.add('hidden');
     byId('guide').classList.add('hidden');

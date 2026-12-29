@@ -198,6 +198,7 @@ export const records = {
 
   toMenu() {
     this.state = 'menu';
+    this.setPlayerTheme(null);
     byId('results').classList.add('hidden');
     byId('records').classList.add('hidden');
     byId('death').classList.add('hidden');

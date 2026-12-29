@@ -1,0 +1,97 @@
+/* A placa da taverna: correntes, espada cravada atrás do nome e flechas. */
+.sign { position: relative; display: flex; flex-direction: column; align-items: center; max-width: 1120px; width: 100%; max-height: 96vh; }
+.sign::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: 18%;
+  right: 18%;
+  height: 80px;
+  background: url('../assets/ui/chain.svg') left / 18px repeat-y, url('../assets/ui/chain.svg') right / 18px repeat-y;
+}
+.crest {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  padding: 14px 74px 12px;
+  margin: 26px 0 -26px;
+  background: var(--tint), var(--texture);
+  border: 4px solid var(--ink);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 3px var(--frame), 0 12px 26px rgba(0, 0, 0, 0.65);
+}
+.crest h1 { font: 900 50px/1 var(--title); letter-spacing: 12px; margin-right: -12px; color: #dcb462; text-shadow: 0 -1px 0 #f3dc9e, 0 3px 0 #5b3c17, 0 5px 0 var(--ink), 0 0 26px rgba(230, 150, 60, 0.4); }
+.crest::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 780px;
+  height: 105px;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  background: var(--arm) center / contain no-repeat;
+}
+.crest::after { content: ''; position: absolute; left: 4px; top: calc(100% - 3px); width: 104px; height: 82px; background: var(--drip) top / 100% no-repeat; }
+.stuck { position: absolute; z-index: 3; width: 130px; height: 30px; background: url('../assets/ui/arrow.svg') center / contain no-repeat; pointer-events: none; }
+.stuck.one { left: -64px; top: 40%; transform: rotate(14deg); }
+.stuck.two { right: -66px; top: 58%; transform: rotate(192deg); }
+
+.sign > .panel .sub { margin-top: 12px; }
+.sign > .panel { max-width: none; width: 100%; max-height: none; flex: 0 1 auto; min-height: 0; padding: 48px 36px 24px; }
+
+#menuGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  column-gap: 14px;
+  align-content: start;
+  text-align: left;
+  padding: 12px;
+  background: linear-gradient(90deg, transparent, rgba(12, 6, 10, 0.55) 40%), var(--tint), var(--texture);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--frame), inset 0 0 22px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+.card > * { grid-column: 2; }
+.card:hover { box-shadow: 0 0 0 2px var(--gold), 0 0 22px rgba(230, 150, 60, 0.3); }
+.card.locked { filter: grayscale(0.85) brightness(0.68); }
+.card.locked:hover { box-shadow: 0 0 0 1px var(--frame); }
+
+/* nicho em ogiva, como a imagem de um santo na parede */
+.card .cswatch {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  width: 82px;
+  height: 104px;
+  border-radius: 41px 41px 3px 3px;
+  border: 2px solid var(--ink);
+  background: center 70% / 92px no-repeat, radial-gradient(ellipse at 50% 45%, #6b4a2c, #1c1218 75%);
+  box-shadow: 0 0 0 2px var(--frame), inset 0 6px 14px rgba(0, 0, 0, 0.7);
+}
+.card .ct { font: 700 11px var(--title); letter-spacing: 1px; color: var(--gold); opacity: 0.8; }
+.card .cn { font: 800 19px var(--title); color: var(--gold); margin: 1px 0 3px; }
+.card .cd { font-size: 13px; line-height: 1.35; color: var(--bone); opacity: 0.85; }
+.card .csk { font-size: 12.5px; line-height: 1.45; margin-top: 6px; color: var(--parchment); }
+
+/* Bispo com a variante Papa desbloqueada. */
+.card.pope-variant { box-shadow: 0 0 0 2px #a07c3c, inset 0 0 22px rgba(0, 0, 0, 0.5); }
+.vdot { position: absolute; top: 9px; right: 10px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0c0, #d3a957 55%, var(--frame)); border: 1.5px solid var(--ink); }
+.vtoggle { margin-top: 8px; }
+.vtbtn { width: 100%; padding: 5px 8px; font: 12px var(--body); color: var(--parchment); background: rgba(122, 90, 44, 0.3); border: 1px solid var(--frame); border-radius: 3px; cursor: pointer; }
+.vtbtn:hover { background: rgba(122, 90, 44, 0.6); }
+
+.menubtns { display: flex; gap: 14px; justify-content: center; }
+#menu .btn { margin-top: 0; }
+.help { display: flex; flex-wrap: wrap; gap: 7px 16px; justify-content: center; margin-top: 14px; font-size: 13.5px; color: var(--parchment); }
+
+@media (max-width: 1000px) {
+  #menuGrid { grid-template-columns: repeat(2, 1fr); }
+  .crest h1 { font-size: 34px; }
+  .crest { padding: 12px 40px; }
+}
+@media (max-width: 640px) { #menuGrid { grid-template-columns: 1fr; } }

@@ -1,0 +1,156 @@
+/* ---------- Cheat bar ---------- */
+#cheatbar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(201, 162, 83, 0.6);
+  border-radius: 3px;
+  padding: 5px 10px;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+#cheatbar .ctag {
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-shadow: 0 0 8px rgba(201, 162, 83, 0.6);
+}
+
+#cheatInput {
+  width: 240px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--bone);
+  outline: none;
+}
+
+#cheatInput:focus { border-color: var(--gold); }
+#cheatInput::placeholder { opacity: 0.5; }
+
+/* ---------- Cheat panel ---------- */
+#cheatPanel { text-align: left; }
+#cheatPanel h2 { color: var(--gold); }
+.cheatgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: 14px 0;
+}
+.cheatfield { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cheatfield label { font-size: 13px; opacity: 0.9; }
+.cheatfield input[type="number"] {
+  width: 110px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--bone);
+  outline: none;
+}
+.cheatfield input[type="number"]:focus { border-color: var(--gold); }
+.cheattoggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.cheattoggle input { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
+.cheathint { font-size: 11px; opacity: 0.55; margin-top: 6px; line-height: 1.5; }
+.cheatrow { display: flex; gap: 10px; margin-top: 10px; }
+.cheatrow .btn { margin-top: 0; }
+
+/* ---------- Manual de cheats (F3) / /ajuda / /lista ---------- */
+#cheatpanel .panel.small { max-width: 680px; }
+#cheatPanel h2.cheat-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  color: var(--gold);
+}
+.cheat-title .cheat-sub {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.55);
+}
+.cheat-section { margin-top: 14px; text-align: left; }
+.cheat-section + .cheat-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+}
+.cheat-sec-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+.cheat-cmd { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; font-size: 13px; line-height: 1.5; }
+.cheat-cmd code {
+  flex: 0 0 auto;
+  background: rgba(201, 162, 83, 0.12);
+  border: 1px solid rgba(201, 162, 83, 0.35);
+  color: var(--parchment);
+  border-radius: 3px;
+  padding: 1px 7px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+}
+.cheat-cmd span { opacity: 0.85; }
+.cheat-cmd span b { color: var(--gold); }
+.cheat-note { font-size: 12px; opacity: 0.5; margin-top: 2px; }
+.cheat-cat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.cheat-cat-row > span {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.55;
+  margin-right: 2px;
+}
+.cheat-cat {
+  font: inherit;
+  font-size: 12px;
+  color: var(--bone);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.cheat-cat:hover { background: rgba(201, 162, 83, 0.18); border-color: var(--gold); color: var(--parchment); }
+.cheat-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; text-align: left; }
+.cheat-id {
+  font: inherit;
+  font-size: 13px;
+  color: var(--bone);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  padding: 4px 11px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.cheat-id:hover { border-color: var(--gold); background: rgba(201, 162, 83, 0.14); }
+.cheat-id.copied { border-color: var(--good); background: rgba(154, 178, 106, 0.16); color: #c8ffd0; }
+.cheat-empty { font-size: 12px; opacity: 0.5; }

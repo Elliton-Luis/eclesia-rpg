@@ -149,4 +149,4 @@ O código usa ES Modules e separa a lógica do desenho:
 
 ## Deploy
 
-O projeto está configurado para deploy estático na Vercel. O `vercel.json` (se presente) aponta para a raiz do repositório; o `index.html` carrega `style.css` e os módulos JS em `js/`. Cada push na branch principal gera novo deploy automático.
+O projeto está configurado para deploy estático na Vercel. O `vercel.json` (se presente) aponta para a raiz do repositório; o `index.html` carrega `styles/` e os módulos JS em `js/`. Cada push na branch principal gera novo deploy automático.

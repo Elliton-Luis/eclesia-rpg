@@ -1,0 +1,254 @@
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  font-size: 15px;
+  user-select: none;
+}
+
+/* Placas penduradas por correntes no alto da tela. */
+.board {
+  position: absolute;
+  top: 26px;
+  background: var(--tint), var(--texture);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), inset 0 0 0 2px var(--frame), inset 0 0 26px rgba(0, 0, 0, 0.5);
+}
+.board::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: -30px;
+  height: 30px;
+  background: url('../assets/ui/chain.svg') left bottom / 13px repeat-y, url('../assets/ui/chain.svg') right bottom / 13px repeat-y;
+}
+
+#vitals { left: 14px; width: 330px; padding: 14px 16px 12px; }
+#vitals::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 34px;
+  width: 120px;
+  height: 52px;
+  background: var(--drip) top / 100% no-repeat;
+}
+
+#hpwrap {
+  position: relative;
+  height: 26px;
+  background: #160d12;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: var(--carved), 0 0 0 1px var(--frame);
+  overflow: hidden;
+}
+#hpbar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: linear-gradient(rgba(255, 190, 180, 0.4) 0 12%, transparent 30%), linear-gradient(#b32a38, #6d101c);
+  border-right: 2px solid #e0808a;
+  transition: width 0.15s ease-out;
+}
+#hptext {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 14px var(--title);
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+}
+
+#purse { display: flex; gap: 18px; margin: 9px 2px 7px; font-weight: 700; }
+#gold, #fulmen { display: flex; align-items: center; gap: 6px; }
+.coin { color: var(--gold); text-shadow: 0 1px 0 var(--ink); }
+
+#attrs { display: flex; gap: 6px; }
+.attr {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 0;
+  font-size: 14px;
+  background: rgba(14, 7, 10, 0.5);
+  border-radius: 3px;
+  box-shadow: var(--carved);
+}
+.al { color: var(--gold); font-size: 12px; }
+
+#info { right: 14px; width: 258px; padding: 13px 18px 12px; text-align: center; }
+/* duas flechas que erraram o alvo e ficaram na placa */
+#info::after, #skillbar::after {
+  content: '';
+  position: absolute;
+  background: url('../assets/ui/arrow.svg') center / contain no-repeat;
+}
+#info::after { width: 96px; height: 22px; left: -74px; top: 26px; transform: rotate(16deg); }
+#classname { font: 800 17px var(--title); color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
+#weapon { font-size: 14px; margin-top: 3px; }
+#battlelv { font-size: 14px; margin-top: 3px; color: var(--parchment); }
+#battlelv .lvl { color: var(--blood); }
+#tips {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 6px 7px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--frame);
+  font-size: 13px;
+  text-align: left;
+  align-items: center;
+}
+
+/* ---------- Barra de habilidades: suporte de armas ---------- */
+#skillbar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  padding: 11px 16px;
+  pointer-events: auto;
+  background: var(--tint), var(--texture);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), inset 0 0 0 2px var(--frame);
+}
+#skillbar::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 12px);
+  width: 330px;
+  height: 45px;
+  transform: translateX(-50%);
+  z-index: -1;
+  background: var(--arm) center / contain no-repeat;
+}
+#skillbar::after { width: 104px; height: 24px; right: -78px; top: 20px; transform: rotate(168deg); }
+
+.skill {
+  position: relative;
+  width: 68px;
+  height: 66px;
+  background: linear-gradient(rgba(14, 7, 10, 0.75), rgba(14, 7, 10, 0.5));
+  border: 2px solid var(--ink);
+  border-radius: var(--slot);
+  box-shadow: var(--carved), 0 0 0 1px var(--frame);
+  overflow: hidden;
+  cursor: pointer;
+}
+.skill:hover { box-shadow: var(--carved), 0 0 0 2px var(--parchment); }
+.skill.selected { background: linear-gradient(rgba(122, 62, 20, 0.8), rgba(48, 20, 12, 0.7)); box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(230, 150, 60, 0.55); }
+.skill.empty .sicon, .skill.empty .sname { display: none; }
+.skill .sicon {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  margin-left: -13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 16px var(--title);
+  color: #fff3d8;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+.skey { position: absolute; top: 2px; left: 4px; z-index: 1; font: 800 11px var(--title); color: var(--parchment); text-shadow: 0 1px 2px #000; }
+.sname {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  right: 3px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--bone);
+  text-shadow: 0 1px 2px #000;
+}
+.cdfill { position: absolute; bottom: 0; left: 0; right: 0; height: 0; background: rgba(10, 5, 12, 0.76); }
+.cdnum { position: absolute; top: 17px; left: 0; right: 0; text-align: center; font: 800 16px var(--title); text-shadow: 0 1px 3px #000, 0 0 5px #000; }
+
+/* ---------- Avisos ---------- */
+#zonetitle {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 60px 8px;
+  font: 700 24px var(--title);
+  letter-spacing: 5px;
+  color: var(--parchment);
+  text-shadow: 0 2px 0 var(--ink), 0 0 14px #000;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent) bottom / 100% 1px no-repeat;
+  opacity: 0;
+  transition: opacity 0.5s;
+  white-space: nowrap;
+}
+#zonetitle.show { opacity: 1; }
+
+#interact {
+  position: absolute;
+  bottom: 146px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 20px;
+  font-size: 16px;
+  color: #2a1a12;
+  background: linear-gradient(#dcc894, #b99b62);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5), inset 0 0 14px rgba(94, 56, 20, 0.55);
+  white-space: nowrap;
+}
+
+#banner {
+  position: fixed;
+  top: 27%;
+  left: 0;
+  right: 0;
+  padding: 0 40px;
+  text-align: center;
+  font: 800 34px var(--title);
+  letter-spacing: 3px;
+  color: var(--bone);
+  text-shadow: 0 3px 0 var(--ink), 0 0 26px #000, 0 0 8px #000;
+  z-index: 30;
+  pointer-events: none;
+  animation: bannerIn 0.4s ease-out;
+}
+@keyframes bannerIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { #banner { animation: none; } }
+
+#bossbar { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); width: min(560px, 44vw); z-index: 6; pointer-events: none; text-align: center; }
+#bossname { font: 800 19px var(--title); letter-spacing: 3px; color: #e2a59a; text-shadow: 0 2px 0 var(--ink), 0 0 12px #000; margin-bottom: 5px; }
+#bosshpwrap {
+  height: 24px;
+  padding: 2px;
+  background: #160d12;
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--frame), 0 6px 14px rgba(0, 0, 0, 0.6);
+}
+#bosshp { height: 100%; width: 100%; background: linear-gradient(rgba(255, 190, 180, 0.4) 0 12%, transparent 30%), linear-gradient(#a8232f, #5d0d18); transition: width 0.15s; }
+#bosshp.final { background: linear-gradient(rgba(255, 230, 170, 0.45) 0 12%, transparent 30%), linear-gradient(90deg, #7a0f1c, #c9803f); }
+
+@media (max-width: 1100px) {
+  #tips { display: none; }
+  #vitals { width: 270px; }
+  .skill { width: 54px; }
+}

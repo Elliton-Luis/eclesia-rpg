@@ -1,4 +1,4 @@
-import { TYPE_MULT } from '../data/constants.js';
+import { TYPE_MULT, MONSTER_SPEED } from '../data/constants.js';
 import { rand } from '../data/utils.js';
 
 export class Monster {
@@ -24,7 +24,7 @@ export class Monster {
     this.dieT = 0;
     this.shootT = rand(1.5, 3);
     this.wander = { x, y };
-    this.speedJit = def.speed * rand(0.9, 1.1);
+    this.speedJit = def.speed * rand(0.9, 1.1) * (def.boss ? 1 : MONSTER_SPEED);
     this.isBoss = !!isBoss;
     this.bossInfo = null;
     this.bossPhase = 0;

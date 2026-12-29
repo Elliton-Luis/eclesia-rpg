@@ -9,6 +9,7 @@ import { World } from './world/world.js';
 import { byId } from './dom.js';
 import { menu } from './ui/menu.js';
 import { hud } from './ui/hud.js';
+import { theme } from './ui/theme.js';
 import { dialog } from './ui/dialog.js';
 import { buildings } from './ui/buildings.js';
 import { shops } from './ui/shops.js';
@@ -183,6 +184,7 @@ const GAME = {
       this.banner(`Classe bloqueada: vença com ${req} para desbloquear.`, '#ffd23f', 2.4);
       return;
     }
+    this.setPlayerTheme(subId);
     this.sfx.unlock();
     this.state = 'play';
     this.monsters = [];
@@ -377,7 +379,7 @@ const GAME = {
     const npc = this.npcNear();
     const it = byId('interact');
     it.classList.toggle('hidden', !npc);
-    if (npc) it.innerHTML = `Pressione <b>E</b> — Falar com ${npc.name}`;
+    if (npc) it.innerHTML = `<kbd>E</kbd> Falar com ${npc.name}`;
 
     this.hudT = (this.hudT || 0) - dt;
     if (this.hudT <= 0) { this.hudT = HUD_INTERVAL; this.hud(); }
@@ -409,6 +411,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, dialog, buildings, shops, records, inventory, cheats, interactions, input, zones, combat, effects, render, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, input, zones, combat, effects, render, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

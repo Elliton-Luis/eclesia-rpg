@@ -21,3 +21,8 @@ export const CHUNK = 16;      // tiles por lado de chunk
 // Barreira da Igreja Central, em unidades do mundo.
 export const CHURCH_BARRIER = { x: 118 * TILE, y: 120 * TILE, r: 640 };
 export const WORLD_SEED = 20240811;
+
+// Ritmo dos monstros comuns. Os chefes não usam estes valores.
+export const MONSTER_DENSITY = 0.5;          // parte dos pontos de nascimento que vale
+export const MONSTER_SPEED = 0.7;
+export const MONSTER_RESPAWN = [20, 36];     // segundos, sorteado entre os dois

@@ -3,47 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eclésia — Protótipo RPG 2D</title>
+<title>Eclésia</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="styles/theme.css">
+<link rel="stylesheet" href="styles/identities.css">
+<link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/menu.css">
+<link rel="stylesheet" href="styles/dialogs.css">
+<link rel="stylesheet" href="styles/inventory.css">
+<link rel="stylesheet" href="styles/records.css">
+<link rel="stylesheet" href="styles/cheats.css">
 </head>
 <body>
 
 <canvas id="game"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="topbar">
+  <div id="vitals" class="board">
     <div id="hpwrap">
       <div id="hpbar"></div>
       <span id="hptext">0/0</span>
     </div>
-    <div id="gold"><span class="coin">●</span><span id="goldval">0</span></div>
-    <div id="fulmen"><span class="coin">✺</span> Fulmen <b id="fulmenval">0</b></div>
+    <div id="purse">
+      <div id="gold"><span class="coin">●</span><span id="goldval">0</span></div>
+      <div id="fulmen"><span class="coin">✺</span> Fulmen <b id="fulmenval">0</b></div>
+    </div>
+    <div id="attrs">
+      <div class="attr"><span class="al">❤</span><b id="st_vida" data-tip="Vida máxima atual do personagem.">0</b></div>
+      <div class="attr"><span class="al">▶</span><b id="st_vel" data-tip="Velocidade de deslocamento do personagem (pixels por segundo).">0</b></div>
+      <div class="attr"><span class="al">⚔</span><b id="st_for" data-tip="Refere-se ao dano físico causado pelo personagem: quanto maior a Força, mais dano físico suas armas e habilidades causam.">0</b></div>
+      <div class="attr"><span class="al">✦</span><b id="st_int" data-tip="Refere-se ao dano mágico e sagrado causado pelo personagem: quanto maior a Inteligência, mais forte esse dano.">0</b></div>
+      <div class="attr"><span class="al">🕊</span><b id="charityval" data-tip="Caridade desta jornada: boas obras resolvidas e Pães doados. Para a casta Clero, amplia o dano mágico/sagrado em +4% por cada 5 pontos (teto +40%).">0</b></div>
+    </div>
   </div>
-  <div id="attrs">
-    <div class="attr"><span class="al">❤</span><b id="st_vida" data-tip="Vida máxima atual do personagem.">0</b></div>
-    <div class="attr"><span class="al">▶</span><b id="st_vel" data-tip="Velocidade de deslocamento do personagem (pixels por segundo).">0</b></div>
-    <div class="attr"><span class="al">⚔</span><b id="st_for" data-tip="Refere-se ao dano físico causado pelo personagem: quanto maior a Força, mais dano físico suas armas e habilidades causam.">0</b></div>
-    <div class="attr"><span class="al">✦</span><b id="st_int" data-tip="Refere-se ao dano mágico e sagrado causado pelo personagem: quanto maior a Inteligência, mais forte esse dano.">0</b></div>
-    <div class="attr"><span class="al">🕊</span><b id="charityval" data-tip="Caridade desta jornada: boas obras resolvidas e Pães doados. Para a casta Clero, amplia o dano mágico/sagrado em +4% por cada 5 pontos (teto +40%).">0</b></div>
-  </div>
-  <div id="info">
+  <div id="info" class="board">
     <div id="classname">—</div>
     <div id="weapon">—</div>
     <div id="battlelv"><span class="lvl">◆</span> Nível de Batalha <b id="lvlval">0</b></div>
     <div id="tips">
-      <div class="tip">✺ Fulmen Ruptor: <b id="fulmenTips">0</b></div>
-      <div class="tip"><b>F3</b> comandos (cheats)</div>
-      <div class="tip"><b>I</b> inventário — equipe habilidades</div>
-      <div class="tip"><b>F</b> usa o Fulmen na mira (arrebenta rochas/árvores)</div>
-      <div class="tip"><b>H</b> Bênção Suprema (se equipada)</div>
-      <div class="tip">Scroll seleciona o slot (inclui o <b>ATAQUE</b>) · <b>clique</b> usa ou ataca</div>
-      <div class="tip"><b>E</b> interagir · <b>P</b> pausa · <b>M</b> som · <b>J</b> ataque (atalho de teclado)</div>
+      <kbd>E</kbd><span>interagir</span><kbd>I</kbd><span>inventário</span>
+      <kbd>F</kbd><span>Fulmen</span><kbd>H</kbd><span>Bênção</span>
+      <kbd>P</kbd><span>pausa</span><kbd>M</kbd><span>som</span>
     </div>
   </div>
   <div id="skillbar"></div>
   <div id="zonetitle"></div>
-  <div id="interact" class="hidden">Pressione <b>E</b> para interagir</div>
+  <div id="interact" class="hidden"><kbd>E</kbd> interagir</div>
   <div id="cheatbar" class="hidden">
     <span class="ctag">CHEAT</span>
     <input id="cheatInput" placeholder="código... (F3)" spellcheck="false" autocomplete="off">
@@ -51,15 +56,19 @@
 </div>
 
 <div id="menu" class="overlay">
-  <div class="panel">
-    <h1>ECLÉSIA</h1>
-    <p class="sub">Protótipo RPG 2D — escolha sua casta e subclasse</p>
-    <div id="menuGrid"></div>
-    <button class="btn ghost" id="btnRecords">Recordes Locais</button>
-    <button class="btn ghost" id="btnSaves">Salvar / Continuar</button>
-    <div class="help">
-      <b>Controles:</b> A/D/W/S mover · Shift correr ·
-      scroll seleciona o slot (inclui o <b>ATAQUE</b>) · clique esquerdo usa ou ataca · J ataque (atalho) · I inventário · H Bênção Suprema · F Fulmen Ruptor · E interagir · P pausa · M som
+  <div class="sign">
+    <div class="crest"><h1>ECLÉSIA</h1></div>
+    <i class="stuck one"></i><i class="stuck two"></i>
+    <div class="panel">
+      <p class="sub">Escolha quem vai carregar a cruz</p>
+      <div id="menuGrid"></div>
+      <div class="menubtns">
+        <button class="btn" id="btnSaves">Salvar / Continuar</button>
+        <button class="btn ghost" id="btnRecords">Recordes Locais</button>
+      </div>
+      <div class="help">
+        <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> mover</span><span><kbd>Shift</kbd> correr</span><span><kbd>Scroll</kbd> escolher habilidade</span><span><kbd>Clique</kbd> usar ou atacar</span><span><kbd>E</kbd> interagir</span><span><kbd>I</kbd> inventário</span><span><kbd>F</kbd> Fulmen Ruptor</span><span><kbd>H</kbd> Bênção Suprema</span><span><kbd>P</kbd> pausa</span><span><kbd>M</kbd> som</span>
+      </div>
     </div>
   </div>
 </div>
@@ -91,7 +100,7 @@
 <div id="pause" class="overlay hidden">
   <div class="panel small">
     <h2>Pausado</h2>
-    <p>Pressione <b>P</b> para continuar</p>
+    <p>Pressione <kbd>P</kbd> para continuar</p>
     <button class="btn" id="btnQuickSave">Salvar jogo</button>
   </div>
 </div>

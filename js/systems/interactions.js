@@ -14,6 +14,7 @@ export const interactions = {
     npc.talks = (npc.talks || 0) + 1;
     npc.met = true;
     this.curNpc = npc;
+    if (npc.kind !== 'seal') this.setNpcTheme(npc);
     if (npc.kind === 'forge') {
       this.state = 'forge';
       this.buildForge();

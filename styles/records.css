@@ -1,0 +1,103 @@
+/* ---------- Resultados / Recordes ---------- */
+#results, #records { text-align: center; }
+.victoryTitle {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(201, 162, 83, 0.55), 0 0 60px rgba(201, 162, 83, 0.25);
+  margin: 6px 0 2px;
+}
+.victorySub {
+  font-size: 13px;
+  letter-spacing: 4px;
+  opacity: 0.75;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.timePlayed {
+  margin-top: 10px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+.timePlayed b { color: var(--good); }
+.newrecs {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(154, 178, 106, 0.12);
+  border: 1px solid rgba(154, 178, 106, 0.45);
+  border-radius: 3px;
+  font-size: 13px;
+  color: var(--good);
+}
+.reswrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  text-align: left;
+  margin: 10px 0;
+}
+.resc {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+}
+.resc span { opacity: 0.7; }
+.resc b { color: var(--bone); }
+.finalScore {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 12px 0;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(201, 162, 83, 0.4);
+}
+.records {
+  font-size: 12px;
+  opacity: 0.85;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 8px;
+  line-height: 1.7;
+}
+.records b { color: var(--gold); }
+.recclass {
+  margin-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 8px;
+  text-align: left;
+}
+.recclass h3 { font-size: 13px; letter-spacing: 2px; opacity: 0.8; margin-bottom: 6px; }
+.resrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.resrow b { font-weight: 600; opacity: 0.9; }
+.resbtns { margin-top: 14px; }
+#btnRecords { margin-top: 12px; }
+
+/* --- Sistema de salvamentos --- */
+#savesPanel h2 { margin: 0 0 12px; }
+.save-grid { display: grid; gap: 10px; margin: 12px 0; }
+.save-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  padding: 10px 12px;
+}
+.save-card.active { border-color: var(--gold); }
+.save-slot { font-weight: 800; color: var(--gold); font-size: 12px; letter-spacing: 1px; margin-bottom: 2px; }
+.save-class { font-weight: 800; }
+.save-meta { color: rgba(255, 255, 255, 0.75); font-size: 13px; }
+.save-date { color: rgba(255, 255, 255, 0.5); font-size: 12px; margin: 4px 0; }
+.save-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.save-foot { color: rgba(255, 255, 255, 0.55); font-size: 12px; margin: 10px 0; text-align: center; }

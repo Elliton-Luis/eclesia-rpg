@@ -1,7 +1,8 @@
-import { CHURCH_BARRIER, TILE, CHUNK } from '../data/constants.js';
+import { CHURCH_BARRIER, TILE, CHUNK, MONSTER_DENSITY, MONSTER_RESPAWN } from '../data/constants.js';
 import { MONSTERS, BOSS_LEVEL_REQ } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
 import { Monster } from '../entities/monster.js';
+import { rand } from '../data/utils.js';
 import { mulberry32, hash2, weightedPick } from './noise.js';
 import { WALK_SPAWN, WILD_MONSTERS } from './tiles.js';
 
@@ -22,8 +23,9 @@ export const worldSpawns = {
     const reg = this.regionOfChunk(cx, cy);
     const defs = [];
     const density = reg ? reg.density : 1;
-    const n = density + ((hash2(cx, cy) >>> 0) % 2);
     const rnd = mulberry32(hash2(cx * 91, cy * 17));
+    // a parte quebrada vira sorteio: 1,5 dá às vezes 1 e às vezes 2
+    const n = Math.floor((density + ((hash2(cx, cy) >>> 0) % 2)) * MONSTER_DENSITY + rnd());
     const table = reg && reg.monsters.length ? reg.monsters : WILD_MONSTERS;
 
     // escolhe pontos de spawn em tiles caminháveis
@@ -78,7 +80,7 @@ export const worldSpawns = {
     const p = g.player;
     if (d.monster) {
       if (d.monster.dead) {
-        d.cool = d.bossRoom ? 999 : 6 + Math.random() * 6;
+        d.cool = d.bossRoom ? 999 : rand(...MONSTER_RESPAWN);
         d.monster = null;
       }
       return;
