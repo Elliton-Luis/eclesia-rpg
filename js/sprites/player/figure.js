@@ -30,6 +30,23 @@ const FIGURES = {
   papa: { body: pope, weapon: popeStaff, hand: { x: 24, y: -23 }, drawWeapon: drawStaff }
 };
 
+// O corpo gira em torno do próprio centro, encolhido e um pouco fora do chão.
+const ROLL_CENTER = -28, ROLL_TUCK = 0.8, ROLL_HOP = 12;
+function applyDodge(ctx, p, side) {
+  const progress = 1 - p.dodgeT / p.dodge.dur;
+  if (p.dodge.speed) {
+    const spin = (p.dodgeDir.x < 0 ? -1 : 1) * side;
+    ctx.translate(0, ROLL_CENTER - Math.sin(progress * Math.PI) * ROLL_HOP);
+    ctx.rotate(progress * Math.PI * 2 * spin);
+    ctx.scale(ROLL_TUCK, ROLL_TUCK);
+    ctx.translate(0, -ROLL_CENTER);
+  } else if (p.dodge.dist) {
+    // o mago reaparece como um risco de luz que se abre
+    ctx.globalAlpha *= 0.3 + progress * 0.7;
+    ctx.scale(0.15 + 0.85 * progress, 1.35 - 0.35 * progress);
+  }
+}
+
 function walkPose(p, t) {
   if (Math.hypot(p.vx, p.vy) > 20) {
     const frame = Math.floor(p.walkT * 13) % WALK_FRAMES;
@@ -118,13 +135,17 @@ export function drawFigure(ctx, p, t) {
   const scale = p.game.pixelRatio * FIGURE_SCALE;
   const side = p.aimDir.x < 0 ? -1 : 1;
   const aim = Math.atan2(p.aimDir.y, p.aimDir.x * side);
-  const pose = walkPose(p, t);
+  const pose = walkPose(p, t), dodging = p.dodgeT > 0;
+  if (dodging && p.dodge.haste) Object.assign(pose, { key: `prece-${pose.key}`, pray: true });
   ctx.save();
   ctx.scale(side * FIGURE_SCALE, FIGURE_SCALE);
   if (p.dashT > 0) ctx.rotate(0.16);
+  if (dodging) applyDodge(ctx, p, side);
   drawSprite(ctx, bake(`${id}-${pose.key}`, body.box, scale, c => body.paint(c, pose), { flash: p.hurtT > 0.2 }));
-  ctx.translate(hand.x, hand.y + pose.bob);
-  drawWeapon(ctx, p, aim, bake(`${id}-arma`, weapon.box, scale, weapon.paint), weapon);
+  if (!dodging) {
+    ctx.translate(hand.x, hand.y + pose.bob);
+    drawWeapon(ctx, p, aim, bake(`${id}-arma`, weapon.box, scale, weapon.paint), weapon);
+  }
   ctx.restore();
 }
 

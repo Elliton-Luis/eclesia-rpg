@@ -43,6 +43,10 @@ const ICONS = {
   aura: [GREEN, ring(20, '#9be88a', 2.2) + at(0, 0, 0.82, heart(GREEN))],
   palavra_santa: [LIGHT, rays(7, 16, 23, LIGHT) + at(0, 5, 0.86, openBook())],
   jubileu: [GOLD, rays(9, 17, 23, LIGHT) + at(0, 3, 0.82, crown())],
+  // Esquivas
+  rolamento: [WOOD, line('M-15 9 A18 18 0 1 1 5 17', '#f0c27a', 4) + fill('M10 9 L-1 23 L-4 9 Z', '#f0c27a') + at(0, -1, 0.42, shield(STEEL, at(0, 0, 0.9, cross(RED))))],
+  salto_arcano: [VIOLET, at(-9, 0, 0.72, portal) + at(11, 0, 0.72, portal) + line('M-7 0 H8 M4 -4 L8 0 L4 4', LIGHT, 2.2)],
+  graca_divina: [LIGHT, flat('M-9 -24 H9 L17 22 H-17 Z', 'rgba(255,240,168,.5)') + at(0, 2, 0.86, hands)],
   // Bênçãos
   bencao_luz: [LIGHT, rays(10, 13, 22, LIGHT) + fill(circle(9), '#ffe27a')],
   bencao_cura: [GREEN, heart('#46c763') + at(0, -1, 0.56, cross('#ffffff'))],

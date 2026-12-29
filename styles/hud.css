@@ -178,6 +178,10 @@
 }
 .skill:hover { box-shadow: var(--carved), 0 0 0 2px var(--parchment); }
 .skill.selected { background: linear-gradient(rgba(122, 62, 20, 0.8), rgba(48, 20, 12, 0.7)); box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(230, 150, 60, 0.55); }
+#dodge { position: absolute; right: calc(100% + 16px); top: 0; width: 84px; height: 88px; }
+#dodge .sicon { top: 17px; }
+#dodge .skey { left: 0; right: 0; text-align: center; }
+#dodge .cdnum { top: 27px; }
 .skill.empty .sicon, .skill.empty .sname { display: none; }
 .skill .sicon {
   position: absolute;

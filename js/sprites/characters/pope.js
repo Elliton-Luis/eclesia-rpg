@@ -1,5 +1,5 @@
 import { INK, part, flat, stroke, shape, oval, glow } from '../engine/ink.js';
-import { GOLD, IRON, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft } from './clergy-parts.js';
+import { GOLD, IRON, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft, prayingArms } from './clergy-parts.js';
 
 const IVORY = '#a99d85', MANTLE = '#571020', LIGHT_GOLD = '#cfa24a', EYE = '#fff3b8', HALO = 'rgba(255,215,110,0.9)';
 
@@ -43,7 +43,7 @@ function mask(ctx) {
 export const pope = {
   box: { left: 40, right: 40, top: 106, bottom: 5 },
   portrait: { y: 102, scale: 1 },
-  paint(ctx, { bob, step }) {
+  paint(ctx, { bob, step, pray }) {
     const s = step * 2;
     shoes(ctx, step, '#6b1222');
     ctx.save();
@@ -56,19 +56,22 @@ export const pope = {
     part(ctx, shape(`M-3 -30 h9 L${7 + s} -8 L${2 + s} -4.6 L${-3.6 + s} -8 Z`), LIGHT_GOLD, { depth: 1.8 });
     cross(ctx, 1.6 + s * 0.6, -16, 12, MANTLE);
     part(ctx, shape('M-11.4 -28 Q0 -25 12.4 -28 L12.4 -24 Q0 -21 -11.4 -24 Z'), MANTLE, { depth: 1 });
-    sleeve(ctx, 1, IVORY, LIGHT_GOLD);
-    sleeve(ctx, -1, IVORY, LIGHT_GOLD);
-    // chama sagrada na palma
-    glow(ctx, -16, -28, 14, 'rgba(255,215,110,0.7)');
-    hand(ctx, -15, -20, '#8d8577');
-    flat(ctx, shape('M-16 -39 Q-9 -31 -12 -26 Q-16 -22 -20 -26 Q-22 -31 -16 -39 Z'), '#ffd765');
-    flat(ctx, shape('M-16 -33 Q-12.6 -29 -14.4 -26 Q-16 -24.4 -17.8 -26 Q-19 -29 -16 -33 Z'), '#fffbe6');
+    if (!pray) {
+      sleeve(ctx, 1, IVORY, LIGHT_GOLD);
+      sleeve(ctx, -1, IVORY, LIGHT_GOLD);
+      // chama sagrada na palma
+      glow(ctx, -16, -28, 14, 'rgba(255,215,110,0.7)');
+      hand(ctx, -15, -20, '#8d8577');
+      flat(ctx, shape('M-16 -39 Q-9 -31 -12 -26 Q-16 -22 -20 -26 Q-22 -31 -16 -39 Z'), '#ffd765');
+      flat(ctx, shape('M-16 -33 Q-12.6 -29 -14.4 -26 Q-16 -24.4 -17.8 -26 Q-19 -29 -16 -33 Z'), '#fffbe6');
+    }
     // murça com pálio
     part(ctx, shape('M-10 -45 Q2 -48 13 -45 L20 -35 L17 -29 Q2 -23 -14 -29 L-17 -35 Z'), MANTLE, { depth: 3 });
     part(ctx, shape('M-10 -43 Q2 -32 13 -43 L15.6 -39 Q7 -30.6 5 -29 L4.6 -16 L-0.6 -16 L-1 -29 Q-5 -31 -12.6 -39 Z'), '#cfc6b0', { depth: 1.4 });
     for (const [x, y] of [[-7, -36.4], [2, -31], [10.4, -36.4], [2, -21]]) cross(ctx, x, y, 5, INK);
     mask(ctx);
     tiara(ctx);
+    if (pray) prayingArms(ctx, IVORY, LIGHT_GOLD, '#8d8577');
     ctx.restore();
   }
 };

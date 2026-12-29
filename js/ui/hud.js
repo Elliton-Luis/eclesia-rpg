@@ -39,7 +39,27 @@ export const hud = {
       bar.appendChild(d);
       this.skillEls.push(d);
     }
+    this.buildDodgeSlot(bar);
     this.hudSlots();
+  },
+
+  // Esquiva da casta: fica ao lado da barra e tem tecla própria.
+  buildDodgeSlot(bar) {
+    const { dodge } = this.player;
+    const el = document.createElement('div');
+    el.id = 'dodge';
+    el.className = 'skill';
+    el.innerHTML = `<span class="skey">Espaço</span><span class="sicon" style="background:${dodge.color}">${iconSvg(dodge.id)}</span><span class="sname">${dodge.name}</span><div class="cdfill"></div><div class="cdnum"></div>`;
+    el.onclick = () => { if (this.state === 'play') this.startDodge(); };
+    bar.appendChild(el);
+    this.dodgeEl = { el, fill: el.querySelector('.cdfill'), num: el.querySelector('.cdnum') };
+  },
+
+  hudDodge() {
+    const p = this.player, { el, fill, num } = this.dodgeEl;
+    el.classList.toggle('selected', p.dodgeT > 0);
+    setStyle(fill, 'height', Math.round(p.dodgeCd / p.dodge.cd * 100) + '%');
+    setText(num, p.dodgeCd > 0 ? p.dodgeCd.toFixed(1) : '');
   },
 
   selectHot(i) {
@@ -108,6 +128,7 @@ export const hud = {
     const p = this.player;
     if (!p) return;
     if (!this.skillEls) return;
+    this.hudDodge();
     for (let i = 0; i < HOTBAR_SLOTS; i++) {
       const el = this.skillEls[i];
       if (!el) continue;

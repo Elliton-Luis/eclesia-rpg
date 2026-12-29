@@ -50,6 +50,7 @@ export const input = {
     this.sfx.unlock();
 
     if (this.state === 'play') {
+      if (e.code === 'Space') { e.preventDefault(); this.startDodge(); }
       if (e.code === 'Digit1') { this.attackHeld = true; this.useSlot(0); }
       if (e.code === 'KeyX') { this.attackHeld = true; this.doAttack(); }
       if (e.code === 'KeyE') this.tryInteract();

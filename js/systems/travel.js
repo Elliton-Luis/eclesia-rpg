@@ -55,7 +55,7 @@ export const travel = {
     const p = this.player;
     Object.assign(this, { monsters: [], bossesActive: [], boss: null, bossAggroed: false });
     this.world.resetSpawns();
-    Object.assign(p, { x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, vx: 0, vy: 0, dashT: 0 });
+    Object.assign(p, { x: (x + 0.5) * TILE, y: (y + 0.5) * TILE, vx: 0, vy: 0, dashT: 0, dodgeT: 0 });
     p.invuln = Math.max(p.invuln, 1.5);
     this.projectiles = [];
     this.delayed = [];

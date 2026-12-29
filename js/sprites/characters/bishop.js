@@ -1,5 +1,5 @@
 import { INK, part, flat, stroke, shape, oval, glow } from '../engine/ink.js';
-import { SKIN, GOLD, BONE, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft, chain } from './clergy-parts.js';
+import { SKIN, GOLD, BONE, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft, chain, prayingArms } from './clergy-parts.js';
 
 const COPE = '#571222', ALB = '#a99c82', BEARD = '#c3beb8', EYE = '#ff8a4a', HALO = 'rgba(255,80,30,0.75)';
 
@@ -40,7 +40,7 @@ function head(ctx) {
 export const bishop = {
   box: { left: 36, right: 34, top: 100, bottom: 5 },
   portrait: { y: 104, scale: 1.08 },
-  paint(ctx, { bob, step }) {
+  paint(ctx, { bob, step, pray }) {
     const s = step * 2;
     shoes(ctx, step, '#4a1220');
     ctx.save();
@@ -54,14 +54,17 @@ export const bishop = {
     part(ctx, shape(`M8 -42 L2 -38 L5.6 -24 L${8.6 + s} -7 L${12.4 + s} -5 L9.4 -25 Z`), GOLD, { depth: 1.4 });
     cross(ctx, -5.4 + s * 0.6, -14, 5, COPE);
     cross(ctx, 9 + s * 0.6, -14, 5, COPE);
-    sleeve(ctx, 1, COPE, GOLD);
-    sleeve(ctx, -1, COPE, GOLD);
-    reliquary(ctx, step);
-    hand(ctx, -15, -22, '#7c1a2a');
+    if (!pray) {
+      sleeve(ctx, 1, COPE, GOLD);
+      sleeve(ctx, -1, COPE, GOLD);
+      reliquary(ctx, step);
+      hand(ctx, -15, -22, '#7c1a2a');
+    }
     // gola alta e firmal
     part(ctx, shape('M-15 -40 L-12 -50 L-5 -44 Q2 -41 9 -44 L15 -50 L18 -39 Q9 -33 2 -35 Q-7 -33 -15 -40 Z'), '#551020', { depth: 2.6 });
     stroke(ctx, shape('M-12 -49 L-5 -43 M15 -49 L9 -43'), GOLD, 1.3);
     head(ctx);
+    if (pray) prayingArms(ctx, COPE, GOLD, '#7c1a2a');
     ctx.restore();
   }
 };

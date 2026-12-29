@@ -3,6 +3,7 @@ import { rand } from '../data/utils.js';
 import { BLESSINGS } from '../data/blessings.js';
 import { PAO } from '../data/charity.js';
 import { RELICS, MAX_RELICS } from '../data/relics.js';
+import { DODGES } from '../data/dodge.js';
 import { Particle } from './effects.js';
 
 export class Player {
@@ -47,6 +48,10 @@ export class Player {
     this.dashDmg = 0;
     this.dashType = T.PHYS;
     this.dashHit = new Set();
+    this.dodge = DODGES[sub.casta];
+    this.dodgeT = 0;
+    this.dodgeCd = 0;
+    this.dodgeDir = { x: 1, y: 0 };
     this.status = { shield: 0, shieldT: 0, dmg: 0, spd: 0, regen: 0, dur: 0, venom: 0, venomCd: 0, fatigue: 0, immune: 0, uncaoT: 0 };
     this.cd = {};
     this.extraSkills = [];
@@ -281,7 +286,7 @@ export class Player {
     const run = K.ShiftLeft || K.ShiftRight;
     // Fadiga corta a velocidade à metade e impede correr.
     const exhaustMul = st.fatigue > 0 ? 0.5 : 1;
-    const base = this.spd * (run && st.fatigue <= 0 ? RUN : 1) * (1 + (st.spd || 0)) * exhaustMul;
+    const base = this.spd * (run && st.fatigue <= 0 ? RUN : 1) * (1 + (st.spd || 0)) * exhaustMul * (this.dodgeT > 0 && this.dodge.haste || 1);
 
     let mx = 0, my = 0;
     if (ix !== 0 || iy !== 0) { const l = Math.hypot(ix, iy); mx = ix / l; my = iy / l; }
@@ -298,6 +303,10 @@ export class Player {
     }
     this.aimDir = { x: Math.cos(this.aimAng), y: Math.sin(this.aimAng) };
 
+    if (this.dodgeT > 0 && this.dodge.speed) {
+      this.vx = this.dodgeDir.x * this.dodge.speed;
+      this.vy = this.dodgeDir.y * this.dodge.speed;
+    }
     if (this.dashT > 0) {
       this.dashT -= dt;
       this.vx = this.dashDir.x * 920;

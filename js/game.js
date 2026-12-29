@@ -18,6 +18,8 @@ import { records } from './ui/records.js';
 import { inventory } from './ui/inventory.js';
 import { cheats } from './systems/cheats.js';
 import { interactions } from './systems/interactions.js';
+import { DODGE_DAMAGE } from './data/dodge.js';
+import { dodge } from './systems/dodge.js';
 import { travel, dungeonGates } from './systems/travel.js';
 import { INTRO } from './data/lore.js';
 import { combat } from './systems/combat/index.js';
@@ -285,6 +287,7 @@ const GAME = {
     const p = this.player;
     p.update(dt, this);
     this.chargeTick(dt);
+    this.dodgeTick(dt);
     this.contactHit();
 
     if (this.attackHeld && p.mw && p.mw.kind === 'auto' && p.attackCd <= 0) this.doAttack();
@@ -311,7 +314,7 @@ const GAME = {
       p.status.venomCd = (p.status.venomCd || 0) - dt;
       if (p.status.venomCd <= 0) {
         p.status.venomCd = 1;
-        const vd = Math.round(p.maxHp * 0.01) + 1;
+        const vd = Math.ceil((Math.round(p.maxHp * 0.01) + 1) * (this.isDodging() ? DODGE_DAMAGE : 1));
         p.hp -= vd;
         this.text(p.x, p.y - 20, '-' + vd, '#9a4b8a', 13);
         if (p.hp <= 0) { p.hp = 0; this.death(); }
@@ -414,6 +417,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, travel, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, travel, dodge, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

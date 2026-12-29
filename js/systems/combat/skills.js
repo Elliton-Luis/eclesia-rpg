@@ -16,6 +16,8 @@ export const skills = {
   castSkillEntry(s) {
     const p = this.player;
     if (!s || p.cd[s.id] > 0) return;
+    const attacks = s.type || s.bless === 'supreme';
+    if (attacks && this.isDodging()) return;
     // Relíquias com cdMult encurtam o cooldown de todas as habilidades.
     p.cd[s.id] = (s.cd || 0) * p.relicsCdMult();
     if (s.bless) { this.castBlessing(s); return; }
@@ -67,26 +69,7 @@ export const skills = {
       case 'fireball': this.shootPlayerSkill(s); break;
       case 'meteor': this.meteor(s); break;
       case 'push': this.pushWave(s); break;
-      case 'blink': {
-        let ang;
-        if (this.mouseActive) ang = Math.atan2(this.aim.y - p.y, this.aim.x - p.x);
-        else if (p.mv.x !== 0 || p.mv.y !== 0) ang = Math.atan2(p.mv.y, p.mv.x);
-        else ang = p.facing > 0 ? 0 : Math.PI;
-        const dist = s.dist || 190;
-        let tx = p.x, ty = p.y;
-        for (let i = 1; i <= 20; i++) {
-          const nx = p.x + Math.cos(ang) * dist * (i / 20);
-          const ny = p.y + Math.sin(ang) * dist * (i / 20);
-          const b = { x: nx - p.w / 2, y: ny - p.h / 2, w: p.w, h: p.h };
-          if (this.world.solidBox(b)) break;
-          tx = nx; ty = ny;
-        }
-        this.burst(p.x, p.y, '#d8b4ff', 12, 180);
-        p.x = tx; p.y = ty;
-        this.burst(p.x, p.y, '#d8b4ff', 12, 180);
-        this.sfx.dash();
-        break;
-      }
+      case 'blink': this.teleport(this.castAngle(), s.dist, '#d8b4ff'); break;
       case 'beam': this.beam(s); break;
       case 'aura':
         p.status.dmg = s.dmg; p.status.regen = s.heal; p.status.dur = s.dur;
@@ -158,24 +141,7 @@ export const skills = {
   },
 
   passoLuz(s) {
-    const p = this.player;
-    let ang;
-    if (this.mouseActive) ang = Math.atan2(this.aim.y - p.y, this.aim.x - p.x);
-    else if (p.mv.x !== 0 || p.mv.y !== 0) ang = Math.atan2(p.mv.y, p.mv.x);
-    else ang = p.facing > 0 ? 0 : Math.PI;
-    const dist = s.dist || 220;
-    let tx = p.x, ty = p.y;
-    for (let i = 1; i <= 20; i++) {
-      const nx = p.x + Math.cos(ang) * dist * (i / 20);
-      const ny = p.y + Math.sin(ang) * dist * (i / 20);
-      const b = { x: nx - p.w / 2, y: ny - p.h / 2, w: p.w, h: p.h };
-      if (this.world.solidBox(b)) break;
-      tx = nx; ty = ny;
-    }
-    this.burst(p.x, p.y, '#ffe9a0', 12, 180);
-    p.x = tx; p.y = ty;
-    this.burst(p.x, p.y, '#ffe9a0', 12, 180);
-    this.sfx.dash();
+    this.teleport(this.castAngle(), s.dist, '#ffe9a0');
   },
 
   shootPlayerSkill(s) {

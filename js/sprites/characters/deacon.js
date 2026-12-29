@@ -1,5 +1,5 @@
 import { INK, part, flat, stroke, shape, oval, glow } from '../engine/ink.js';
-import { SKIN, GOLD, IRON, BONE, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft, chain } from './clergy-parts.js';
+import { SKIN, GOLD, IRON, BONE, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft, chain, prayingArms } from './clergy-parts.js';
 
 const TEAL = '#1a4146', HOOD = '#14323a', ALB = '#7f8a86', FLAME = '#8ff5e0', HALO = 'rgba(70,235,210,0.75)';
 
@@ -25,7 +25,7 @@ function head(ctx) {
 export const deacon = {
   box: { left: 34, right: 30, top: 80, bottom: 5 },
   portrait: { y: 112, scale: 1.45 },
-  paint(ctx, { bob, step }) {
+  paint(ctx, { bob, step, pray }) {
     shoes(ctx, step);
     ctx.save();
     ctx.translate(0, bob);
@@ -37,12 +37,15 @@ export const deacon = {
     cross(ctx, -1.8, -36, 6, '#6e1420');
     cross(ctx, 8.4, -14, 6, '#6e1420');
     part(ctx, shape('M-11 -27 Q0 -24 11.6 -27 L11.6 -24 Q0 -21 -11 -24 Z'), '#3f2a24', { depth: 1 });
-    sleeve(ctx, 1, TEAL, GOLD);
-    sleeve(ctx, -1, TEAL, GOLD);
-    censer(ctx, step);
-    hand(ctx, -15, -21);
+    if (!pray) {
+      sleeve(ctx, 1, TEAL, GOLD);
+      sleeve(ctx, -1, TEAL, GOLD);
+      censer(ctx, step);
+      hand(ctx, -15, -21);
+    }
     part(ctx, shape('M-13 -39 Q-10 -46 1 -45 Q12 -46 15 -38 Q9 -32 1 -34 Q-7 -32 -13 -39 Z'), HOOD, { depth: 2.4 });
     head(ctx);
+    if (pray) prayingArms(ctx, TEAL, GOLD);
     ctx.restore();
   }
 };

@@ -6,7 +6,7 @@ import { Projectile } from '../../entities/projectile.js';
 export const attacks = {
   doAttack() {
     const p = this.player;
-    if (p.attackCd > 0) return;
+    if (p.attackCd > 0 || this.isDodging()) return;
     const atk = p.mw || p.sub.attack;
     // Arqueiro: ataque principal prepara o tiro carregado antes de disparar.
     if (atk.charge && atk.kind === 'ranged' && !p.charging) {
@@ -172,7 +172,7 @@ export const attacks = {
   tickAura(dt) {
     const p = this.player;
     const au = p.sub.aura;
-    if (!au || !p) return;
+    if (!au || !p || this.isDodging()) return;
     this.auraT = (this.auraT || 0) - dt;
     if (this.auraT > 0) return;
     this.auraT = au.tick;

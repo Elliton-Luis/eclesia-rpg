@@ -1,6 +1,30 @@
 import { glow } from '../engine/ink.js';
 import { drawFigure } from './figure.js';
 
+const BEAM_HEIGHT = 230, BEAM_OPENING = 0.7;
+
+// Coluna de luz que desce do céu: forte no começo e tênue até a graça acabar.
+function drawDivineLight(ctx, p, feet, t) {
+  const age = p.dodge.dur - p.dodgeT;
+  const arrival = Math.max(0, 1 - age / BEAM_OPENING), ending = Math.min(1, p.dodgeT);
+  const width = 20 + arrival * 26;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = (0.24 + arrival * 0.6 + Math.sin(t * 5) * 0.04) * ending;
+  const light = ctx.createLinearGradient(0, feet - BEAM_HEIGHT, 0, feet);
+  light.addColorStop(0, 'transparent');
+  light.addColorStop(1, '#ffe9a0');
+  ctx.fillStyle = light;
+  ctx.beginPath();
+  ctx.moveTo(-width * 0.5, feet - BEAM_HEIGHT);
+  ctx.lineTo(width * 0.5, feet - BEAM_HEIGHT);
+  ctx.lineTo(width, feet);
+  ctx.lineTo(-width, feet);
+  ctx.fill();
+  glow(ctx, 0, feet - 24, 46, '#ffe08a');
+  ctx.restore();
+}
+
 export function drawPlayer(ctx, p, t) {
   const s = p.sub;
   const moving = Math.hypot(p.vx, p.vy) > 20;
@@ -48,6 +72,8 @@ export function drawPlayer(ctx, p, t) {
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
   }
+
+  if (p.dodgeT > 0 && p.dodge.haste) drawDivineLight(ctx, p, fy, t);
 
   ctx.translate(0, fy - bob);
   drawFigure(ctx, p, t);

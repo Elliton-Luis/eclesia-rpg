@@ -1,5 +1,5 @@
 import { INK, part, flat, stroke, shape, oval, glow, limb } from '../engine/ink.js';
-import { SKIN, GOLD, IRON, BONE, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft, chain } from './clergy-parts.js';
+import { SKIN, GOLD, IRON, BONE, VOID, shoes, robe, cross, sleeve, hand, eyes, staffShaft, chain, prayingArms } from './clergy-parts.js';
 
 const CASSOCK = '#393543', CAPE = '#28242f', STOLE = '#5a2f7a', BEARD = '#8b8791', EYE = '#ffd76a', HALO = 'rgba(255,180,60,0.75)';
 
@@ -35,7 +35,7 @@ function head(ctx) {
 export const priest = {
   box: { left: 34, right: 34, top: 90, bottom: 5 },
   portrait: { y: 112, scale: 1.4 },
-  paint(ctx, { bob, step }) {
+  paint(ctx, { bob, step, pray }) {
     shoes(ctx, step);
     ctx.save();
     ctx.translate(0, bob);
@@ -48,15 +48,18 @@ export const priest = {
     part(ctx, shape(`M4.6 -41 L9.6 -41 L${10 + step} -11 L${7.4 + step} -13 L${4.6 + step} -11 Z`), STOLE, { depth: 1.6 });
     cross(ctx, -5.2 + step, -17.6, 6, '#e2bf6b');
     cross(ctx, 7.4 + step, -17.6, 6, '#e2bf6b');
-    sleeve(ctx, 1, CASSOCK, '#6e1420');
-    sleeve(ctx, -1, CASSOCK, '#6e1420');
-    chain(ctx, 'M-9 -26 Q-14 -8 -17 -13');
-    holyBook(ctx);
-    part(ctx, limb(-21, -13, -14, -12.4, 2.6), SKIN, { depth: 1 });
+    if (!pray) {
+      sleeve(ctx, 1, CASSOCK, '#6e1420');
+      sleeve(ctx, -1, CASSOCK, '#6e1420');
+      chain(ctx, 'M-9 -26 Q-14 -8 -17 -13');
+      holyBook(ctx);
+      part(ctx, limb(-21, -13, -14, -12.4, 2.6), SKIN, { depth: 1 });
+    }
     // murça curta e colarinho
     part(ctx, shape('M-9 -44 Q1 -48 11 -44 L18 -33 L13 -30 L10 -32.6 L6 -29 L1 -32 L-4 -29 L-9 -32.6 L-13 -29.6 L-17 -33 Z'), CAPE, { depth: 3 });
     flat(ctx, shape('M-1.6 -40.6 h6 v3.4 h-6 z'), '#d8d2c4');
     head(ctx);
+    if (pray) prayingArms(ctx, CASSOCK, '#6e1420');
     ctx.restore();
   }
 };

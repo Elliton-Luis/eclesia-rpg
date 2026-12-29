@@ -1,3 +1,4 @@
+import { DODGE_DAMAGE } from '../data/dodge.js';
 import { byId } from '../dom.js';
 
 export const playerDamage = {
@@ -7,7 +8,7 @@ export const playerDamage = {
     if (this.cheats.ghost) return; // modo fantasma: imortal por completo
     if (p.status.immune > 0) return; // Confissão: imune a qualquer dano
     if (p.invuln > 0 || p.dashT > 0) return;
-    let dmg = amount;
+    let dmg = this.isDodging() ? Math.ceil(amount * DODGE_DAMAGE) : amount;
     this.stats.dmgTaken += dmg;
     if (p.status.shield > 0) {
       const absorbed = Math.min(p.status.shield, dmg);
@@ -47,7 +48,7 @@ export const playerDamage = {
     p.vy = 0;
     p.hp = p.maxHp;
     p.invuln = 2;
-    p.dashT = 0;
+    p.dashT = p.dodgeT = p.dodgeCd = 0;
     p.status.dmg = 0; p.status.spd = 0; p.status.regen = 0;
     p.status.dur = 0; p.status.shield = 0; p.status.shieldT = 0;
     p.status.venom = 0; p.status.venomCd = 0;

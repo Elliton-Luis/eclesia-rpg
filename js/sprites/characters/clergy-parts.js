@@ -33,6 +33,16 @@ export function sleeve(ctx, side, color, trim) {
 
 export function hand(ctx, x, y, color = SKIN) { part(ctx, oval(x, y, 3.6, 3.8), color, { depth: 1.4 }); }
 
+// Mãos postas à frente do peito, por cima da barba e da estola.
+export function prayingArms(ctx, color, trim, skin = SKIN) {
+  for (const [shoulder, wrist] of [[-12, -3], [15, 6]]) {
+    part(ctx, limb(shoulder, -33, wrist, -22, 5.4, 4.4), color, { depth: 2 });
+    part(ctx, oval(wrist, -22.6, 4.4, 3), trim, { depth: 1 });
+  }
+  part(ctx, shape('M1 -38 Q-4 -31 -4 -24 L1.4 -22 Z'), skin, { depth: 1.2 });
+  part(ctx, shape('M2 -38 Q7 -31 7 -24 L1.6 -22 Z'), skin, { depth: 1.2 });
+}
+
 export function eyes(ctx, y, color, halo) {
   glow(ctx, 3, y, 5.5, halo);
   glow(ctx, 10, y, 5.5, halo);
