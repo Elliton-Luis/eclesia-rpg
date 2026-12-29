@@ -37,12 +37,13 @@ export const input = {
     const inOverlay = this.state === 'talk' || this.state === 'building' ||
       this.state === 'shop' || this.state === 'forge' || this.state === 'skills' ||
       this.state === 'guide' || this.state === 'bossintro' || this.state === 'cheats' ||
-      this.state === 'inventory';
+      this.state === 'inventory' || this.state === 'map';
 
     if (inOverlay) {
       if (e.code === 'Escape' && !byId('cheatmenu').classList.contains('hidden')) { e.preventDefault(); this.closeCheatMenu(); return; }
       if (e.code === 'Escape') { e.preventDefault(); this.closeOverlay(); return; }
       if (e.code === 'KeyI' && this.state === 'inventory') { e.preventDefault(); this.closeOverlay(); return; }
+      if (e.code === 'KeyM' && this.state === 'map') { e.preventDefault(); this.closeOverlay(); return; }
       if (e.code === 'Enter' && this.state === 'bossintro') { e.preventDefault();
         byId('bossintro').classList.add('hidden'); this.state = 'play'; return; }
       return; // ignore qualquer outra tecla de jogo durante overlays
@@ -59,7 +60,8 @@ export const input = {
       if (e.code === 'KeyF') this.useFulmen();
       if (e.code === 'KeyI') this.openInventory();
       if (e.code === 'KeyP') this.pause(true);
-      if (e.code === 'KeyM') this.toggleMute();
+      if (e.code === 'KeyM') this.openMap();
+      if (e.code === 'KeyN') this.toggleMute();
       if (e.code === 'KeyH') this.useSupremeKey();
       // F5 abre o menu de salvamento (escolher o slot) e F9 continua o slot atual.
       if (e.code === 'F5') { e.preventDefault(); this.openSaveMenu(); return; }

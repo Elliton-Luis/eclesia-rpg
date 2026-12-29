@@ -113,9 +113,7 @@ export const records = {
     html += `<div class="records">Jornada salva nos recordes locais.</div>`;
 
     html += `<div class="resbtns">`;
-    if (this.ending && this.ending.type === 'other') {
-      html += `<button class="btn" id="btnContinue">Continuar explorando</button> `;
-    }
+    html += '<button class="btn" id="btnContinue">Continuar explorando</button> ';
     html += `<button class="btn" id="btnMenu">Menu principal</button></div>`;
 
     el.innerHTML = html;

@@ -88,7 +88,7 @@ export const worldSpawns = {
     if (d.cool > 0) { d.cool -= dt; return; }
     const dd = Math.hypot(d.x - p.x, d.y - p.y);
     if (dd > 1500) return;
-    if (dd < (d.bossRoom ? 120 : 210)) { d.cool = 1 + Math.random() * 1.5; return; } // nunca nasce em cima do jogador
+    if (dd < (d.bossRoom ? 120 : 210) && !g.reopened[d.kind]) { d.cool = 1 + Math.random() * 1.5; return; } // nunca nasce em cima do jogador
     if (!d.bossRoom && (inView(d, g.cam) || inChurchBarrier(d))) { d.cool = 1; return; }
 
     let m;
@@ -98,13 +98,14 @@ export const worldSpawns = {
       // O mapa esquece este ponto quando o jogador se afasta; o chefe continua vivo.
       const alive = g.monsters.find(b => b.bossPoint === d.kind && !b.dead);
       if (alive) { d.monster = alive; return; }
-      if (g.defeatedBosses[def.id]) { d.cool = 999; return; }
+      if (g.isCrystalClosed(def.id)) { d.cool = 999; return; }
       // Nível de batalha insuficiente: o chefe não aparece até o requisito ser cumprido.
       const reqLevel = BOSS_LEVEL_REQ[def.id];
       if (reqLevel !== undefined && g.progressLevel < reqLevel) { d.cool = 0.5; return; }
       const crystal = def.crystal;
-      if (crystal && g.crystals[crystal]) { d.cool = 999; return; }
-      m = new Monster(def, d.x, d.y, g, true);
+      if (crystal && g.crystals[crystal] && !g.reopened[def.id]) { d.cool = 999; return; }
+      m = new Monster(g.bossDef(def), d.x, d.y, g, true);
+      m.introShown = !!g.reopened[def.id];
       m.bossPoint = d.kind;
       g.bossesActive.push(m);
     } else {

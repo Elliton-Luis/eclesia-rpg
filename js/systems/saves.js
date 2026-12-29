@@ -115,7 +115,7 @@ export const saves = {
       destroyedKeys: Array.from(this.world.destroyedKeys || [])
     }));
     set('npcs', () => this.npcs
-      .filter(n => n.id && n.kind !== 'gate')
+      .filter(n => n.id && n.kind !== 'gate' && n.kind !== 'crystal')
       .map(n => ({
         id: n.id,
         eventDone: !!n.eventDone,
@@ -127,6 +127,9 @@ export const saves = {
     set('run', () => ({
       progressLevel: this._num(this.progressLevel, 0),
       defeatedBosses: this.defeatedBosses,
+      bossWins: this.bossWins,
+      reopened: this.reopened,
+      mapSeen: this.mapSeen,
       crystals: this.crystals,
       sealsBroken: this.sealsBroken,
       progressionGranted: this.progressionGranted,
@@ -185,7 +188,7 @@ export const saves = {
 
     // --- Estado de progressão/aventura ---
     const ov = (k, src) => { if (src[k] !== undefined) this[k] = src[k]; };
-    ['progressLevel', 'defeatedBosses', 'crystals', 'sealsBroken', 'progressionGranted',
+    ['progressLevel', 'defeatedBosses', 'bossWins', 'reopened', 'mapSeen', 'crystals', 'sealsBroken', 'progressionGranted',
       'loreDiscovered', 'shopN', 'visited', 'flags', 'popeHere', 'finished', 'ending',
       'comboStreak', 'comboT', 'learnedNpcSkills', 'npcMet', 'npcStage', 'eventDone',
       'blessingsReceived'].forEach(k => ov(k, run));
@@ -261,6 +264,9 @@ export const saves = {
       if (s.gave !== undefined) n.gave = s.gave;
     }
 
+    // Save antigo: o mapa se lembra de quem já falou com o herói.
+    for (const n of this.npcs) if (n.met) this.learnFrom(n);
+    this.mapFresh = [];
     this.tryEnding();
 
     // --- Zona exibida e posição da câmera ---

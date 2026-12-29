@@ -3,6 +3,7 @@ import { BLESSINGS } from '../data/blessings.js';
 import { BOSS_GIFTS } from '../data/boss-gifts.js';
 import { CHESTS, CHEST_TIERS, GIFTS, giftFor } from '../data/chests.js';
 import { SUBCLASSES } from '../data/classes.js';
+import { MAP_CHESTS, MAP_PLACES, MAP_REGIONS } from '../data/map.js';
 import { CRYSTAL_SITES, DUNGEONS } from '../data/dungeons.js';
 import { MONSTERS } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
@@ -29,10 +30,10 @@ const go = (game, x, y) => () => {
 };
 
 function killBoss(game, id) {
-  if (game.defeatedBosses[id]) return `${MONSTERS[id].name} já caiu nesta jornada.`;
+  if (game.isCrystalClosed(id)) return `${MONSTERS[id].name} já caiu. Abra o cristal para ele voltar.`;
   const alive = game.monsters.find(m => m.def.id === id && !m.dying && !m.dead);
   if (alive) game.hitkill(alive);
-  else game.bossDefeated({ def: MONSTERS[id], x: game.player.x, y: game.player.y });
+  else game.bossDefeated({ def: game.bossDef(MONSTERS[id]), x: game.player.x, y: game.player.y });
   return `${MONSTERS[id].name} caiu. O baú dele está livre.`;
 }
 
@@ -44,6 +45,7 @@ const TABS = {
       ['Ligar e desligar', [toggle('Vida infinita', 'vidaInfinita', 'hp'), toggle('Ouro infinito', 'ouroInfinito', 'gold'), toggle('Fantasma', 'fantasma', 'ghost'), toggle('Todas as classes', 'liberaTudo', 'libera_tudo')]],
       ['Herói', [
         give('Encher a vida', p => { p.hp = p.maxHp; }), give('Zerar recargas', p => { for (const id in p.cd) p.cd[id] = 0; p.dodgeCd = 0; }),
+        { label: 'Revelar o mapa', run: () => { game.learnMap([...MAP_REGIONS, ...MAP_PLACES, ...MAP_CHESTS].map(m => m.id)); return 'O mapa está completo.'; } },
         give('+1.000 de ouro', p => { p.gold += 1000; }), give('+100 de vida máxima', p => { p.maxHp += 100; p.hp += 100; }),
         give('+10 de força', p => { p.str += 10; }), give('+10 de inteligência', p => { p.int += 10; }), give('Tirar 30% da vida', p => { p.hp = Math.max(1, p.hp - p.maxHp * 0.3); })
       ]],
@@ -79,7 +81,8 @@ const TABS = {
     const at = lair ? { x: lair.bossAt.x, y: lair.bossAt.y + 5 } : { x: chest.x - 5, y: chest.y + 5 };
     return [MONSTERS[boss].name, [
       { label: 'Ir à arena', leave: true, run: go(game, at.x, at.y) },
-      { label: 'Derrotar agora', on: !!game.defeatedBosses[boss], run: () => killBoss(game, boss) },
+      { label: 'Derrotar agora', on: game.isCrystalClosed(boss), run: () => killBoss(game, boss) },
+      { label: 'Abrir o cristal de novo', leave: true, run: () => (game.isCrystalClosed(boss) ? game.openCrystal(boss) : 'O chefe ainda não caiu.') },
       { label: 'Ir ao baú', leave: true, run: go(game, chest.x, chest.y + 1) }
     ]];
   }),

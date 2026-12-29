@@ -1,0 +1,4 @@
+/* Mapa de papel */
+#mapPanel { width: 1150px; max-width: 96vw; text-align: center; }
+#mapSheet { display: block; width: 100%; border-radius: 3px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6); }
+.map-legend { margin: 12px 0 0; color: var(--parchment); font-size: 16px; }

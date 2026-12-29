@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="styles/inventory.css">
 <link rel="stylesheet" href="styles/records.css">
 <link rel="stylesheet" href="styles/icons.css">
+<link rel="stylesheet" href="styles/map.css">
 <link rel="stylesheet" href="styles/cheats.css">
 </head>
 <body>
@@ -44,7 +45,7 @@
     <div id="tips">
       <kbd>E</kbd><span>interagir</span><kbd>I</kbd><span>inventário</span>
       <kbd>F</kbd><span>Fulmen</span><kbd>H</kbd><span>Bênção</span>
-      <kbd>␣</kbd><span>esquiva</span><kbd>P</kbd><span>pausa</span><kbd>M</kbd><span>som</span><kbd>F2</kbd><span>cheats</span>
+      <kbd>␣</kbd><span>esquiva</span><kbd>P</kbd><span>pausa</span><kbd>M</kbd><span>mapa</span><kbd>N</kbd><span>som</span><kbd>F2</kbd><span>cheats</span>
     </div>
   </div>
   <div id="skillbar"></div>
@@ -69,7 +70,7 @@
         <button class="btn ghost" id="btnCheats">Cheats (F2)</button>
       </div>
       <div class="help">
-        <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> mover</span><span><kbd>Shift</kbd> correr</span><span><kbd>Espaço</kbd> esquivar</span><span><kbd>Scroll</kbd> escolher habilidade</span><span><kbd>Clique</kbd> usar ou atacar</span><span><kbd>E</kbd> interagir</span><span><kbd>I</kbd> inventário</span><span><kbd>F</kbd> Fulmen Ruptor</span><span><kbd>H</kbd> Bênção Suprema</span><span><kbd>P</kbd> pausa</span><span><kbd>M</kbd> som</span>
+        <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> mover</span><span><kbd>Shift</kbd> correr</span><span><kbd>Espaço</kbd> esquivar</span><span><kbd>Scroll</kbd> escolher habilidade</span><span><kbd>Clique</kbd> usar ou atacar</span><span><kbd>E</kbd> interagir</span><span><kbd>I</kbd> inventário</span><span><kbd>F</kbd> Fulmen Ruptor</span><span><kbd>H</kbd> Bênção Suprema</span><span><kbd>P</kbd> pausa</span><span><kbd>M</kbd> mapa</span><span><kbd>N</kbd> som</span>
       </div>
     </div>
   </div>
@@ -79,6 +80,7 @@
 <div id="forge" class="overlay hidden"><div class="panel small" id="forgePanel"></div></div>
 <div id="skills" class="overlay hidden"><div class="panel small" id="skillsPanel"></div></div>
 <div id="inventory" class="overlay hidden"><div class="panel wide" id="inventoryPanel"></div></div>
+<div id="map" class="overlay hidden"><div class="panel" id="mapPanel"></div></div>
 <div id="guide" class="overlay hidden"><div class="panel small" id="guidePanel"></div></div>
   <div id="records" class="overlay hidden"><div class="panel small" id="recordsPanel"></div></div>
   <div id="results" class="overlay hidden"><div class="panel small" id="resultsPanel"></div></div>

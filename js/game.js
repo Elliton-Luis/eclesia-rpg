@@ -11,6 +11,7 @@ import { menu } from './ui/menu.js';
 import { cheatMenu } from './ui/cheat-menu.js';
 import { tailor } from './ui/tailor.js';
 import { wardrobe } from './ui/wardrobe.js';
+import { paperMap } from './ui/map.js';
 import { keepPanelsOnScreen } from './ui/fit.js';
 import { hud } from './ui/hud.js';
 import { theme } from './ui/theme.js';
@@ -24,6 +25,7 @@ import { interactions } from './systems/interactions.js';
 import { DODGE_DAMAGE } from './data/dodge.js';
 import { dodge } from './systems/dodge.js';
 import { chests, chestNpcs } from './systems/chests.js';
+import { crystals, crystalNpcs } from './systems/crystals.js';
 import { unlocks } from './systems/unlocks.js';
 import { collectionSystem } from './systems/collection.js';
 import { mageTricks } from './systems/mage-tricks.js';
@@ -101,6 +103,10 @@ const GAME = {
   comboT: 0,
   visited: {},
   defeatedBosses: {},
+  bossWins: {},    // quantas vezes cada chefe caiu
+  reopened: {},    // cristais abertos de novo
+  mapSeen: [],     // traços do mapa de papel
+  mapFresh: [],    // traços que a pessoa ainda não viu
   stats: { time: 0, kills: 0, bosses: 0, deaths: 0, dmgDealt: 0, dmgTaken: 0, maxCombo: 0, powerups: 0, exploration: 0, charity: 0, charitySolved: 0, breadDonated: 0 },
   // --- Sistema de salvamento ---
   saveSlot: 1,
@@ -122,7 +128,7 @@ const GAME = {
       bobT: rand(0, 6),
       eventDone: false,
       confessed: false
-    })).concat(dungeonGates(), chestNpcs());
+    })).concat(dungeonGates(), chestNpcs(), crystalNpcs());
     this.zones = REGIONS.map(z => ({ name: z.name, x: z.x * TILE, y: z.y * TILE, w: z.w * TILE, h: z.h * TILE }));
     this.indoorNames = {};
     REGIONS.forEach(r => { if (r.indoor) this.indoorNames[r.name] = true; });
@@ -188,6 +194,10 @@ const GAME = {
     this.comboT = 0;
     this.visited = {};
     this.defeatedBosses = {};
+    this.bossWins = {};
+    this.reopened = {};
+    this.mapSeen = [];
+    this.mapFresh = [];
     this.progressLevel = 0;
     this.auraT = 0;
     this.stats = { time: 0, kills: 0, bosses: 0, deaths: 0, dmgDealt: 0, dmgTaken: 0, maxCombo: 0, powerups: 0, exploration: 0, killsByType: {}, charity: 0, charitySolved: 0, breadDonated: 0 };
@@ -401,6 +411,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, collectionSystem, unlocks, tailor, wardrobe, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, crystals, paperMap, collectionSystem, unlocks, tailor, wardrobe, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

@@ -27,7 +27,7 @@ export const render = {
     }
     for (const n of this.npcs) {
       const gate = n.kind === 'gate', chest = n.kind === 'chest';
-      if (!vis(n.px, n.py, gate ? TALL_REACH : 38) || this.isGateHidden(n)) continue;
+      if (!vis(n.px, n.py, gate ? TALL_REACH : 38) || n.kind === 'crystal' || this.isGateHidden(n)) continue;
       if (chest) {
         items.push({ foot: n.py + CHEST_FOOT, draw: () => drawChest(ctx, n, this.isChestLocked(n), t, this.pixelRatio) });
         continue;
@@ -36,7 +36,7 @@ export const render = {
     }
     for (const site of CRYSTAL_SITES) {
       if (!vis(site.x * TILE, site.y * TILE, TALL_REACH)) continue;
-      items.push({ foot: (site.y + 0.8) * TILE, draw: () => drawEvilCrystal(ctx, site, !!this.defeatedBosses[site.boss], t, this.pixelRatio) });
+      items.push({ foot: (site.y + 0.8) * TILE, draw: () => drawEvilCrystal(ctx, site, this.isCrystalClosed(site.boss), t, this.pixelRatio) });
     }
     for (const m of this.monsters) if (vis(m.x, m.y, m.isBoss ? BOSS_REACH : m.w * 0.6 + 18)) items.push({ foot: m.y + m.h / 2, draw: () => drawMonster(ctx, m, t) });
     if (this.player) items.push({ foot: this.player.y + this.player.h / 2, draw: () => drawPlayer(ctx, this.player, t) });

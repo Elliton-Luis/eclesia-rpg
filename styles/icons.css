@@ -47,4 +47,5 @@
 
 /* Boato contado por um personagem */
 .rumor { display: flex; align-items: center; gap: 24px; }
-.rumor p { flex: 1; margin: 0; font-style: italic; }
+.rumor > div { flex: 1; }
+.rumor p { margin: 0; font-style: italic; }

@@ -14,8 +14,10 @@ export const dialog = {
     const rumors = rumorsOf(npc, this);
     const turn = (npc.rumorTurn || 0) % Math.max(1, rumors.length);
     npc.rumorTurn = turn + 1;
+    const { text, map = [] } = rumors[turn] || { text: 'Hoje tudo está quieto. Volte outro dia.' };
+    const noted = this.learnMap(map) ? '<div class="confessTag">Anotado no seu mapa (M)</div>' : '';
     this.state = 'talk';
-    this.showDialog(npc.name, `<div class="rumor">${icon('boato', 'big')}<p>«${rumors[turn] || 'Hoje a vila está quieta. Volte outro dia.'}»</p></div>`,
+    this.showDialog(npc.name, `<div class="rumor">${icon('boato', 'big')}<div><p>«${text}»</p>${noted}</div></div>`,
       `${rumors.length > 1 ? '<button class="btn" id="dlgRumor">Mais um boato</button>' : ''}<button class="btn ghost" id="dlgOk">Continuar</button>`);
     const more = byId('dlgRumor');
     if (more) more.onclick = () => this.tellRumor(npc);
@@ -248,6 +250,7 @@ doTalk(npc) {
     byId('records').classList.add('hidden');
     byId('skills').classList.add('hidden');
     byId('inventory').classList.add('hidden');
+    byId('map').classList.add('hidden');
     byId('bld').classList.add('hidden');
     byId('dialog').classList.add('hidden');
     byId('bossintro').classList.add('hidden');

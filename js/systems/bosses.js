@@ -65,12 +65,14 @@ export const bosses = {
     this.boss = null;
     this.bossAggroed = false;
 
+    const again = !!this.defeatedBosses[d.id];
+    this.closeCrystal(d.id);
     this.defeatedBosses[d.id] = true;
     this.freeBossChest(d.id);
     this.noteFeats();
 
     // Handle crystals and seal progression
-    if (d.crystal) {
+    if (d.crystal && !again) {
       const cry = CRYSTALS[d.crystal];
       this.crystals[d.crystal] = true;
       this.banner(cry.name + ' OBTIDO!', cry.color, 3);
@@ -84,7 +86,7 @@ export const bosses = {
     // extra, renascido ou duplicado não conta, e a ordem de derrota é irrelevante.
     const finalBossIds = ['demonio', 'arcano', 'general'];
     if (finalBossIds.includes(d.id)) {
-      if (finalBossIds.every(id => this.defeatedBosses[id])) {
+      if (!this.flags.lastFinal && finalBossIds.every(id => this.defeatedBosses[id])) {
         // A jornada só acaba depois do baú deste chefe (tryEnding).
         this.flags.lastFinal = d.id;
         this.delayed.push({ t: 3.2, fn: () => this.banner('O último cristal se partiu. Abra o baú para encerrar a jornada.', '#ffe9b0', 5) });

@@ -20,7 +20,7 @@ export function dungeonGates() {
 
 export const travel = {
   isGateLocked(gate) { return gate.need !== undefined && this.progressLevel < gate.need; },
-  isGateHidden(npc) { return !!npc.afterBoss && !this.defeatedBosses[npc.afterBoss]; },
+  isGateHidden(npc) { return !!npc.afterBoss && !this.isCrystalClosed(npc.afterBoss); },
 
   useGate(gate) {
     if (this.isGateLocked(gate)) {
