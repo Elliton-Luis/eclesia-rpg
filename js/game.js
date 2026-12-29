@@ -8,6 +8,7 @@ import { Pickup } from './entities/pickup.js';
 import { World } from './world/world.js';
 import { byId } from './dom.js';
 import { menu } from './ui/menu.js';
+import { keepPanelsOnScreen } from './ui/fit.js';
 import { hud } from './ui/hud.js';
 import { theme } from './ui/theme.js';
 import { dialog } from './ui/dialog.js';
@@ -120,6 +121,7 @@ const GAME = {
     this.spawnCharityNpcs();
 
     this.bindInput();
+    keepPanelsOnScreen();
 
     byId('btnRespawn').onclick = () => this.respawn();
     byId('btnRecords').onclick = () => this.showRecords();
@@ -142,7 +144,7 @@ const GAME = {
     // Cheat de desenvolvimento: libera todas as classes só nesta sessão.
     if (this.cheats.libera_tudo) return true;
     // O Papa é a classe secreta: só é jogável depois de comprado do Papa Leão XI
-    // (20.000 ● na raríssima aparição dele pelo mundo).
+    // (20.000 moedas na raríssima aparição dele pelo mundo).
     if (subId === 'papa') return !!((this.loadRecords() || {}).popeUnlocked);
     const line = castaLine(SUBCLASSES[subId] && SUBCLASSES[subId].casta);
     const idx = line.indexOf(subId);
@@ -154,7 +156,7 @@ const GAME = {
 
   // Classe cuja vitória desbloqueia subId (ou '' se já estiver livre).
   unlockHint(subId) {
-    if (subId === 'papa') return 'O Papa (compre-o por 20.000 ● quando ele aparecer no mundo)';
+    if (subId === 'papa') return 'O Papa (compre-o por 20.000 moedas quando ele aparecer no mundo)';
     const line = castaLine(SUBCLASSES[subId] && SUBCLASSES[subId].casta);
     const idx = line.indexOf(subId);
     if (idx <= 0) return '';
@@ -245,7 +247,6 @@ const GAME = {
 
     this.buildSkillbar();
     this.hud();
-    this.banner('Bem-vindo à Vila de Pedra', '#ffe9b0', 3);
     // Autosave de nova partida: usa o primeiro slot livre para jamais apagar
     // um save de outra sessão sem querer (a escolha manual do slot é feita no
     // menu de salvamento — F5/O/botão). Durante um load o autosave é pulado.
@@ -254,9 +255,14 @@ const GAME = {
       if (free) this.saveSlot = free;
       this.saveGame(this.saveSlot || 1, true);
     }
-    if (!force) {
+    const welcome = () => this.banner('Bem-vindo à Vila de Pedra', '#ffe9b0', 3);
+    if (force) {
+      welcome();
+    } else {
+      byId('banner').classList.add('hidden');
       this.state = 'talk';
       this.showDialog(INTRO.title, INTRO.text, '<button class="btn" id="dlgOk">Começar</button>');
+      byId('dlgOk').onclick = () => { this.closeDialog(); welcome(); };
     }
   },
 

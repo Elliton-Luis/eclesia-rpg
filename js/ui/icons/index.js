@@ -1,0 +1,112 @@
+import {
+  STEEL, GOLD, WOOD, BONE, RED, GREEN, SKY, VIOLET, FIRE, LIGHT, fill, flat, line, at, circle, rays, burst, cross, heart, star, shield, book, openBook, scroll,
+  flask, drop, flame, arrow, sword, boot, skull, orb, gem, eye, crown, crook, chalice, anvil, hammer, mug, bomb, bolt
+} from './shapes.js';
+
+const ring = (r, color, width = 2.4) => line(circle(r), color, width);
+const plus = color => at(13, 12, 0.62, fill('M-4 -12 H4 V-4 H12 V4 H4 V12 H-4 V4 H-12 V-4 H-4 Z', color));
+const rise = color => at(13, 9, 0.62, fill('M0 -16 L13 -1 H5 V14 H-5 V-1 H-13 Z', color));
+const bow = line('M-6 -20 C16 -14 16 14 -6 20', WOOD, 4) + line('M-6 -20 V20', BONE, 0.6) + at(0, 0, 0.86, arrow(), 90);
+const hands = fill('M-1 -20 C-7 -14 -8 -4 -8 4 L-14 13 L-5 20 L-1 11 Z', '#e9b98d') + fill('M1 -20 C7 -14 8 -4 8 4 L14 13 L5 20 L1 11 Z', '#f2cba4') + fill('M-15 11 L-4 20 L-8 23 H-20 Z M15 11 L4 20 L8 23 H20 Z', '#7a4db0', 2);
+const frost = line('M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4', '#ffffff', 1.4);
+const fulmen = flask('#ff9a1f') + at(0, 7, 0.52, bolt());
+const portal = fill('M0 -21 C11 -21 13 -9 13 0 C13 10 10 20 0 20 C-10 20 -13 10 -13 0 C-13 -9 -11 -21 0 -21 Z', '#5a35a8') + line('M5 -9 C-7 -12 -8 6 1 6 C7 6 6 -3 1 -2', '#e6d4ff', 2);
+const beam = fill('M-7 -22 H7 L11 14 H-11 Z', LIGHT) + flat('M-2.4 -21 H2.4 L4 13 H-4 Z', '#fff') + fill('M-19 15 Q0 7 19 15 Q0 23 -19 15 Z', GOLD);
+const wind = line('M-20 -8 H6 C15 -8 14 -19 6 -18 C2 -17 3 -13 6 -13 M-20 1 H13 C22 1 21 13 13 12 C9 11 10 7 13 7 M-16 10 H0 C7 10 6 20 0 19', '#e4f5ff', 2.8);
+const palm = fill('M-18 9 C-12 4 -6 6 -2 9 H7 C11 9 11 14 7 14 H0 L10 14 L19 7 C22 9 21 12 18 14 L8 21 H-10 L-18 18 Z', '#f0c39a') + at(1, -8, 0.78, heart(RED));
+
+// Um desenho por opção do jogo: [cor de fundo, desenho].
+const ICONS = {
+  // Armas
+  padre: [WOOD, crook('#c98f4e')], bispo: [RED, crook(GOLD)], papa: [GOLD, at(0, 0, 1.25, cross(GOLD)) + line('M-8 -9 H8', GOLD, 2.4)],
+  diacono: ['#2f8a8a', at(0, 5, 1, line('M0 16 V-4', WOOD, 3.6)) + at(0, -8, 0.8, star('#bff5e2'))],
+  guerreiro: [STEEL, at(0, 0, 1.05, sword(), 40)], arqueiro: [WOOD, bow], inventor: [FIRE, at(0, 0, 1, hammer(), 35)],
+  elemental: [FIRE, orb('#ff8a2b')], psiquico: [VIOLET, orb(VIOLET)], abencoador: [SKY, book('#2f7fc0', star(LIGHT))],
+  // Habilidades das classes
+  confession: [LIGHT, ring(19, '#ffe66d', 2.6) + at(0, 0, 0.86, cross('#fff6cf'))],
+  uncao: [GOLD, drop('#ffc93f', at(0, 5, 0.6, cross('#fff8dc')))],
+  shield: [GOLD, shield('#e0a63a', at(0, 0, 0.78, cross('#fff6d8')))],
+  grande_exorcismo: [LIGHT, rays(12, 16, 23, LIGHT) + at(0, 2, 0.8, skull()) + line('M-15 15 L15 -15', RED, 3)],
+  batismo: [SKY, drop('#4fb4ee', at(0, 6, 0.95, frost))],
+  caridade: [RED, palm],
+  spin: [FIRE, line('M15 -12 A19 19 0 1 0 19 5', '#ffb070', 3.2) + fill('M9 -18 L22 -14 L14 -4 Z', '#ffb070') + at(0, 0, 0.66, sword(), 40)],
+  dash: [RED, line('M-21 -9 H-9 M-22 0 H-11 M-21 9 H-9', '#ffd0b0', 2.4) + at(5, 0, 0.92, sword(), 90)],
+  spread: [SKY, at(-9, 1, 0.8, arrow(), -28) + at(9, 1, 0.8, arrow(), 28) + at(0, -1, 0.92, arrow())],
+  rain: [SKY, at(-12, -5, 0.72, arrow(), 180) + at(12, -3, 0.72, arrow(), 180) + at(0, 3, 0.8, arrow(), 180) + line('M-18 21 H18', FIRE, 1.6)],
+  grenade: [FIRE, bomb()],
+  overclock: [GREEN, flame('#3fbf6a', '#d8ffb8') + at(0, 5, 0.5, sword())],
+  fireball: [FIRE, at(3, 3, 0.95, flame(), 45)],
+  meteor: [RED, line('M20 -21 L6 -7 M22 -9 L11 1 M9 -22 L0 -11', FIRE, 3) + fill(circle(11, -5, 7), '#7a4a3c') + flat(`${circle(2.6, -8, 4)} ${circle(1.8, -2, 10)}`, '#ffb35c')],
+  push: [VIOLET, flat(circle(5), '#f0e0ff') + rays(8, 9, 14, '#d8b4ff') + ring(19, VIOLET, 2.6)],
+  blink: [VIOLET, portal],
+  beam: [LIGHT, beam],
+  aura: [GREEN, ring(20, '#9be88a', 2.2) + at(0, 0, 0.82, heart(GREEN))],
+  palavra_santa: [LIGHT, rays(7, 16, 23, LIGHT) + at(0, 5, 0.86, openBook())],
+  jubileu: [GOLD, rays(9, 17, 23, LIGHT) + at(0, 3, 0.82, crown())],
+  // Bênçãos
+  bencao_luz: [LIGHT, rays(10, 13, 22, LIGHT) + fill(circle(9), '#ffe27a')],
+  bencao_cura: [GREEN, heart('#46c763') + at(0, -1, 0.56, cross('#ffffff'))],
+  bencao_coragem: [FIRE, flame() + at(0, 3, 0.62, sword())],
+  bencao_escudo: [GOLD, shield('#4d7fc4', at(0, 0, 0.78, cross(LIGHT)))],
+  bencao_passo: [VIOLET, boot('#7a55c7')],
+  bencao_cadencia: [GOLD, [-13, -4.5, 4.5, 13].map((x, i) => at(x, i % 2 ? -3 : 4, 0.72, arrow(GOLD, LIGHT))).join('')],
+  bencao_precisao: [SKY, ring(18, '#f4f0ff', 2) + ring(9, RED, 2.4) + at(3, 3, 0.78, arrow(SKY, LIGHT), -45)],
+  bencao_furia: [RED, burst(11, 22, 12, '#ff6a2b') + burst(9, 13, 7, '#ffe27a')],
+  bencao_julgamento: [RED, line('M0 -18 V17 M-15 -11 H15', GOLD, 2.8) + fill('M-22 3 L-15 -10 L-8 3 Q-15 10 -22 3 Z M22 3 L15 -10 L8 3 Q15 10 22 3 Z', '#f6d778') + fill('M-9 17 H9 V21 H-9 Z', GOLD)],
+  bencao_suprema: ['#ffffff', rays(12, 15, 23, '#fff6cf') + at(0, 1, 0.6, crown()) + at(0, -14, 0.42, cross('#ffffff'))],
+  // Mestre das Artes
+  reza_maior: [LIGHT, rays(8, 19, 23, LIGHT) + at(0, 1, 0.86, hands)],
+  estrela: [VIOLET, line('M-20 18 L-4 2 M-21 7 L-9 -3 M-9 21 L1 11', '#ffb6f0', 2.4) + at(7, -7, 0.95, star('#ffe9a0'))],
+  vendaval: [SKY, wind],
+  sobreavida: [GREEN, heart(RED) + plus(GREEN)],
+  passo_luz: [LIGHT, rays(8, 18, 23, LIGHT, 1.8) + at(1, 0, 0.84, boot('#e0a63a'))],
+  ima: [SKY, fill('M-16 -17 H-6 V2 A6 6 0 0 0 6 2 V-17 H16 V2 A16 16 0 0 1 -16 2 Z', RED) + fill('M-16 -17 H-6 V-9 H-16 Z M6 -17 H16 V-9 H6 Z', STEEL) + flat(`${circle(2.6, 0, -15)} ${circle(2, 0, -7)}`, GOLD)],
+  // Vendedor
+  fulmen: [FIRE, fulmen], fulmen_ruptor: [FIRE, fulmen],
+  pao: [WOOD, fill('M-20 6 C-22 -9 -10 -15 0 -15 C10 -15 22 -9 20 6 C19 14 -19 14 -20 6 Z', '#d99443') + line('M-10 -8 L-6 3 M0 -10 L3 2 M10 -8 L12 2', '#ffe2ac', 1.6)],
+  potion: [RED, flask('#e2333c') + at(0, 9, 0.44, cross('#ffffff'))],
+  tome_vida: [RED, book('#9c2430', heart('#ff6f78'))],
+  tome_vel: [SKY, book('#1f7a86', boot(GOLD))],
+  tome_for: [FIRE, book('#a4501c', sword())],
+  tome_int: [VIOLET, book('#5b35a0', at(0, 0, 0.95, eye(SKY)))],
+  // Relíquias
+  elmo_cavaleiro: [STEEL, fill('M-14 18 V-5 C-14 -23 14 -23 14 -5 V18 L4 21 V6 H-4 V21 Z', STEEL) + flat('M-11 -4 H11 V1 H-11 Z', '#1a1320') + line('M0 -18 V-7', GOLD, 1.6)],
+  cruz_templo: [RED, fill(circle(19), BONE) + at(0, 0, 0.96, cross(RED))],
+  mitra_episcopal: [GOLD, fill('M0 -22 C10 -14 15 -4 14 13 H-14 C-15 -4 -10 -14 0 -22 Z', '#f7efdc') + fill('M-14 12 H14 V18 H-14 Z', GOLD) + at(0, -2, 0.62, cross(GOLD))],
+  palio_papal: [LIGHT, fill('M-19 -13 C-10 -4 10 -4 19 -13 L21 -5 C12 3 8 4 4.5 4 V21 H-4.5 V4 C-8 4 -12 3 -21 -5 Z', '#fbf7ea') + flat('M-1.4 7 h2.8 v3 h3 v2.6 h-3 v4 h-2.8 v-4 h-3 v-2.6 h3 z M-14 -6 l5 3 l-1 2 l-5 -3 z M14 -6 l-5 3 l1 2 l5 -3 z', '#1a1320')],
+  coroa_arcana: [VIOLET, crown('#cdd3e6', VIOLET) + at(0, -15, 0.36, gem(VIOLET))],
+  calcice_sagrado: [GOLD, rays(5, 19, 23, LIGHT, 1.6) + chalice()],
+  anel_pescador: [GOLD, line(circle(12, 0, 6), GOLD, 4.6) + at(0, -11, 0.56, gem('#4fb4ee'))],
+  // Serviços das igrejas
+  igreja: [GOLD, fill('M-15 20 V-1 L0 -12 L15 -1 V20 Z', '#8f8ca0') + fill('M-19 1 L0 -14 L19 1 L15 4 L0 -8 L-15 4 Z', '#7c3340') + fill('M-5 20 V10 Q0 4 5 10 V20 Z', '#ffc65a') + at(0, -17, 0.42, cross(GOLD))],
+  proclaim: [BONE, scroll(at(0, 0, 0.66, cross('#a03028')))],
+  mass: [GOLD, at(0, 6, 0.84, chalice()) + fill(circle(8, 0, -13), '#fff8e6') + at(0, -13, 0.36, cross(GOLD))],
+  chrism: [VIOLET, drop('#d7b13c', at(0, 5, 0.55, star('#ffffff')))],
+  ordain: [RED, at(-7, 0, 0.9, crook(GOLD)) + at(10, 5, 0.66, cross('#ffffff'))],
+  pray: [LIGHT, hands],
+  bless: [RED, book('#7a2433', cross(GOLD)) + rise(GREEN)],
+  liturgia: [BONE, openBook(at(0, -14, 0.5, cross(GOLD)))],
+  // Taberna, guarnição e forja
+  drink: [GOLD, mug()], hist: [BONE, scroll()],
+  train: [RED, at(-3, 0, 0.94, sword(), 40) + rise(RED)],
+  trainreflex: [GOLD, at(-3, 0, 1, bolt()) + rise(GOLD)],
+  juramento: [STEEL, shield('#efe6d2', at(0, 0, 0.9, cross(RED)))],
+  provaCruz: [RED, at(-4, 0, 0.88, sword(), -42) + at(4, 0, 0.88, sword(), 42) + at(0, -2, 0.6, cross(RED))],
+  flecha: [GREEN, fill(circle(9, 2, 0), '#7c8a52') + at(1, 0, 1.08, arrow(RED), 90)],
+  forjaGuerra: [FIRE, at(0, 6, 0.86, anvil()) + at(4, -10, 0.6, hammer(), 60)],
+  forja: [FIRE, at(0, 6, 0.86, anvil()) + at(4, -10, 0.6, hammer(), 60)],
+  // Magos
+  circulo: [VIOLET, orb('#8a5be0') + at(0, -3, 0.5, star(LIGHT))],
+  dominioFogo: [FIRE, at(-3, 0, 1, flame()) + rise(FIRE)],
+  expansaoMental: [VIOLET, rays(8, 16, 22, '#d8b4ff', 2) + at(0, 0, 0.76, eye(VIOLET))],
+  luzInterior: [LIGHT, rays(10, 15, 22, LIGHT) + at(0, 0, 0.78, heart('#ffcf4a'))],
+  med: [SKY, fill('M6 -19 A19 19 0 1 0 19 8 A15 15 0 0 1 6 -19 Z', '#cfe0ff') + at(11, -9, 0.46, star(LIGHT))],
+  grim: [VIOLET, book('#3d2470', skull())],
+  consult: [VIOLET, book('#3a4fa8', star(SKY)) + rise(VIOLET)]
+};
+const UNKNOWN = [GOLD, star(GOLD)];
+
+export const hasIcon = id => id in ICONS;
+export const iconSvg = id => `<svg viewBox="-24 -24 48 48" aria-hidden="true">${(ICONS[id] || UNKNOWN)[1]}</svg>`;
+// `size` escolhe uma variação do CSS: big ou mini.
+export const icon = (id, size = '') => `<span class="opt-icon ${size}" style="--c:${(ICONS[id] || UNKNOWN)[0]}">${iconSvg(id)}</span>`;

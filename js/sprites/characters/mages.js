@@ -3,7 +3,9 @@ import { SKIN, GOLD, BONE, VOID, shoes, robe, sleeve, hand, eyes, cross } from '
 
 const flame = (x, y, k) => shape(`M${x} ${y - 20 * k} Q${x + 3 * k} ${y - 12 * k} ${x + 7 * k} ${y - 10 * k} Q${x + 10 * k} ${y - 2 * k} ${x + 5 * k} ${y + 4 * k} Q${x} ${y + 7 * k} ${x - 5 * k} ${y + 4 * k} Q${x - 10 * k} ${y - 3 * k} ${x - 5 * k} ${y - 9 * k} Q${x - 3 * k} ${y - 13 * k} ${x} ${y - 20 * k} Z`);
 
-/* ---------- Elemental: manto azul queimado, chama azul sobre a cabeça ---------- */
+const HOOD_OPENING = 'M-5 -40 Q-8 -59 5 -62 Q18 -59 14.6 -41 Q9 -36 4 -36 Q-1 -36 -5 -40 Z';
+
+/* ---------- Elemental: mago velho de barba, com capuz e manto queimado ---------- */
 const NAVY = '#24346a', DEEP = '#18224a', BLUE = '#5f8cff', ICE = '#d6e6ff', EMBER = '#ff8a3c';
 
 export const elementalist = {
@@ -27,16 +29,20 @@ export const elementalist = {
     hand(ctx, -15, -20);
     glow(ctx, -15, -25, 9, 'rgba(255,130,40,0.7)');
     flat(ctx, flame(-15, -25, 0.36), EMBER);
-    part(ctx, shape('M-13 -39 Q-14 -50 -8 -48 Q1 -42 10 -48 Q16 -50 15 -38 Q8 -32 1 -34 Q-6 -32 -13 -39 Z'), DEEP, { depth: 2.4 });
-    // coroa de fogo atrás do rosto
-    glow(ctx, 4, -72, 26, 'rgba(70,120,255,0.65)');
-    part(ctx, flame(4, -72, 1.25), '#3558c8', { depth: 3 });
-    flat(ctx, flame(4, -70, 0.78), BLUE);
-    flat(ctx, flame(4, -68, 0.4), ICE);
-    part(ctx, shape('M-6 -44 Q-8 -61 4 -62 Q15 -61 14 -50 Q13 -41 6 -38 Q-1 -38 -6 -44 Z'), SKIN, { depth: 3 });
-    part(ctx, shape('M-9 -46 Q-13 -64 4 -65 Q18 -64 16 -51 L12 -57 L8 -53 L4 -58 L0 -53 L-3 -55 L-5 -43 Z'), '#1d1b30', { depth: 2.4 });
-    eyes(ctx, -50, ICE, 'rgba(90,140,255,0.85)');
-    stroke(ctx, shape('M4 -43 L10 -43.6'), INK, 1.3);
+    // capuz de ponta caída: a brasa da ponta nunca apaga
+    glow(ctx, -21, -90, 15, 'rgba(70,120,255,0.7)');
+    part(ctx, shape('M-14 -36 Q-18 -58 -8 -69 Q-5 -81 -23 -86 Q2 -96 14 -76 Q22 -61 17 -38 Q8 -31 1 -33 Q-6 -31 -14 -36 Z'), NAVY, { depth: 4 });
+    stroke(ctx, shape('M-7 -68 Q0 -74 8 -73'), INK, 1.4);
+    part(ctx, flame(-22, -86, 0.5), '#3558c8', { depth: 1.2 });
+    flat(ctx, flame(-22, -85, 0.28), ICE);
+    stroke(ctx, shape(HOOD_OPENING), INK, 5);
+    stroke(ctx, shape(HOOD_OPENING), GOLD, 2.4);
+    flat(ctx, shape(HOOD_OPENING), VOID);
+    part(ctx, shape('M-3.6 -50 L13.4 -50 L12.6 -41 L4 -37 L-3 -41 Z'), SKIN, { depth: 2, line: 1 });
+    flat(ctx, shape('M-4.4 -58 H14 L13.8 -48.6 L6 -47 L-4.4 -48.6 Z'), VOID);
+    eyes(ctx, -51, ICE, 'rgba(90,140,255,0.85)');
+    part(ctx, shape('M-4 -45 L1 -42.6 L5.4 -44.4 L9.6 -42.6 L14 -45 L13 -32 L9 -26 L7 -18 L2 -24 L-3 -32 Z'), '#c3c6d4', { depth: 3 });
+    stroke(ctx, shape('M2 -37 L4 -28 M8.4 -37 L7.4 -27'), INK, 1);
     ctx.restore();
   }
 };
@@ -54,12 +60,12 @@ export const fireOrb = {
   }
 };
 
-/* ---------- Psíquico: manto vermelho, faixa com o terceiro olho, flutua ---------- */
+/* ---------- Psíquico: manto vermelho, máscara com o olho da mente, flutua ---------- */
 const CRIMSON = '#6a1a26', WINE = '#40121f', VIOLET = '#c88cff', VIOLET_HALO = 'rgba(160,80,255,0.75)';
 
 export const psychic = {
   box: { left: 40, right: 36, top: 88, bottom: 6 },
-  portrait: { y: 110, scale: 1.42 },
+  portrait: { y: 106, scale: 1.2 },
   paint(ctx, { bob, step }) {
     ctx.translate(0, -5 + bob);
     glow(ctx, 0, -1, 18, 'rgba(150,70,255,0.4)');
@@ -82,16 +88,23 @@ export const psychic = {
       ctx.restore();
     }
     part(ctx, shape('M-14 -36 L-15 -50 L-7 -44 Q1 -40 9 -44 L17 -50 L16 -36 Q8 -32 1 -34 Q-6 -32 -14 -36 Z'), WINE, { depth: 2.4 });
-    part(ctx, shape('M-6 -44 Q-8 -61 4 -62 Q15 -61 14 -50 Q13 -41 6 -38 Q-1 -38 -6 -44 Z'), SKIN, { depth: 3 });
-    // olhos fechados; quem vê é o da testa
-    stroke(ctx, shape('M0.6 -49 q2.4 2 4.8 0 M8.4 -49 q2 2 4.4 0'), INK, 1.5);
-    stroke(ctx, shape('M4 -42.6 L9.6 -43'), INK, 1.2);
-    part(ctx, shape('M-9 -46 Q-13 -66 4 -67 Q19 -66 16 -54 L-4 -54 L-5 -43 Z'), '#1f1822', { depth: 2.6 });
-    part(ctx, shape('M-8 -60 L16 -60.4 L16 -53.6 L-8 -53 Z'), '#7d2430', { depth: 1.2 });
-    glow(ctx, 6.6, -57, 11, VIOLET_HALO);
-    part(ctx, shape('M0 -57 Q6.6 -63 13.4 -57 Q6.6 -51 0 -57 Z'), GOLD, { depth: 1 });
-    flat(ctx, shape('M2.4 -57 Q6.6 -60.6 11 -57 Q6.6 -53.4 2.4 -57 Z'), '#f0dcff');
-    flat(ctx, oval(6.8, -57, 1.7, 2.4), '#5b1fa8');
+    // astrolábio que gira atrás do capuz
+    stroke(ctx, oval(4, -55, 24, 24), INK, 4.6);
+    stroke(ctx, oval(4, -55, 24, 24), GOLD, 2.2);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + step * 0.05;
+      flat(ctx, oval(4 + Math.cos(a) * 24, -55 + Math.sin(a) * 24, 2.4), GOLD);
+    }
+    part(ctx, shape('M-14 -36 Q-18 -71 4 -73 Q25 -70 18 -37 Q8 -31 1 -33 Q-6 -31 -14 -36 Z'), CRIMSON, { depth: 4 });
+    stroke(ctx, shape(HOOD_OPENING), INK, 5);
+    flat(ctx, shape(HOOD_OPENING), VOID);
+    // máscara sem boca: só o olho da mente enxerga
+    part(ctx, shape('M-3.4 -57 Q5 -61 13.8 -57 L13.2 -46 Q10 -39 5.4 -37 Q0.6 -39 -2.8 -46 Z'), '#d5cab2', { depth: 2.4 });
+    stroke(ctx, shape('M11 -57 L9.4 -53.6 M2 -42 L4 -44'), INK, 1);
+    glow(ctx, 5.4, -50, 12, VIOLET_HALO);
+    part(ctx, shape('M-2 -50 Q5.4 -57 12.6 -50 Q5.4 -43 -2 -50 Z'), GOLD, { depth: 1 });
+    flat(ctx, shape('M0 -50 Q5.4 -54.6 10.8 -50 Q5.4 -45.4 0 -50 Z'), '#f0dcff');
+    flat(ctx, oval(5.6, -50, 1.8, 2.8), '#5b1fa8');
   }
 };
 

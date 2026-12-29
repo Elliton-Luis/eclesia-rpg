@@ -1,6 +1,9 @@
 import { CASTAS, SUBCLASSES, SUB_ORDER, CASTA_ORDER } from '../data/classes.js';
 import { drawFigurePortrait } from '../sprites/player/figure.js';
 import { byId } from '../dom.js';
+import { icon } from './icons/index.js';
+
+const skillList = sub => sub.skills.map(x => `<span class="skl">${icon(x.id, 'mini')}<b>${x.name}</b></span>`).join('');
 
 export const menu = {
   // Retrato da classe gerado no canvas reaproveitando o sprite procedural do
@@ -22,7 +25,7 @@ export const menu = {
     grid.innerHTML = '';
     const rec = this.loadRecords() || {};
     // O Papa não é um card próprio: é a variante/skin do Bispo, desbloqueada por
-    // 20.000 ● na aparição rara. A variante aparece dentro do card do Bispo
+    // 20.000 moedas na aparição rara. A variante aparece dentro do card do Bispo
     // (indicador ● + sprite do Papa + alternância Bispo/Papa) uma vez comprada.
     const popeUnlocked = !!rec.popeUnlocked || !!this.cheats.libera_tudo;
     if (this._popeVar !== 'bispo' && this._popeVar !== 'papa') {
@@ -55,7 +58,7 @@ export const menu = {
       <div class="cn">${s.name}</div>
       <div class="cd">${s.desc}</div>
       ${unlocked
-        ? `<div class="csk">Vida ${s.hp} · Vel ${s.speed}<br>Força ${s.str} · Int ${s.int}<br><b>${s.skills.map(x => x.name).join(' · ')}</b></div>`
+        ? `<div class="csk">Vida ${s.hp} · Vel ${s.speed}<br>Força ${s.str} · Int ${s.int}${skillList(s)}</div>`
         : `<div class="csk"><b>🔒 Vença com ${this.unlockHint(s.id)} para desbloquear</b></div>`}`;
     div.onclick = () => {
       if (unlocked) this.startGame(s.id);
@@ -82,7 +85,7 @@ export const menu = {
       <div class="ct">${casta.name.toUpperCase()}</div>
       <div class="cn">${disp.name}</div>
       <div class="cd">${disp.desc}</div>
-      <div class="csk">Vida ${disp.hp} · Vel ${disp.speed}<br>Força ${disp.str} · Int ${disp.int}<br><b>${disp.skills.map(x => x.name).join(' · ')}</b></div>
+      <div class="csk">Vida ${disp.hp} · Vel ${disp.speed}<br>Força ${disp.str} · Int ${disp.int}${skillList(disp)}</div>
       <div class="vtoggle"><button class="vtbtn" type="button" title="Alternar entre Bispo e Papa">Alternar: <b>${disp.name}</b> ⇄ ${disp.name === 'Papa' ? 'Bispo' : 'Papa'}</button></div>
     `;
     // Clique no corpo do card: inicia com a variante atualmente selecionada.

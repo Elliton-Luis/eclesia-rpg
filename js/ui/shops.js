@@ -3,20 +3,21 @@ import { upgradeCost, weaponDamage } from '../data/utils.js';
 import { EXTRA_SKILLS } from '../data/skills.js';
 import { SHOP } from '../data/shop.js';
 import { greetingFor } from '../data/relations.js';
-import { byId } from '../dom.js';
+import { byId, COIN } from '../dom.js';
+import { icon } from './icons/index.js';
 
 export const shops = {
   buildShop() {
     const p = this.player;
     const el = byId('shopPanel');
-    let html = `<h2>Vendedor</h2><div class="goldline">Ouro: <b>${p.gold}</b></div><div class="items">`;
+    let html = `<h2>Vendedor</h2><div class="goldline">${COIN} <b>${p.gold}</b></div><div class="items">`;
     const greet = this.curNpc ? greetingFor(this.curNpc, this) : '';
     if (greet) html = `<div class="bldGreet">«${greet}»</div>` + html;
     for (const id in SHOP) {
       const it = SHOP[id];
       const n = this.shopN[id] || 0;
       const cost = it.cost(n);
-      html += `<div class="item"><div><b>${it.name}</b><div class="desc">${it.desc}</div></div><button class="btn" data-buy="${id}">${cost} ●</button></div>`;
+      html += `<div class="item">${icon(id)}<div><b>${it.name}</b><div class="desc">${it.desc}</div></div><button class="btn" data-buy="${id}">${cost} ${COIN}</button></div>`;
     }
     html += `</div><button class="btn ghost" id="closeShop">Fechar (Esc)</button>`;
     el.innerHTML = html;
@@ -44,16 +45,16 @@ export const shops = {
     const p = this.player;
     const el = byId('skillsPanel');
     const isClero = p.sub.casta === 'clero';
-    let html = `<h2>Mestre das Artes</h2><div class="goldline">Ouro: <b>${p.gold}</b></div><div class="items">`;
+    let html = `<h2>Mestre das Artes</h2><div class="goldline">${COIN} <b>${p.gold}</b></div><div class="items">`;
     const greet = this.curNpc ? greetingFor(this.curNpc, this) : '';
     if (greet) html = `<div class="bldGreet">«${greet}»</div>` + html;
     for (const sk of EXTRA_SKILLS) {
       const has = p.extraSkills && p.extraSkills.some(s => s.id === sk.id);
       const cleroOnly = sk.id === 'reza_maior';
-      html += `<div class="item"><div><b>${sk.name}</b><div class="desc">${sk.desc}${cleroOnly && !isClero ? ' <span style="opacity:.7">[dom sacerdotal do Clero]</span>' : ''}</div></div>${
+      html += `<div class="item">${icon(sk.id)}<div><b>${sk.name}</b><div class="desc">${sk.desc}${cleroOnly && !isClero ? ' <span style="opacity:.7">[dom sacerdotal do Clero]</span>' : ''}</div></div>${
         has ? '<span class="owned">APRENDIDA</span>'
           : cleroOnly && !isClero ? '<span class="owned">SOMENTE CLERO</span>'
-          : `<button class="btn" data-skill="${sk.id}">${sk.cost} ●</button>`}</div>`;
+          : `<button class="btn" data-skill="${sk.id}">${sk.cost} ${COIN}</button>`}</div>`;
     }
     html += `<div class="hint">Aprenda todas as habilidades que quiser! A restrição fica na <b>hotbar</b>: selecione o slot com o <b>scroll</b> e use com o <b>clique esquerdo</b> — organize tudo no inventário (tecla I).</div>`;
     html += `</div><button class="btn ghost" id="closeSkills">Fechar (Esc)</button>`;
@@ -96,14 +97,14 @@ export const shops = {
     const el = byId('forgePanel');
     const greet = this.curNpc ? greetingFor(this.curNpc, this) : '';
     el.innerHTML = (greet ? `<div class="bldGreet">«${greet}»</div>` : '') + `<h2>Ferreiro</h2>
-      <div class="weaponinfo">
+      <div class="weaponinfo">${icon(p.sub.id, 'big')}<div>
         <div class="wtitle">${w.name}</div>
         <div class="wrow">Nível <b>+${w.tier}</b></div>
         <div class="wrow">Dano atual: <b>${w.dmg}</b></div>
         <div class="wrow">Próximo nível: dano <b>${next}</b></div>
-      </div>
-      <div class="goldline">Ouro: <b>${p.gold}</b></div>
-      <button class="btn" id="upgBtn">Melhorar (${cost} ●)</button>
+      </div>${icon('forja', 'big')}</div>
+      <div class="goldline">${COIN} <b>${p.gold}</b></div>
+      <button class="btn" id="upgBtn">Melhorar (${cost} ${COIN})</button>
       <button class="btn ghost" id="closeForge">Fechar (Esc)</button>`;
     const upg = byId('upgBtn');
     const costBt = this.cheats.gold ? 0 : cost;

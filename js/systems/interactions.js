@@ -3,7 +3,7 @@ import { REGIONS } from '../data/regions.js';
 import { WALK_SPAWN } from '../world/tiles.js';
 import { RELICS } from '../data/relics.js';
 import { greetingFor } from '../data/relations.js';
-import { byId } from '../dom.js';
+import { byId, COIN } from '../dom.js';
 
 export const interactions = {
   tryInteract() {
@@ -79,14 +79,14 @@ export const interactions = {
     this.state = 'talk';
     // A cátedra de São Pedro como classe jogável: oferta única e raríssima.
     // O Papa ensina a Bênção Suprema e, além disso, pode ser ADQUIRIDO como
-    // personagem (20.000 ●) — fica desbloqueado permanentemente no menu.
+    // personagem (20.000 moedas) — fica desbloqueado permanentemente no menu.
     const rec = this.loadRecords() || {};
     const ownedPope = !!rec.popeUnlocked;
     const buyBtn = ownedPope
       ? '<div class="confessTag">A cátedra de São Pedro já vos pertence — encontrai o Papa no card do Bispo, no Clero.</div>'
       : (p.gold >= 20000
-          ? '<button class="btn" id="dlgBuyPapa" style="margin-top:8px">⚜ Comprar o Papa como personagem jogável · 20.000 ●</button>'
-          : '<button class="btn ghost" id="dlgBuyPapa" style="margin-top:8px">⚜ Adquirir a cátedra (20.000 ●) — ouro insuficiente</button>');
+          ? '<button class="btn" id="dlgBuyPapa" style="margin-top:8px">⚜ Comprar o Papa como personagem jogável · 20.000 ' + COIN + '</button>'
+          : '<button class="btn ghost" id="dlgBuyPapa" style="margin-top:8px">⚜ Adquirir a cátedra (20.000 ' + COIN + ') — ouro insuficiente</button>');
     // O Milagre Supremo é um dom sacramental: desce somente pelas mãos ordenadas.
     // Leigos (Templários) e pagãos (Magos) recebem do Papa uma bênção de sustento.
     if (casta === 'clero') {
@@ -142,12 +142,12 @@ export const interactions = {
     if (buy) buy.onclick = () => this.buyPope(npc);
   },
 
-  // A compra do Papa como personagem jogável: 20.000 ●, desbloqueio permanente.
+  // A compra do Papa como personagem jogável: 20.000 moedas, desbloqueio permanente.
   buyPope(npc) {
     const p = this.player;
     const rec = this.loadRecords() || {};
     if (rec.popeUnlocked) { this.banner('A cátedra já foi adquirida.', '#ffe9b0', 2); this.closeDialog(); return; }
-    if (p.gold < 20000) { this.banner('Ouro insuficiente — são 20.000 ●.', '#ff5c5c', 2); return; }
+    if (p.gold < 20000) { this.banner('Ouro insuficiente — são 20.000 moedas.', '#ff5c5c', 2); return; }
     p.gold -= 20000;
     rec.popeUnlocked = true;
     this.persistProfile(rec);

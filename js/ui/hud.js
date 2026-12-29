@@ -2,6 +2,13 @@ import { clamp } from '../data/utils.js';
 import { CASTAS } from '../data/classes.js';
 import { HOTBAR_SLOTS } from '../data/constants.js';
 import { byId, setText, setStyle } from '../dom.js';
+import { iconSvg } from './icons/index.js';
+
+function showIcon(el, id) {
+  if (el.shownIcon === id) return;
+  el.shownIcon = id;
+  el.innerHTML = iconSvg(id);
+}
 
 export const hud = {
   HOTBAR_SLOTS,
@@ -27,7 +34,7 @@ export const hud = {
       const isAttack = i === 0;
       const keyLabel = isAttack ? 'A' : this.skillKey(i);
       const iconClass = isAttack ? 'atkIcon' : '';
-      d.innerHTML = `<span class="skey">${keyLabel}</span><span class="sicon ${iconClass}">${isAttack ? '⚔' : ''}</span><span class="sname"${isAttack ? ' id="atkName"' : ''}></span><div class="cdfill"></div><div class="cdnum"></div>`;
+      d.innerHTML = `<span class="skey">${keyLabel}</span><span class="sicon ${iconClass}"></span><span class="sname"${isAttack ? ' id="atkName"' : ''}></span><div class="cdfill"></div><div class="cdnum"></div>`;
       d.onclick = () => { if (this.state === 'play') { this.selectHot(i); if (isAttack) this.doAttack(); } };
       bar.appendChild(d);
       this.skillEls.push(d);
@@ -114,7 +121,7 @@ export const hud = {
         const ic = el.querySelector('.sicon');
         const nm = el.querySelector('.sname');
         const cf = el.querySelector('.cdfill');
-        if (ic) setStyle(ic, 'background', col);
+        if (ic) { setStyle(ic, 'background', col); showIcon(ic, p.sub.id); }
         if (nm) { setText(nm, w.name); nm.title = w.name + ' +' + w.tier + ' (dano ' + w.dmg + ')'; }
         if (cf) setStyle(cf, 'height', '0%');
         el.classList.toggle('selected', atkSel);
@@ -137,7 +144,7 @@ export const hud = {
       const cf = el.querySelector('.cdfill');
       const cn = el.querySelector('.cdnum');
       setStyle(ic, 'background', s.color);
-      setText(ic, s.name[0]);
+      showIcon(ic, s.id);
       setText(nm, s.name);
       nm.title = s.name;
       el.classList.remove('empty');

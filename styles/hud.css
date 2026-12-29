@@ -66,6 +66,36 @@
 
 #purse { display: flex; gap: 18px; margin: 9px 2px 7px; font-weight: 700; }
 #gold, #fulmen { display: flex; align-items: center; gap: 6px; }
+/* Moeda: ouro de verdade em todas as classes, por isso não usa --gold. */
+.coin-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  overflow: hidden;
+  vertical-align: -0.24em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #fffbe0 0 8%, #ffe27a 24%, #f5b921 56%, #b87309 100%);
+  box-shadow: inset 0 0 0 1.5px #8a5206, inset 0 0 0 3px #ffd75a, 0 0 0 1px #2a1604, 0 0 7px rgba(255, 200, 60, 0.55);
+}
+.coin-icon::before {
+  content: '';
+  position: absolute;
+  inset: 25%;
+  background: linear-gradient(#8a5206, #8a5206) center / 26% 100% no-repeat, linear-gradient(#8a5206, #8a5206) center 38% / 78% 26% no-repeat;
+}
+.coin-icon::after {
+  content: '';
+  position: absolute;
+  inset: -20% 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  transform: translateX(-250%) rotate(24deg);
+}
+.coin-icon.shiny { width: 1.5em; height: 1.5em; }
+.coin-icon.shiny::after { animation: coin-shine 3.6s ease-in-out infinite; }
+@keyframes coin-shine { 0%, 62% { transform: translateX(-250%) rotate(24deg); } 88%, 100% { transform: translateX(250%) rotate(24deg); } }
+#goldval { color: #ffd75a; font-weight: 800; }
 .coin { color: var(--gold); text-shadow: 0 1px 0 var(--ink); }
 
 #attrs { display: flex; gap: 6px; }
@@ -151,11 +181,11 @@
 .skill.empty .sicon, .skill.empty .sname { display: none; }
 .skill .sicon {
   position: absolute;
-  top: 9px;
+  top: 5px;
   left: 50%;
-  width: 32px;
-  height: 32px;
-  margin-left: -13px;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -256,3 +286,13 @@
 /* Cada placa fica na própria camada: o texto que muda repinta só a placa dele. */
 .board, #skillbar, #bossbar { will-change: transform; }
 .skill { contain: strict; }
+
+/* Com um painel aberto, o aviso vira uma faixa no rodapé para não cobrir o texto. */
+body:has(.overlay:not(.hidden)) #banner {
+  top: auto;
+  bottom: 0;
+  padding: 8px 40px;
+  font-size: 22px;
+  letter-spacing: 1px;
+  background: rgba(14, 9, 14, 0.9);
+}

@@ -10,3 +10,6 @@ export function setStyle(el, name, value) {
   const shown = el.shownStyle || (el.shownStyle = {});
   if (shown[name] !== value) { shown[name] = value; el.style.setProperty(name, value); }
 }
+
+// Moeda de ouro para textos em HTML.
+export const COIN = '<i class="coin-icon" role="img" aria-label="moedas de ouro"></i>';

@@ -2,7 +2,8 @@ import { HOTBAR_SLOTS, T } from '../data/constants.js';
 import { EXTRA_SKILLS } from '../data/skills.js';
 import { RELICS, MAX_RELICS } from '../data/relics.js';
 import { SUBCLASSES, CASTAS } from '../data/classes.js';
-import { byId } from '../dom.js';
+import { byId, COIN } from '../dom.js';
+import { iconSvg } from './icons/index.js';
 
 const KEY_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
@@ -73,7 +74,7 @@ export const inventory = {
       const color = s ? s.color : '#4a5468';
       html += `<div class="invslot${s ? '' : ' empty'}" data-slot="${i}" style="--c:${color}"${s ? ' draggable="true"' : ''}>
         <span class="skey">${KEY_LABELS[i]}</span>
-        <span class="sicon" style="background:${color}"></span>
+        <span class="sicon" style="background:${color}">${s ? iconSvg(s.id) : ''}</span>
         <span class="iname">${s ? s.name : '+'}</span>
         ${s ? '<span class="drem" title="Remover da hotbar">✕</span>' : ''}
       </div>`;
@@ -125,7 +126,7 @@ export const inventory = {
           : `<span class="tag eq">EQUIPADA · slot ${KEY_LABELS[slot]}</span>`;
       }
       return `<div class="invrow${this.invSel === s.id ? ' sel' : ''}" data-id="${s.id}" draggable="true" style="--c:${s.color}">
-        <div class="sicon" style="background:${s.color}"></div>
+        <div class="sicon" style="background:${s.color}">${iconSvg(s.id)}</div>
         <div class="meta">
           <b>${s.name}</b>
           <div class="stats">${this.statsHtml(p, s)}${s.id === 'fulmen_ruptor' ? `<span class="stat" data-tip="Unidades de Fulmen Ruptor desta jornada.">Estoque ${p.fulmen}</span>` : ''}${s.id === 'pao' ? `<span class="stat" data-tip="Pães desta jornada: curam 30 de vida ou são doados em obras de caridade.">Estoque ${p.paos || 0}</span>` : ''}</div>
@@ -142,9 +143,9 @@ export const inventory = {
       !(sk.id === 'reza_maior' && p.sub.casta !== 'clero'));
     const list = rows.length
       ? rows.map(s => `<div class="invrow" style="--c:${s.color}">
-          <div class="sicon" style="background:${s.color}"></div>
+          <div class="sicon" style="background:${s.color}">${iconSvg(s.id)}</div>
           <div class="meta"><b>${s.name}</b><div class="desc">${s.desc}</div></div>
-          <div class="side"><span class="tag lock">MESTRE DAS ARTES · ${s.cost} ●</span></div>
+          <div class="side"><span class="tag lock">MESTRE DAS ARTES · ${s.cost} ${COIN}</span></div>
         </div>`).join('')
       : '<p class="desc">Você já aprendeu todas as habilidades do Mestre das Artes!</p>';
     return list + '<p class="desc">Bênçãos sagradas são ensinadas por Padres e Bispos espalhados pelo mundo.</p>';
@@ -171,7 +172,7 @@ export const inventory = {
             ? '<button class="btn" data-relic="' + id + '" data-action="equip">EQUIPAR</button>'
             : `<span class="tag lock">${this.relicWho(r)}</span>`);
       return `<div class="invrow relic" style="--c:${r.color}">
-        <div class="sicon" style="background:${r.color}">${r.icon}</div>
+        <div class="sicon" style="background:${r.color}">${iconSvg(r.id)}</div>
         <div class="meta">
           <b>${r.name}</b>
           <div class="stats">${stats.join('')}${equipped ? '<span class="tag eq">EQUIPADA</span>' : ''}</div>

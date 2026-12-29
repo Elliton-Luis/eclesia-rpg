@@ -137,9 +137,9 @@ html, body {
 .btn.min { margin: 0; padding: 6px 12px; font-size: 12px; }
 .btn.sm { margin: 0; padding: 6px 12px; font-size: 13px; }
 
-/* Selo de cera: a cor vem da habilidade e a letra é a inicial dela. */
+/* Selo de cera: a cor vem da habilidade e o desenho vem de ui/icons. */
 .sicon {
-  background-image: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.42), transparent 42%), radial-gradient(circle, transparent 52%, rgba(20, 8, 18, 0.5) 56%, transparent 66%), linear-gradient(rgba(20, 8, 24, 0.18), rgba(20, 8, 24, 0.5)) !important;
+  background-image: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.42), transparent 42%), radial-gradient(circle, transparent 52%, rgba(20, 8, 18, 0.5) 56%, transparent 66%), linear-gradient(rgba(20, 8, 24, 0.45), rgba(20, 8, 24, 0.78)) !important;
   border-radius: 47% 53% 51% 49% / 52% 48% 53% 47%;
   border: 2px solid var(--ink);
 }
@@ -158,15 +158,18 @@ kbd {
   box-shadow: 0 2px 0 var(--ink);
 }
 
-/* Retrato de quem fala, num nicho no alto do painel. */
+/* Retrato de quem fala: coluna à esquerda, com o texto e as opções ao lado. */
+.overlay[data-npc] .panel { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 32px; align-content: start; }
+.overlay[data-npc] .panel > * { grid-column: 2; }
+.overlay[data-npc] .panel > .btn { justify-self: center; }
 .overlay[data-npc] .panel::before {
   content: '';
-  display: block;
-  width: 104px;
-  height: 112px;
-  margin: 0 auto 12px;
+  grid-column: 1;
+  grid-row: 1 / span 12;
+  width: 170px;
+  height: 200px;
   border: 3px solid var(--ink);
-  border-radius: 52px 52px 4px 4px;
+  border-radius: 85px 85px 4px 4px;
   background: var(--portrait) center / contain no-repeat, radial-gradient(ellipse at 50% 40%, var(--frame), #160f16 78%);
   box-shadow: 0 0 0 2px var(--frame), inset 0 8px 16px rgba(0, 0, 0, 0.6);
 }
