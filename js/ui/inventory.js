@@ -61,6 +61,7 @@ export const inventory = {
         <div class="invlist">${this.learnedHtml(p)}</div>
         <div class="inv-sec">DISPONÍVEIS PARA APRENDER</div>
         <div class="invlist">${this.availableHtml(p)}</div>`,
+      Aparência: () => this.wardrobeHtml(p),
       Tesouros: () => `
         <div class="sub">Os tesouros ficam com você em todas as jornadas. Use até ${MAX_CHARMS} de cada vez, ou troque-os por skins com a Alfaiate Inês, na vila.</div>
         <div class="inv-sec">TESOUROS · ${p.charms.length}/${MAX_CHARMS} em uso</div>
@@ -78,6 +79,7 @@ export const inventory = {
       <button class="btn ghost" id="closeInventory">Fechar (Esc)</button>`;
     el.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { this.invTab = b.dataset.tab; this.buildInventory(); }; });
     this.bindInventory(p, el);
+    this.bindWardrobe(p, el);
   },
 
   hotbarHtml(p) {

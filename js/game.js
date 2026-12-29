@@ -10,6 +10,7 @@ import { byId } from './dom.js';
 import { menu } from './ui/menu.js';
 import { cheatMenu } from './ui/cheat-menu.js';
 import { tailor } from './ui/tailor.js';
+import { wardrobe } from './ui/wardrobe.js';
 import { keepPanelsOnScreen } from './ui/fit.js';
 import { hud } from './ui/hud.js';
 import { theme } from './ui/theme.js';
@@ -398,6 +399,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, collectionSystem, unlocks, tailor, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, collectionSystem, unlocks, tailor, wardrobe, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

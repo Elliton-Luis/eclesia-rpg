@@ -34,3 +34,13 @@
 .skincost .miss { color: #ff9d8c; }
 .invrow.unknown { opacity: 0.45; cursor: default; }
 .invrow.unknown .sicon { display: flex; align-items: center; justify-content: center; font: 800 26px var(--title); background: #1a1320; }
+
+/* ---------- Aparência (inventário) ---------- */
+.wardrobe { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; text-align: left; }
+.wardrobe canvas { width: 340px; height: 380px; background: radial-gradient(circle at 50% 45%, #54485a, #17101a 78%); border: 3px solid var(--ink); border-radius: 10px; }
+.wardrobe .sub { text-align: left; }
+.wardrobe .skins { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.wardrobe .skin { font: inherit; color: var(--bone); cursor: pointer; padding: 8px; }
+.wardrobe .skin:hover { border-color: var(--gold); }
+.wardrobe .skin.on { background: rgba(120, 78, 16, 0.75); }
+.wardrobe .skin img { width: 64px; height: 64px; }
