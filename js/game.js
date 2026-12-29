@@ -377,7 +377,7 @@ const GAME = {
     const npc = this.npcNear();
     const it = byId('interact');
     it.classList.toggle('hidden', !npc);
-    if (npc) it.innerHTML = `Pressione <b>F</b> — Falar com ${npc.name}`;
+    if (npc) it.innerHTML = `Pressione <b>E</b> — Falar com ${npc.name}`;
 
     this.hudT = (this.hudT || 0) - dt;
     if (this.hudT <= 0) { this.hudT = HUD_INTERVAL; this.hud(); }

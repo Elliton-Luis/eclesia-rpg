@@ -3,7 +3,7 @@ import { drawTerrain, drawCanopies } from '../sprites/terrain/index.js';
 import { drawMonster } from '../sprites/monsters/index.js';
 import { drawPlayer } from '../sprites/player/index.js';
 import { visibleBuildings, buildingFoot, drawBuilding } from '../sprites/buildings/index.js';
-import { drawNpc } from '../sprites/npcs.js';
+import { drawNpc } from '../sprites/npcs/index.js';
 import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
 

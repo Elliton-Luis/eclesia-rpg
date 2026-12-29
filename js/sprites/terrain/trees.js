@@ -1,4 +1,4 @@
-import { TILE, WORLD_W } from '../../data/constants.js';
+import { TILE } from '../../data/constants.js';
 import { hash2 } from '../../world/noise.js';
 import { INK, part, flat, stroke, shape, oval } from '../engine/ink.js';
 import { bake, drawSprite } from '../engine/bake.js';
@@ -82,8 +82,6 @@ const CANOPIES = {
   }
 };
 
-function regionAt(world, tx, ty) { return world.regionGrid[ty * WORLD_W + tx]; }
-
 function paintBush(ctx, v, pal) {
   const colors = [pal.leaf3, pal.leaf, pal.leaf2];
   if (v === 0) {
@@ -121,7 +119,7 @@ export function collectCanopies(ctx, world, x0, y0, size) {
   for (let ty = Math.max(0, y0 - 2); ty <= Math.min(world.rows - 1, y0 + size + 1); ty++) {
     for (let tx = Math.max(0, x0 - 2); tx <= Math.min(world.cols - 1, x0 + size + 1); tx++) {
       if (world.tileAt(tx, ty) !== 't' || !isTallTree(world, tx, ty)) continue;
-      const x = (tx + 0.5) * TILE, y = ty * TILE + BASE_Y, region = regionAt(world, tx, ty);
+      const x = (tx + 0.5) * TILE, y = ty * TILE + BASE_Y, region = world.floraRegion(tx, ty);
       const kind = species(region, tx, ty);
       ctx.fillStyle = kind === 'dead' ? 'rgba(12,8,24,0.14)' : 'rgba(12,8,24,0.3)';
       ctx.beginPath();

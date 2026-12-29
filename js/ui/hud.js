@@ -67,7 +67,7 @@ export const hud = {
     this.useSlot(i);
   },
 
-  // Fulmen Ruptor (E): explosivo consagrado vendido pelo Vendedor da vila,
+  // Fulmen Ruptor (F): explosivo consagrado vendido pelo Vendedor da vila,
   // arrebenta árvores e rochedos e abre rotas fechadas pela natureza. Detona no
   // ponto de mira e consome uma unidade de Fulmen da jornada atual.
   useFulmen() {

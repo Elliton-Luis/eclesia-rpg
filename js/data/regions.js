@@ -46,7 +46,7 @@ export const REGIONS = [
     boss: { kind: 'arcano', x: 27, y: 58, access: { x: 40, y: 58 } } }
 ];
 
-// Selos: barreira de progressão (interagem com F). need = nível de batalha
+// Selos: barreira de progressão (interagem com E). need = nível de batalha
 // exigido para atravessar. entrance = tiles de parede abertos quando o nível é
 // alcançado. segLevels = nível que abre cada tile da entrada (progressivo).
 export const SEALS = [

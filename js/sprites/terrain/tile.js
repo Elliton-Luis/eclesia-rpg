@@ -1,6 +1,7 @@
-import { TILE, WORLD_W } from '../../data/constants.js';
-import { blendedGroundColor } from './colors.js';
-import { grass, wheat, trail, mud, swampWater, water, lava, tree, rock } from './ground.js';
+import { TILE } from '../../data/constants.js';
+import { grass, wheat, swampWater, hasRipple, water, lava } from './ground.js';
+import { drawRock } from './nature.js';
+import { drawTreeBase } from './trees.js';
 import { house, altar, barrel, arcaneTower, indoorFloor } from './buildings.js';
 import { churchWall, churchFloor } from './church.js';
 import { stoneFloor, gravestone, rubble, dungeonFloor, dungeonWall } from './dungeon.js';
@@ -8,61 +9,50 @@ import { stoneFloor, gravestone, rubble, dungeonFloor, dungeonWall } from './dun
 const PAINTERS = {
   g: grass,
   y: wheat,
-  s: mud,
   q: swampWater,
   w: water,
-  n: trail,
-  t: tree,
-  r: rock,
   l: lava,
-  p: trail,
   h: house,
-  d: trail,
   k: altar,
   o: barrel,
   T: arcaneTower,
   f: indoorFloor,
   C: churchWall,
   I: churchFloor,
-  E: trail,
   z: stoneFloor,
-  b: gravestone,
   x: rubble,
   c: dungeonFloor,
   v: dungeonWall,
 };
 
-// Elementos que não cobrem o tile inteiro: o chão do bioma aparece por baixo.
-// Vão numa segunda passada: passam do tile, e o chão do vizinho os cortaria.
-const NEEDS_GROUND = new Set(['t', 'r', 'b']);
-const USES_GROUND_COLOR = new Set(['g', 'n', 'p', 'd', 'E', 't', 'r', 'b']);
+// Objetos vão por último: passam do tile, e o chão do vizinho os cortaria.
+const OBJECTS = {
+  t: (ctx, { x, y, tx, ty, region }, world) => drawTreeBase(ctx, world, x, y, tx, ty, region),
+  r: (ctx, { x, y, tx, ty, region }) => drawRock(ctx, x, y, tx, ty, region),
+  b: gravestone
+};
 const INDOOR = new Set(['C', 'I', 'f']); // interiores: penumbra
-// Tiles que ficam por baixo das trilhas; paredes, água e pisos vêm depois delas.
-const UNDER_PATHS = new Set(['g', 'n', 'p', 'd', 'E', 't', 'r', 'b', 'y', 's']);
-export const isUnderPaths = c => UNDER_PATHS.has(c);
+// Vegetação baixa: a terra das trilhas passa por cima dela.
+export const isUnderPaths = c => c === 'g' || c === 'y';
 
 // Tiles animados: ficam fora da imagem pronta do chunk e são desenhados a cada quadro.
-export const ANIMATED = new Set(['q', 'w', 'l', 'k', 'T']);
+const ANIMATED = new Set(['q', 'w', 'l', 'k', 'T']);
+export const isAnimated = (c, tx, ty) => ANIMATED.has(c) && (c !== 'q' || hasRipple(tx, ty));
+export const isBakedTile = c => !ANIMATED.has(c);
+
+const cell = (world, tx, ty, t) => ({ x: tx * TILE, y: ty * TILE, tx, ty, t, region: world.floraRegion(tx, ty) });
 
 export function drawTile(ctx, world, tx, ty, c, t) {
-  const x = tx * TILE, y = ty * TILE;
-  const region = world.regionGrid[ty * WORLD_W + tx];
-  const blendedColor = USES_GROUND_COLOR.has(c) ? blendedGroundColor(world, tx, ty) : null;
-  if (NEEDS_GROUND.has(c)) {
-    ctx.fillStyle = blendedColor;
-    ctx.fillRect(x, y, TILE, TILE);
-    return;
-  }
   const paint = PAINTERS[c];
-  if (paint) paint(ctx, { x, y, tx, ty, region, blendedColor, t }, world);
+  if (!paint) return; // só chão: já veio do campo de cor
+  // o bioma só importa para a imagem pronta; nos animados custaria caro a cada quadro
+  paint(ctx, ANIMATED.has(c) ? { x: tx * TILE, y: ty * TILE, tx, ty, t } : cell(world, tx, ty, t), world);
   if (INDOOR.has(c)) {
     ctx.fillStyle = 'rgba(18,8,34,0.45)';
-    ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
   }
 }
 
 export function drawTileObject(ctx, world, tx, ty, c) {
-  if (!NEEDS_GROUND.has(c)) return;
-  const region = world.regionGrid[ty * WORLD_W + tx];
-  PAINTERS[c](ctx, { x: tx * TILE, y: ty * TILE, tx, ty, region, blendedColor: null, t: 0 }, world);
+  if (OBJECTS[c]) OBJECTS[c](ctx, cell(world, tx, ty, 0), world);
 }

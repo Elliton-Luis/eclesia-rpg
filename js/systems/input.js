@@ -52,8 +52,8 @@ export const input = {
     if (this.state === 'play') {
       if (e.code === 'Digit1') { this.attackHeld = true; this.useSlot(0); }
       if (e.code === 'KeyX') { this.attackHeld = true; this.doAttack(); }
-      if (e.code === 'KeyF') this.tryInteract();
-      if (e.code === 'KeyE') this.useFulmen();
+      if (e.code === 'KeyE') this.tryInteract();
+      if (e.code === 'KeyF') this.useFulmen();
       if (e.code === 'KeyI') this.openInventory();
       if (e.code === 'KeyP') this.pause(true);
       if (e.code === 'KeyM') this.toggleMute();

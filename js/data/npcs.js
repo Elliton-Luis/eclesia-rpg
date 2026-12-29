@@ -34,7 +34,7 @@ export const NPC_DEFS = [
       templarios: 'Cavaleiro do Templo, a vila passa fome. Nem sempre temos o que comer.',
       mago: 'Sussurram que magos andam sumidos pelas ruínas. Tome cuidado.'
     } },
-  { id: 'guarda_bira', name: 'Guarda Bira', kind: 'talk', x: 125, y: 132, color: '#8a9a8a', accent: '#c8d8c8',
+  { id: 'guarda_bira', name: 'Guarda Bira', kind: 'talk', x: 128, y: 133, color: '#8a9a8a', accent: '#c8d8c8',
     event: 'war', lines: {
       clero: 'A reza não afasta o lobo, mas talvez acalme o medo. Boa noite, padre.',
       templarios: 'Vosso manto branco não basta. Prove seu valor em campo, cavaleiro, e terá meu respeito.',

@@ -1,8 +1,32 @@
 import { TOWN_BUILDINGS, CHURCHES, houseTile, blocksFacade } from './buildings.js';
 import { WORLD_W, WORLD_H } from '../data/constants.js';
+import { NPC_DEFS } from '../data/npcs.js';
 import { hash2 } from './noise.js';
 
+const MIX_REACH = 7; // largura, em tiles, da faixa em que dois biomas se misturam
+const OPEN_DECORS = new Set(['grass', 'fields', 'forest', 'swamp', 'rocky', 'cemetery', 'ruins']);
+// Ninguém fica preso em pedra, árvore ou parede: há uma clareira em volta de cada personagem.
+const CLEARINGS = new Set(NPC_DEFS.flatMap(n => [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => `${n.x + dx},${n.y + dy}`))));
+const isOpen = r => !r || OPEN_DECORS.has(r.decor);
+const spread = h => ((h >>> 0) % 1000 / 1000 - 0.5) * 2 * MIX_REACH;
+
 export const worldTerrain = {
+  // Bioma que decide a vegetação do tile. Perto da divisa, sorteia um dos dois lados:
+  // quanto mais longe da divisa, mais raro é o bioma vizinho.
+  floraAt(gx, gy) {
+    const own = this.regionAt(gx, gy);
+    if (!isOpen(own)) return own;
+    const x = Math.round(gx + spread(hash2(gx * 31 + 5, gy * 17 + 9)));
+    const y = Math.round(gy + spread(hash2(gx * 13 + 7, gy * 37 + 3)));
+    const other = this.regionAt(x, y);
+    return isOpen(other) ? other : own;
+  },
+
+  floraRegion(gx, gy) {
+    const r = this.floraAt(gx, gy);
+    return r ? r.id : '';
+  },
+
   // char determinístico para um tile global
   charFor(gx, gy) {
     // borda do mundo -> rochas
@@ -14,13 +38,15 @@ export const worldTerrain = {
     if (acc) return acc;
     const r = this.regionAt(gx, gy);
     let c;
-    if (!r) c = this.wildChar(gx, gy);
-    else if (r.decor === 'town') c = this.townChar(gx, gy);
-    else c = this.regionChar(gx, gy, r);
+    const flora = this.floraAt(gx, gy);
+    if (!flora) c = this.wildChar(gx, gy);
+    else if (flora.decor === 'town') c = this.townChar(gx, gy);
+    else c = this.regionChar(gx, gy, flora);
     // Igrejas reais (Arquidiocese e catedrais dos Bispos): sobrepõem o terreno
     // natural em qualquer bioma — sempre como construções fechadas.
     const church = this.churchAt(gx, gy);
     if (church) c = this.churchCell(gx, gy, church);
+    else if ((!r || r.decor !== 'town') && 'trhxq'.includes(c) && CLEARINGS.has(gx + ',' + gy)) c = 'g';
     // caminhos naturais atravessam o campo (nunca dentro da vila nem masmorras)
     if (this.pathTiles.has(gx + ',' + gy) && r && r.decor !== 'town' && this.canBePath(c)) return 'n';
     // trilhas pisadas dentro da vila (ligam portas à praça)

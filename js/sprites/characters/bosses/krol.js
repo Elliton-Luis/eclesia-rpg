@@ -1,107 +1,147 @@
-import { INK, part, flat, stroke, shape, oval, limb } from '../../engine/ink.js';
+import { INK, part, flat, stroke, shape, oval, limb, glow } from '../../engine/ink.js';
 
-const SKIN = '#55642f', FUR = '#6a4a34', BONE = '#cbbd98', PAINT = '#8f1f22', STONE = '#7b8090', LEATHER = '#54372a', CORD = '#c79a5a';
+const FEATHER = '#6b3529', DARK = '#43222a', PALE = '#a3805c', BONE = '#cbbd98', GOLD = '#b08a3a', TALON = '#3a323c', EYE = '#ff4a30';
 
-function leg(ctx, x, step) {
-  const lift = Math.max(0, step) * 5, fx = x + step * 7;
-  part(ctx, limb(x, -30, fx, -13 - lift, 11, 8.5), SKIN, { depth: 4 });
-  part(ctx, shape(`M${fx - 9} ${-19 - lift} h18 l1 9 h-20 z`), FUR, { depth: 3 });
-  part(ctx, shape(`M${fx - 9} ${-11 - lift} h15 q9 3 8 11 h-24 z`), SKIN, { depth: 3 });
-  for (const t of [4, 8.6, 13]) flat(ctx, shape(`M${fx + t - 1.6} ${-0.4 - lift} l1.8 -4.4 l2.2 4.4 z`), BONE);
+// Fileiras de penas sobrepostas, de baixo para cima.
+function plumage(ctx, x0, x1, yTop, yBottom, size, colors, bulge = 0) {
+  const rows = Math.round((yBottom - yTop) / (size * 0.72));
+  for (let r = rows; r >= 0; r--) {
+    const y = yTop + r * size * 0.72, k = 1 - Math.abs(r / rows - 0.45) * bulge;
+    const mid = (x0 + x1) / 2, half = (x1 - x0) / 2 * k, n = Math.max(2, Math.round(half * 2 / size));
+    for (let i = 0; i <= n; i++) {
+      const x = mid - half + (i + (r % 2) * 0.5 - 0.25) * (half * 2 / n);
+      if (x < mid - half - 2 || x > mid + half + 2) continue;
+      part(ctx, shape(`M${x - size * 0.52} ${y - 3} H${x + size * 0.52} Q${x + size * 0.5} ${y + size * 0.6} ${x} ${y + size} Q${x - size * 0.5} ${y + size * 0.6} ${x - size * 0.52} ${y - 3} Z`), colors[(r + i) % colors.length], { depth: 1.8, line: 1 });
+    }
+  }
 }
 
-function club(ctx, x, y, angle) {
+function talons(ctx, x, step) {
+  const lift = Math.max(0, step) * 5, fx = x + step * 7;
+  part(ctx, limb(x, -30, fx, -12 - lift, 12, 7), DARK, { depth: 4 });
+  for (const [dx, len] of [[-9, -9], [0, 1], [9, 10]]) {
+    part(ctx, limb(fx + dx * 0.4, -8 - lift, fx + dx + len * 0.3, -3 - lift, 4.4, 3.6), GOLD, { depth: 1.8 });
+    part(ctx, shape(`M${fx + dx + len * 0.3 - 3} ${-5 - lift} L${fx + dx + len * 0.3 + 3.4} ${-5 - lift} L${fx + dx + len * 0.7 + 1} ${2 - lift} Z`), TALON, { depth: 1 });
+  }
+}
+
+// Asa: ombro no ponto de origem, penas longas para baixo.
+function wing(ctx, x, y, side, angle) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(side, 1);
   ctx.rotate(angle);
-  part(ctx, limb(-14, 0, 44, 0, 3.4, 4.6), LEATHER, { depth: 2 });
-  part(ctx, shape('M36 -14 L48 -20 L64 -15 L69 0 L62 15 L47 19 L36 12 L33 0 Z'), STONE, { depth: 6 });
-  stroke(ctx, shape('M52 -16 L49 -6 L57 1 L53 12'), '#454a5e', 1.6);
-  stroke(ctx, shape('M39 -14 L47 17 M46 -18 L38 13'), INK, 4.6);
-  stroke(ctx, shape('M39 -14 L47 17 M46 -18 L38 13'), CORD, 2.8);
-  part(ctx, shape('M62 -14 L77 -18 L68 -6 Z'), BONE, { depth: 1.6 });
-  part(ctx, shape('M62 14 L76 19 L68 6 Z'), BONE, { depth: 1.6 });
+  const quills = [[4, 74, -0.02], [14, 76, -0.12], [23, 70, -0.24], [30, 60, -0.38], [34, 47, -0.55]];
+  for (const [qx, len, a] of quills) {
+    ctx.save();
+    ctx.translate(qx, 10);
+    ctx.rotate(a);
+    part(ctx, shape(`M-7 0 H8 Q10 ${len * 0.7} 1 ${len} Q-9 ${len * 0.7} -7 0 Z`), DARK, { depth: 3 });
+    stroke(ctx, shape(`M0 6 V${len - 9}`), '#744636', 1.3);
+    ctx.restore();
+  }
+  for (const [qx, len, a] of [[4, 44, 0], [15, 44, -0.16], [25, 36, -0.36]]) {
+    ctx.save();
+    ctx.translate(qx, 4);
+    ctx.rotate(a);
+    part(ctx, shape(`M-8 0 H9 Q10 ${len * 0.7} 1 ${len} Q-9 ${len * 0.7} -8 0 Z`), FEATHER, { depth: 3 });
+    ctx.restore();
+  }
+  part(ctx, shape('M-12 6 Q-10 -15 11 -17 Q34 -14 37 11 Q26 23 12 21 Q-6 22 -12 6 Z'), FEATHER, { depth: 5 });
   ctx.restore();
 }
 
-function fist(ctx, x, y) {
-  part(ctx, oval(x, y, 9.5, 9), SKIN, { depth: 3 });
-  stroke(ctx, shape(`M${x - 2} ${y + 4} l1 4 M${x + 2.6} ${y + 3.4} l1.4 4`), INK, 1.2);
+function totemClub(ctx, x, y, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  part(ctx, limb(-24, 0, 46, 0, 3.6, 4.6), '#4d3529', { depth: 2 });
+  for (const k of [-10, 4]) stroke(ctx, shape(`M${k} -5 l5 10`), GOLD, 2.6);
+  part(ctx, shape('M34 -13 L50 -19 L66 -15 L74 0 L66 15 L50 19 L34 13 L31 0 Z'), '#5c5a66', { depth: 6 });
+  for (const [px, py, a] of [[48, -17, -0.2], [66, -11, 0.7], [73, 2, 1.6], [64, 13, 2.4], [47, 17, 3.3]]) {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(a);
+    part(ctx, shape('M-5 3 L0 -15 L5 3 Z'), BONE, { depth: 1.6 });
+    ctx.restore();
+  }
+  // olho talhado no totem
+  part(ctx, oval(52, 0, 7.6), BONE, { depth: 2 });
+  flat(ctx, oval(52, 0, 3.4), '#8f1f22');
+  for (const dy of [9, 14]) part(ctx, shape(`M-22 ${dy - 9} q-5 8 -2 17 q6 -6 5 -16 z`), dy === 9 ? '#8f1f22' : PALE, { depth: 1.4 });
+  ctx.restore();
 }
 
-function arm(ctx, sx, sy, ex, ey, hx, hy) {
-  part(ctx, limb(sx, sy, ex, ey, 12, 9), SKIN, { depth: 4.4 });
-  part(ctx, limb(ex, ey, hx, hy, 9.4, 8), SKIN, { depth: 3.6 });
-  const mx = (ex + hx) / 2, my = (ey + hy) / 2;
-  part(ctx, limb(mx, my, hx, hy, 9.6, 9), LEATHER, { depth: 3 });
+function eye(ctx, x, y) {
+  part(ctx, oval(x, y, 18.5), PALE, { depth: 4 });
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2;
+    stroke(ctx, shape(`M${x + Math.cos(a) * 13} ${y + Math.sin(a) * 13} L${x + Math.cos(a) * 17.4} ${y + Math.sin(a) * 17.4}`), DARK, 1.5);
+  }
+  flat(ctx, oval(x, y, 12.6), INK);
+  flat(ctx, oval(x, y, 11), '#e8dcc0');
+  glow(ctx, x, y, 19, 'rgba(255,60,30,0.65)');
+  flat(ctx, oval(x, y, 7.4), EYE);
+  flat(ctx, oval(x, y, 3.6), INK);
+  flat(ctx, oval(x - 3, y - 3.2, 1.6), '#fff');
 }
 
-// Poses do braço da clava: andando, preparando o golpe e batendo no chão.
+function head(ctx) {
+  // tufos em forma de orelha
+  for (const s of [-1, 1]) {
+    ctx.save();
+    ctx.translate(2, -112);
+    ctx.scale(s, 1);
+    part(ctx, shape('M12 -8 L36 -46 L40 -30 L49 -36 L44 -14 L36 6 Z'), DARK, { depth: 4 });
+    part(ctx, shape('M20 -10 L35 -34 L36 -18 L40 -20 L33 2 Z'), FEATHER, { depth: 2.4 });
+    ctx.restore();
+  }
+  part(ctx, shape('M-39 -96 Q-42 -130 2 -133 Q46 -130 43 -96 Q42 -70 2 -64 Q-38 -70 -39 -96 Z'), FEATHER, { depth: 7 });
+  plumage(ctx, -27, 31, -84, -66, 10, [PALE, '#8a6a4c'], 0.4);
+  eye(ctx, -16, -99);
+  eye(ctx, 20, -99);
+  // sobrancelhas de pena, que dão a carranca
+  part(ctx, shape('M-41 -121 Q-20 -124 2 -103 L-1 -98 Q-20 -112 -38 -112 Z'), DARK, { depth: 2.4 });
+  part(ctx, shape('M45 -121 Q24 -124 2 -103 L5 -98 Q24 -112 42 -112 Z'), DARK, { depth: 2.4 });
+  part(ctx, shape('M-6 -96 Q2 -102 10 -96 Q9 -82 2 -73 Q-5 -82 -6 -96 Z'), '#c08f35', { depth: 3 });
+  stroke(ctx, shape('M2 -94 V-80'), '#6a4a1c', 1.4);
+  // pintura de guerra e coroa tribal
+  stroke(ctx, shape('M-33 -84 L-23 -78 M-30 -77 L-21 -73 M37 -84 L27 -78 M34 -77 L25 -73'), '#9c2a26', 3);
+  for (const [x, h, c] of [[-17, 22, PALE], [-8, 31, '#8f1f22'], [2, 40, BONE], [12, 31, '#8f1f22'], [21, 22, PALE]]) {
+    part(ctx, shape(`M${x - 5} -124 Q${x - 7} ${-124 - h * 0.6} ${x + (x - 2) * 0.22} ${-126 - h} Q${x + 7} ${-124 - h * 0.6} ${x + 5} -124 Z`), c, { depth: 2 });
+  }
+  part(ctx, shape('M-26 -119 Q2 -136 30 -119 L29 -110 Q2 -127 -25 -110 Z'), GOLD, { depth: 2.6 });
+  part(ctx, shape('M2 -133 l3 6 l7 1 l-5 5 l1 7 l-6 -3.4 l-6 3.4 l1 -7 l-5 -5 l7 -1 z'), '#e0b548', { depth: 1.8 });
+}
+
 const SWING = {
-  move: { elbow: [47, -46], hand: [50, -28], angle: -1.15 },
-  raise: { elbow: [43, -86], hand: [25, -104], angle: -2.5 },
-  slam: { elbow: [47, -45], hand: [55, -30], angle: 0.5 }
+  move: { wing: -0.12, hand: [54, -34], club: -1.15 },
+  raise: { wing: -2.1, hand: [62, -122], club: -2.1 },
+  slam: { wing: -0.62, hand: [66, -34], club: 0.45 }
 };
 
 export const krol = {
-  box: { left: 78, right: 130, top: 182, bottom: 28 },
+  box: { left: 140, right: 156, top: 218, bottom: 34 },
+  height: 150,
   paint(ctx, { bob, step, pose }) {
-    const { elbow, hand, angle } = SWING[pose];
-    const lean = pose === 'slam' ? 5 : pose === 'raise' ? -4 : 0;
-    leg(ctx, -17, -step);
-    leg(ctx, 17, step);
+    const { wing: lift, hand, club } = SWING[pose];
+    talons(ctx, -17, -step);
+    talons(ctx, 17, step);
     ctx.save();
-    ctx.translate(lean, bob);
-    if (pose === 'raise') club(ctx, hand[0], hand[1], angle);
-    // manto de pele nas costas
-    part(ctx, shape('M-40 -80 Q-46 -46 -36 -24 L-29 -32 L-23 -20 L-15 -31 L14 -31 L22 -20 L29 -32 L37 -24 Q46 -50 40 -80 Z'), '#4a3329', { depth: 5 });
-    // tronco
-    part(ctx, shape('M-37 -80 Q0 -93 38 -80 Q38 -58 27 -45 Q26 -30 20 -24 Q0 -17 -20 -24 Q-26 -30 -27 -45 Q-38 -58 -37 -80 Z'), SKIN, { depth: 8 });
-    stroke(ctx, shape('M1 -80 L0 -32 M-27 -61 Q-13 -51 -1 -58 Q13 -51 28 -61 M-13 -46 Q0 -42 14 -46 M-12 -37 Q0 -33 13 -37'), '#3b4a2a', 2);
-    // pintura de guerra
-    stroke(ctx, shape('M-26 -74 L-13 -63 M-28 -67 L-17 -58 M27 -74 L14 -63 M29 -67 L18 -58'), PAINT, 3.4);
-    // cinto e tanga
-    part(ctx, shape('M-22 -30 Q0 -23 23 -30 L27 -13 L19 -17 L15 -6 L7 -13 L1 -1 L-6 -13 L-14 -6 L-19 -17 L-27 -13 Z'), FUR, { depth: 4 });
-    part(ctx, shape('M-24 -33 Q0 -25 25 -33 L25 -25 Q0 -17 -24 -25 Z'), LEATHER, { depth: 2.4 });
-    part(ctx, shape('M-7 -32 Q1 -36 9 -32 Q11 -24 6 -21 L6 -17 H-4 L-4 -21 Q-9 -24 -7 -32 Z'), BONE, { depth: 2.4 });
-    flat(ctx, oval(-2.6, -26, 2.3, 2.6), INK);
-    flat(ctx, oval(4.8, -26, 2.3, 2.6), INK);
-    // braço livre
-    arm(ctx, -37, -72, -50, -51, -47 - step * 2, -31);
-    fist(ctx, -46 - step * 2, -25);
-    // cabeça baixa entre os ombros
-    part(ctx, shape('M-15 -82 Q-17 -99 1 -101 Q20 -99 20 -84 Q20 -70 9 -66 Q-3 -64 -11 -70 Q-15 -75 -15 -82 Z'), SKIN, { depth: 5 });
-    part(ctx, shape('M-13 -90 L-31 -97 L-27 -83 L-14 -79 Z'), SKIN, { depth: 2.4 });
-    part(ctx, shape('M18 -90 L34 -97 L31 -83 L19 -79 Z'), SKIN, { depth: 2.4 });
-    stroke(ctx, shape('M-25 -84 a3.4 3.4 0 1 0 3 5'), '#e0a93a', 1.8);
-    flat(ctx, shape('M-9 -88 L4 -83.6 L-2 -80 Q-7 -81 -9 -88 Z M19 -88 L9 -83.6 L13 -80 Q18 -81 19 -88 Z'), '#ffcf3a');
-    flat(ctx, oval(0, -83.4, 1.3, 1.8), INK);
-    flat(ctx, oval(13, -83.4, 1.3, 1.8), INK);
-    stroke(ctx, shape('M-11 -91 L4 -85.6 M21 -91 L9 -85.6'), INK, 3);
-    part(ctx, shape('M2 -83 Q12 -83 12 -77 Q6 -74 0 -77 Z'), SKIN, { depth: 1.8 });
-    part(ctx, shape('M-11 -75 Q4 -70 18 -75 Q17 -65 8 -63 Q-4 -62 -11 -75 Z'), '#47542a', { depth: 2.4 });
-    stroke(ctx, shape('M-9 -73.6 Q4 -69 16 -73.6'), INK, 1.8);
-    part(ctx, shape('M-8 -71 L-10 -83 L-3 -71 Z'), BONE, { depth: 1.4 });
-    part(ctx, shape('M11 -71 L17 -83 L16 -72 Z'), BONE, { depth: 1.4 });
-    // cocar: crânio de cervo com galhadas e penas
-    for (const s of [-1, 1]) {
-      ctx.save();
-      ctx.translate(2, -101);
-      ctx.scale(s, 1);
-      part(ctx, shape('M9 -2 Q22 -8 25 -26 L22 -39 L29 -29 L37 -37 L32 -23 L43 -22 L31 -16 Q24 -3 11 6 Z'), BONE, { depth: 2.6 });
-      ctx.restore();
-    }
-    part(ctx, shape('M-1 -106 L-7 -127 L1 -120 L3 -132 L7 -120 L14 -126 L7 -106 Z'), PAINT, { depth: 3 });
-    part(ctx, shape('M-16 -95 Q-14 -111 3 -112 Q20 -111 21 -95 Q12 -100 8 -93 L3 -87 L-3 -93 Q-8 -100 -16 -95 Z'), BONE, { depth: 3.6 });
-    flat(ctx, shape('M-8 -103 q4 -3 6 1 q-3 4 -6 -1 z M13 -103 q-4 -3 -6 1 q3 4 6 -1 z'), INK);
-    // ombreira de pele com presas
-    part(ctx, shape('M-24 -90 Q-49 -92 -54 -68 L-46 -71 L-43 -60 L-35 -68 L-28 -59 L-24 -69 L-16 -66 Q-15 -82 -24 -90 Z'), FUR, { depth: 5 });
-    part(ctx, shape('M27 -90 Q50 -92 55 -68 L47 -71 L43 -60 L36 -68 L29 -59 L26 -69 L20 -67 Q18 -82 27 -90 Z'), FUR, { depth: 5 });
-    for (const [x, y, d] of [[-49, -80, -1], [-41, -88, -1], [50, -80, 1], [42, -88, 1]]) part(ctx, shape(`M${x - 4} ${y + 3} L${x + d * 10} ${y - 11} L${x + 4} ${y + 1} Z`), BONE, { depth: 1.6 });
-    // braço da clava
-    if (pose !== 'raise') club(ctx, hand[0], hand[1], angle);
-    arm(ctx, 38, -73, elbow[0], elbow[1], hand[0], hand[1]);
-    fist(ctx, hand[0], hand[1]);
+    ctx.translate(pose === 'slam' ? 4 : 0, bob);
+    part(ctx, shape('M-14 -36 L-26 -4 L-13 -10 L-4 1 L5 -10 L17 -2 L22 -12 L16 -36 Z'), DARK, { depth: 4 }); // cauda
+    part(ctx, shape('M-38 -78 Q-48 -44 -28 -22 Q0 -9 30 -22 Q50 -44 42 -78 Q2 -92 -38 -78 Z'), FEATHER, { depth: 8 });
+    plumage(ctx, -25, 29, -72, -26, 13, [PALE, '#8a6a4c', PALE], 0.5);
+    // cinto de couro com ossos e colar de presas
+    part(ctx, shape('M-33 -31 Q2 -16 36 -31 L34 -21 Q2 -7 -31 -21 Z'), '#4d3529', { depth: 2.4 });
+    for (const x of [-20, -8, 5, 18]) part(ctx, shape(`M${x - 3.4} ${-20 + Math.abs(x) * -0.1} h7 l-2.6 15 z`), BONE, { depth: 1.4 });
+    wing(ctx, -36, -76, -1, pose === 'raise' ? -1.5 : 0.04 - step * 0.05);
+    if (pose === 'raise') totemClub(ctx, hand[0], hand[1], club);
+    wing(ctx, 38, -76, 1, lift);
+    if (pose !== 'raise') totemClub(ctx, hand[0], hand[1], club);
+    for (let i = 0; i < 3; i++) part(ctx, limb(hand[0] - 6 + i * 6, hand[1] - 6, hand[0] - 5 + i * 6, hand[1] + 5, 3.4, 2.8), GOLD, { depth: 1.4 });
+    for (const x of [-22, -11, 1, 13, 24]) part(ctx, shape(`M${x - 4} ${-68 + Math.abs(x - 1) * -0.26} h8 L${x} ${-52 + Math.abs(x - 1) * -0.26} Z`), BONE, { depth: 1.5 });
+    head(ctx);
     ctx.restore();
   }
 };
