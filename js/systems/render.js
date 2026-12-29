@@ -2,13 +2,25 @@ import { TILE, CHURCH_BARRIER } from '../data/constants.js';
 import { drawTerrain, drawCanopies } from '../sprites/terrain/index.js';
 import { drawMonster } from '../sprites/monsters/index.js';
 import { drawPlayer } from '../sprites/player/index.js';
+import { visibleBuildings, buildingFoot, drawBuilding } from '../sprites/buildings/index.js';
 import { drawNpc } from '../sprites/npcs.js';
 import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
 
+const NPC_FOOT = 17;
 const BOSS_REACH = 180; // o desenho do chefe passa muito da área de colisão
 
 export const render = {
+  // Desenha do fundo para a frente: quem tem os pés mais abaixo cobre os outros.
+  drawByDepth(ctx, t, vis) {
+    const items = visibleBuildings(this.cam).map(b => ({ foot: buildingFoot(b), draw: () => drawBuilding(ctx, b, this.player, this.pixelRatio) }));
+    for (const n of this.npcs) if (vis(n.px, n.py, 38)) items.push({ foot: n.py + NPC_FOOT, draw: () => drawNpc(ctx, n, t, this.player) });
+    for (const m of this.monsters) if (vis(m.x, m.y, m.isBoss ? BOSS_REACH : m.w * 0.6 + 18)) items.push({ foot: m.y + m.h / 2, draw: () => drawMonster(ctx, m, t) });
+    if (this.player) items.push({ foot: this.player.y + this.player.h / 2, draw: () => drawPlayer(ctx, this.player, t) });
+    items.sort((a, b) => a.foot - b.foot);
+    for (const item of items) item.draw();
+  },
+
   render() {
     const ctx = this.ctx;
     const t = this.time;
@@ -40,23 +52,6 @@ export const render = {
         ctx.beginPath();
         ctx.arc(cx, cy, cr, 0, 6.283);
         ctx.stroke();
-
-        // Cruz central da igreja — o motivo da proteção, ao lado do Bispo Cedric (119,119)
-        const bx = 120 * TILE, by = 120 * TILE;
-        const glow = ctx.createRadialGradient(bx, by, 4, bx, by, 48);
-        glow.addColorStop(0, 'rgba(255,230,120,0.35)');
-        glow.addColorStop(1, 'rgba(255,230,120,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(bx, by, 48, 0, 6.283);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,236,160,0.92)';
-        ctx.strokeStyle = 'rgba(120,90,20,0.6)';
-        ctx.lineWidth = 2;
-        ctx.fillRect(bx - 4, by - 26, 8, 52);
-        ctx.strokeRect(bx - 4, by - 26, 8, 52);
-        ctx.fillRect(bx - 18, by - 12, 36, 8);
-        ctx.strokeRect(bx - 18, by - 12, 36, 8);
       }
     }
 
@@ -72,9 +67,7 @@ export const render = {
     const vx = cam.x - 64, vy = cam.y - 64, vw = this.cw + 128, vh = this.ch + 128;
     const vis = (x, y, pad) => x + pad >= vx && x - pad <= vx + vw && y + pad >= vy && y - pad <= vy + vh;
     for (const pk of this.pickups) if (vis(pk.x, pk.y, 20)) drawPickup(ctx, pk);
-    for (const n of this.npcs) if (vis(n.px, n.py, 38)) drawNpc(ctx, n, t, this.player);
-    for (const m of this.monsters) if (vis(m.x, m.y, m.isBoss ? BOSS_REACH : m.w * 0.6 + 18)) drawMonster(ctx, m, t);
-    if (this.player) drawPlayer(ctx, this.player, t);
+    this.drawByDepth(ctx, t, vis);
     const focus = this.monsters.filter(m => m.isBoss);
     if (this.player) focus.push(this.player);
     drawCanopies(ctx, this.world, cam, t, this.pixelRatio, focus);

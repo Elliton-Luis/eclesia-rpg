@@ -83,22 +83,3 @@ export function churchFloor(ctx, { x, y, tx, ty }, world) {
     }
   }
 }
-
-export function churchEntrance(ctx, { x, y }) {
-  // Entrada aberta da igreja (caminhável): vão em arco escuro com
-  // ombreiras de pedra e soleira — a igreja pode ser adentrada.
-  ctx.fillStyle = '#9a958e';
-  ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = '#2a221d';
-  ctx.beginPath();
-  ctx.moveTo(x + 5, y + 30);
-  ctx.lineTo(x + 5, y + 12);
-  ctx.quadraticCurveTo(x + 16, y + 2, x + 27, y + 12);
-  ctx.lineTo(x + 27, y + 30);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  ctx.fillRect(x + 5, y + 12, 22, 2);
-  ctx.fillStyle = '#767067';
-  ctx.fillRect(x, y + 28, TILE, 3);
-}

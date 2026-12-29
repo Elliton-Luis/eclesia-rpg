@@ -1,3 +1,4 @@
+import { TOWN_BUILDINGS, CHURCHES, houseTile, blocksFacade } from './buildings.js';
 import { WORLD_W, WORLD_H } from '../data/constants.js';
 import { hash2 } from './noise.js';
 
@@ -113,45 +114,12 @@ export const worldTerrain = {
   // resto. Assim nenhuma praça corta uma casa, nenhuma porta fica órfã e todo
   // telhado está apoiado numa construção fechada.
   townChar(gx, gy) {
-    // Arquidiocese (sede do Bispo): edifício religioso real, maior que as casas.
-    const arch = { x: 113, y: 110, w: 11, h: 10 };
-    const ch = this.churchCell(gx, gy, arch);
-    if (ch) return ch;
-
-    const house = h => {
-      const r = h;
-      const inside = gx >= r[0] && gx < r[0] + r[2] && gy >= r[1] && gy < r[1] + r[3];
-      if (!inside) return '';
-      const core = gx > r[0] && gx < r[0] + r[2] - 1 && gy > r[1] && gy < r[1] + r[3] - 1;
-      if (gy === r[1] + r[3] - 1 && gx === Math.floor(r[0] + r[2] / 2) && r[5] !== 'none') return 'd';
-      if (core) return r[4] || 'f';
-      return 'h';
-    };
-
-    let c = '';
-    // igreja paroquial (Pároco Ambrósio)
-    c = house([105, 108, 7, 5, 'f', 'none']);
-    if (c) return c;
-    // taverna
-    c = house([124, 110, 5, 4, 'f', 'none']);
-    if (c) return c;
-    if (gx === 126 && gy === 111) return 'o';
-    // torre do erudito
-    c = house([121, 132, 4, 4, 'f', 'none']);
-    if (c) return c;
-    if (gx === 123 && gy === 133) return 'T';
-    // casas do mercado (porta ao sul de cada uma)
-    for (const hx of [106, 111, 116]) {
-      c = house([hx, 128, 4, 4]);
-      if (c) return c;
-    }
-    // casas residenciais
-    for (const [hx, hy] of [[104, 116], [127, 116], [127, 121]]) {
-      c = house([hx, hy, 3, 4]);
-      if (c) return c;
-    }
-    for (const [hx, hy] of [[104, 135], [127, 135]]) {
-      c = house([hx, hy, 3, 4]);
+    const arch = this.churchCell(gx, gy, CHURCHES[0]);
+    if (arch) return arch;
+    if (gx === 126 && gy === 111) return 'o'; // barril da taverna
+    if (gx === 123 && gy === 133) return 'T'; // cristal da torre do erudito
+    for (const b of TOWN_BUILDINGS) {
+      const c = houseTile(b, gx, gy);
       if (c) return c;
     }
     // praça e ruas — decididas DEPOIS dos edifícios (nunca cortam uma casa),
@@ -170,7 +138,7 @@ export const worldTerrain = {
     if (plaza) return 'p';
     // varredura base
     const p2 = (hash2(gx, gy) >>> 0) % 1000 / 1000;
-    if (p2 < 0.04) return 't';
+    if (p2 < 0.04) return blocksFacade(gx, gy) ? 'g' : 't';
     if (p2 < 0.06) return 'r';
     return 'g';
   },

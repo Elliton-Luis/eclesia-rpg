@@ -1,5 +1,6 @@
 import { TILE, CHUNK } from '../../data/constants.js';
-import { drawTile, drawTileObject, ANIMATED } from './tile.js';
+import { drawTile, drawTileObject, isUnderPaths, ANIMATED } from './tile.js';
+import { drawPaths } from './paths.js';
 import { collectCanopies, drawCanopy } from './trees.js';
 
 const CHUNK_PX = CHUNK * TILE;
@@ -17,14 +18,18 @@ function bakeChunk(world, ch, scale) {
   ctx.scale(scale, scale);
   ctx.translate(PAD - tx0 * TILE, PAD_TOP - ty0 * TILE);
   ch.animated = [];
-  for (let ty = Math.max(0, ty0 - 1); ty <= Math.min(world.rows - 1, ty0 + CHUNK); ty++) {
-    for (let tx = Math.max(0, tx0 - 1); tx <= Math.min(world.cols - 1, tx0 + CHUNK); tx++) {
-      const c = world.tileAt(tx, ty);
-      drawTile(ctx, world, tx, ty, c, 0);
-      const inside = tx >= tx0 && tx < tx0 + CHUNK && ty >= ty0 && ty < ty0 + CHUNK;
-      if (inside && ANIMATED.has(c)) ch.animated.push([tx, ty, c]);
+  const eachTile = visit => {
+    for (let ty = Math.max(0, ty0 - 1); ty <= Math.min(world.rows - 1, ty0 + CHUNK); ty++) {
+      for (let tx = Math.max(0, tx0 - 1); tx <= Math.min(world.cols - 1, tx0 + CHUNK); tx++) visit(tx, ty, world.tileAt(tx, ty));
     }
-  }
+  };
+  eachTile((tx, ty, c) => { if (isUnderPaths(c)) drawTile(ctx, world, tx, ty, c, 0); });
+  drawPaths(ctx, world, tx0 - 1, ty0 - 1, tx0 + CHUNK, ty0 + CHUNK);
+  eachTile((tx, ty, c) => {
+    if (!isUnderPaths(c)) drawTile(ctx, world, tx, ty, c, 0);
+    const inside = tx >= tx0 && tx < tx0 + CHUNK && ty >= ty0 && ty < ty0 + CHUNK;
+    if (inside && ANIMATED.has(c)) ch.animated.push([tx, ty, c]);
+  });
   for (let ty = Math.max(0, ty0 - 1); ty <= Math.min(world.rows - 1, ty0 + CHUNK + 1); ty++) {
     for (let tx = Math.max(0, tx0 - 1); tx <= Math.min(world.cols - 1, tx0 + CHUNK); tx++) drawTileObject(ctx, world, tx, ty, world.tileAt(tx, ty));
   }

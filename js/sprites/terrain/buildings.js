@@ -1,15 +1,5 @@
 import { TILE } from '../../data/constants.js';
 import { hash2 } from '../../world/noise.js';
-import { buildingId, drawHouseRoof, drawHouseWall } from './houses.js';
-
-export function pavement(ctx, { x, y, tx, ty }) {
-  ctx.fillStyle = '#c9b37a';
-  ctx.fillRect(x, y, TILE, TILE);
-  if ((tx + ty) % 2 === 0) {
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.fillRect(x, y, TILE, TILE);
-  }
-}
 
 export function house(ctx, { x, y, tx, ty, region, t }, world) {
   if (region === 'forte') {
@@ -87,49 +77,13 @@ export function house(ctx, { x, y, tx, ty, region, t }, world) {
       ctx.fillRect(x + 20, y + 24, 6, 2);
     }
   } else {
-    // casa civil: telhado de telhas no topo e parede com material variado
-    // por edifício (enxaimel, pedra lavrada, pedra irregular ou madeira).
-    // A identidade do prédio (linha do telhado) define o material e o tom,
-    // então cada casa tem cara própria sem abrir novas paredes.
-    const bid = buildingId(world, tx, ty);
-    const bv = bid % 4;
-    const above = world.tileAt(tx, ty - 1);
-    const left = world.tileAt(tx - 1, ty);
-    const right = world.tileAt(tx + 1, ty);
-    const isRoofTop = above !== 'h' && above !== 'd' && above !== 'f';
-    const hasLeft = left === 'h', hasRight = right === 'h';
-    if (isRoofTop) {
-      drawHouseRoof(ctx, x, y, tx, ty, t, hasLeft, hasRight, bid);
-    } else {
-      drawHouseWall(ctx, x, y, tx, ty, t, bv);
-    }
-  }
-}
-
-export function door(ctx, { x, y, tx, ty }, world) {
-  // porta em arco com moldura e soleira; a moldura acompanha o material
-  // do edifício (mesma identidade usada nas paredes/telhado)
-  {
-    const dbv = buildingId(world, tx, ty) % 4;
-    const surround = dbv === 1 ? '#a9a4ab' : dbv === 2 ? '#8f887c' : dbv === 3 ? '#c2a25e' : '#b09a72';
-    ctx.fillStyle = surround;
+    // Parede vista por dentro, quando o telhado da casa some.
+    ctx.fillStyle = '#2a2027';
     ctx.fillRect(x, y, TILE, TILE);
-    ctx.fillStyle = '#4a3018';
-    ctx.fillRect(x + 5, y + 4, 22, 26);
-    ctx.fillStyle = '#8a6a3a';
-    ctx.beginPath();
-    ctx.moveTo(x + 7, y + 30);
-    ctx.lineTo(x + 7, y + 14);
-    ctx.quadraticCurveTo(x + 16, y + 4, x + 25, y + 14);
-    ctx.lineTo(x + 25, y + 30);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#5a4020';
-    ctx.fillRect(x + 8, y + 16, 2, 12);
-    ctx.fillRect(x + 23, y + 16, 2, 12);
-    ctx.fillStyle = '#c9a227';
-    ctx.fillRect(x + 21, y + 20, 2, 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.2)';
-    ctx.fillRect(x, y + 28, TILE, 3);
+    ctx.fillStyle = '#4a382f';
+    ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 6);
+    ctx.fillStyle = '#5d483b';
+    ctx.fillRect(x + 3, y + 3, TILE - 6, 4);
   }
 }
 

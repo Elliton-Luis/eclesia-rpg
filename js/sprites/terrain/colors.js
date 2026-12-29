@@ -17,17 +17,17 @@ export function rgbToHex(r, g, b) {
 // avermelhados, a torre arcana é roxa e a cova do demônio, vermelho-escura.
 export function groundColor(region) {
   switch (region) {
-    case 'prado': case 'norte': case 'varzea': case 'vila': return '#5d9250';
-    case 'campos': return '#8a9a45';
-    case 'floresta': case 'lobos': case 'sagrado': return '#3f6e34';
-    case 'pantano': return '#5a4670';
-    case 'cemiterio': return '#6f7a5a';
-    case 'colinas': return '#8d8a62';
-    case 'ruinas': return '#8a5a4a';
-    case 'templo': return '#7a4a52';
-    case 'forte': return '#5a6a4a';
+    case 'prado': case 'norte': case 'varzea': case 'vila': return '#466540';
+    case 'campos': return '#6f7038';
+    case 'floresta': case 'lobos': case 'sagrado': return '#2f4c2b';
+    case 'pantano': return '#40345a';
+    case 'cemiterio': return '#545b48';
+    case 'colinas': return '#6a654b';
+    case 'ruinas': return '#63453a';
+    case 'templo': return '#573841';
+    case 'forte': return '#454f3b';
     case 'catacumbas': case 'gruta': case 'cova': case 'torre': return '#343a44';
-    default: return '#5a8f4a';
+    default: return '#43623c';
   }
 }
 
@@ -103,52 +103,27 @@ export function pathPalette(region) {
   const pick = (core, pebble) => ({ core, pebble });
   switch (region) {
     case 'prado': case 'varzea': case 'norte': case 'vila':
-      return pick('#7a5f3c', '#5a4630');
+      return pick('#5f4c37', '#5a4630');
     case 'campos':
-      return pick('#75692f', '#544b26');
+      return pick('#5f5333', '#544b26');
     case 'floresta':
     case 'lobos':
     case 'sagrado':
-      return pick('#5c5130', '#423c24');
+      return pick('#483d2a', '#423c24');
     case 'pantano':
       return pick('#4d4252', '#3a3340');
     case 'cemiterio':
       return pick('#635a47', '#4c4636');
     case 'colinas':
-      return pick('#7c6a44', '#5e523a');
+      return pick('#5f5139', '#5e523a');
     case 'ruinas':
     case 'templo':
       return pick('#6d4a3a', '#534037');
     case 'forte':
       return pick('#5c5640', '#484432');
     default:
-      return pick('#6b5a3c', '#57472f');
+      return pick('#534530', '#57472f');
   }
-}
-
-// Grau de "batimento" da trilha em (tx, ty), 0..1. Conta vizinhos de trilha
-// no anel r=1 (68%) e no anel r=2 (32%), de modo que o centro de uma trilha
-// larga fique completamente batido e as beiradas se dissolvam suavemente no
-// chão ao redor em ~2 tiles — sem bordas duras pintadas.
-export function pathish(world, tx, ty) {
-  const has = (dx, dy) => {
-    const k = tx + dx + ',' + (ty + dy);
-    return world.pathTiles.has(k) || world.wornTiles.has(k);
-  };
-  let n1 = 0, n2 = 0;
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if (dx === 0 && dy === 0) continue;
-      if (has(dx, dy)) n1++;
-    }
-  }
-  for (let dy = -2; dy <= 2; dy++) {
-    for (let dx = -2; dx <= 2; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== 2) continue;
-      if (has(dx, dy)) n2++;
-    }
-  }
-  return (n1 / 8) * 0.68 + (n2 / 16) * 0.32;
 }
 
 // Interpola entre duas cores hex (ratio 0-1)
@@ -158,15 +133,5 @@ export function blendColors(hex1, hex2, ratio) {
     r1[0] + (r2[0] - r1[0]) * ratio,
     r1[1] + (r2[1] - r1[1]) * ratio,
     r1[2] + (r2[2] - r1[2]) * ratio
-  );
-}
-
-// Escurece/clarea cor hex
-export function shadeColor(hex, delta) {
-  const rgb = hexToRgb(hex);
-  return rgbToHex(
-    Math.max(0, Math.min(255, rgb[0] + delta)),
-    Math.max(0, Math.min(255, rgb[1] + delta)),
-    Math.max(0, Math.min(255, rgb[2] + delta))
   );
 }

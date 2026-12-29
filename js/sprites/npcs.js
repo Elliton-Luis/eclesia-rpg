@@ -536,9 +536,13 @@ export function drawNpc(ctx, n, t, player) {
     }
   }
 
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
   ctx.font = '700 11px "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(16,10,24,0.85)';
+  ctx.strokeText(n.name, 0, 34);
+  ctx.fillStyle = '#e9dcc0';
   ctx.fillText(n.name, 0, 34);
   ctx.restore();
 }

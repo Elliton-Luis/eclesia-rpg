@@ -1,4 +1,5 @@
 import { TILE, CHUNK, WORLD_W, WORLD_H } from '../data/constants.js';
+import { CHURCHES } from './buildings.js';
 import { worldLayout } from './layout.js';
 import { worldTerrain } from './terrain.js';
 import { worldSpawns } from './spawns.js';
@@ -20,15 +21,7 @@ export class World {
     this.buildPaths();
     this.buildTownWear();
     this.buildRegionGrid();
-    // Igrejas reais do mundo: toda região habitada por um Bispo tem um templo.
-    // A primeira é a Arquidiocese da vila (sede do Bispo Cedric); as demais
-    // são as catedrais/capelas dos Bispos Eleutério (Templo Ruinoso) e
-    // Anselmo (Forte) — mapeadas pelas mesmas regras em churchCell().
-    this.churches = [
-      { x: 113, y: 110, w: 11, h: 10 }, // Arquidiocese da Vila (Bispo 118,113)
-      { x: 291, y: 77, w: 11, h: 9 },   // Catedral do Templo (Bispo 296,82)
-      { x: 339, y: 182, w: 11, h: 9 }   // Capela do Forte (Bispo 344,186)
-    ];
+    this.churches = CHURCHES;
   }
 
   chunkKey(cx, cy) { return cx + '_' + cy; }

@@ -3,7 +3,7 @@ export const NPC_DEFS = [
   // Vila de Pedra — estabelecimentos
   { id: 'ferreiro', name: 'Ferreiro', kind: 'forge', x: 111, y: 121, color: '#b5651d', accent: '#ffb020' },
   { id: 'vendedor', name: 'Vendedor', kind: 'shop', x: 120, y: 121, color: '#2980b9', accent: '#7ec8e3' },
-  { id: 'mestre', name: 'Mestre das Artes', kind: 'skills', x: 128, y: 121, color: '#8e44ad', accent: '#d8a1ff' },
+  { id: 'mestre', name: 'Mestre das Artes', kind: 'skills', x: 125, y: 121, color: '#8e44ad', accent: '#d8a1ff' },
   { id: 'guia', name: 'Cronista', kind: 'guide', x: 116, y: 124, color: '#27ae60', accent: '#a8e6a1',
     // Revelações progressivas conforme o Nível de Batalha: cada fala nova
     // acrescenta um fragmento do mundo sem repetir o que já foi contado.
@@ -17,7 +17,7 @@ export const NPC_DEFS = [
   { id: 'bispo_central', name: 'Bispo Cedric', kind: 'church', x: 118, y: 113, color: '#e8b0b0', accent: '#a23b3b', rank: 'bispo',
     event: 'confess',
     teaches: ['bencao_cadencia', 'bencao_precisao'] },
-  { id: 'taberneiro', name: 'Taberneiro', kind: 'tavern', x: 127, y: 113, color: '#a8823f', accent: '#ffb020' },
+  { id: 'taberneiro', name: 'Taberneiro', kind: 'tavern', x: 126, y: 115, color: '#a8823f', accent: '#ffb020' },
   { id: 'erudito', name: 'Erudito Tior', kind: 'tower', x: 120, y: 136, color: '#7a6bd8', accent: '#c0b4ff' },
   // Vila — casta Templária: a Guarnição do Templo
   { id: 'comandante', name: 'Comandante Roderigo', kind: 'guild', x: 123, y: 120, color: '#ece6d8', accent: '#c0392b' },
@@ -40,7 +40,7 @@ export const NPC_DEFS = [
       templarios: 'Vosso manto branco não basta. Prove seu valor em campo, cavaleiro, e terá meu respeito.',
       mago: 'Feiticeiros... sustento que valem tanto quanto mãos firmes. Humpf.'
     } },
-  { id: 'coroinha', name: 'Coroinha Benjamim', kind: 'talk', x: 113, y: 117, color: '#e8d8b0', accent: '#ffd76a',
+  { id: 'coroinha', name: 'Coroinha Benjamim', kind: 'talk', x: 115, y: 121, color: '#e8d8b0', accent: '#ffd76a',
     event: 'lore', lines: {
       clero: 'O Pároco diz que o Senhor fala pelos ventos do leste. Ouviu? Eu ouvi.',
       templarios: 'Cavaleiro do Templo, corri até o poço e voltei. A vila inteira me conhece!',
