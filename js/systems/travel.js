@@ -11,8 +11,8 @@ export function dungeonGates() {
     const look = { kind: 'gate', color: d.color, accent: d.accent, dungeon: d.id };
     const outside = { x: d.gate.x, y: d.gate.y + 2 };
     return [
-      { ...look, id: d.seal, name: d.name, action: `Entrar: ${d.name}`, need: d.need, msg: d.msg, ...d.gate, to: { x: d.entry.x, y: d.entry.y } },
-      { ...look, id: `saida_${d.id}`, name: 'Saída', action: 'Voltar à superfície', x: d.entry.x - 3, y: d.entry.y, to: outside },
+      { ...look, id: d.seal, name: d.name, action: `Atravessar a falha: ${d.name}`, need: d.need, msg: d.msg, ...d.gate, to: { x: d.entry.x, y: d.entry.y } },
+      { ...look, id: `saida_${d.id}`, name: 'Saída', action: 'Voltar à superfície', ...d.exit, to: outside },
       { ...look, id: `fenda_${d.id}`, name: 'Fenda', action: 'Voltar à superfície', x: d.bossAt.x, y: d.bossAt.y, to: outside, afterBoss: d.boss }
     ].map(gate => ({ ...gate, px: gate.x * TILE, py: gate.y * TILE, bobT: 0 }));
   });

@@ -5,7 +5,7 @@ import { TILE } from '../data/constants.js';
 
 const STONE = '#241d33';
 
-function spike(ctx, x, y, w, h, angle, vein) {
+export function spike(ctx, x, y, w, h, angle, vein) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);

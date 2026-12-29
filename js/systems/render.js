@@ -12,7 +12,7 @@ import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
 
 const NPC_FOOT = 17;
-const TALL_REACH = 170; // portais e cristais
+const TALL_REACH = 250; // portais e cristais
 const BOSS_REACH = 180; // o desenho do chefe passa muito da área de colisão
 
 export const render = {

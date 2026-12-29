@@ -115,7 +115,7 @@ function drawName(ctx, name) {
 // Nome sob uma figura que não é pessoa, como um portal.
 export function drawNpcName(ctx, n) {
   ctx.save();
-  ctx.translate(n.px, n.py);
+  ctx.translate(n.px, n.py + 16);
   drawName(ctx, n.name);
   ctx.restore();
 }

@@ -9,7 +9,7 @@ export const NPC_DEFS = [
     // acrescenta um fragmento do mundo sem repetir o que já foi contado.
     hints: [
       { need: 0, text: 'As pedras negras sempre deram monstros fracos, e os escudos das igrejas nos bastam. Mas cristais maiores brotaram da terra. O primeiro está na floresta, a noroeste, e dele nasceu Krol.' },
-      { need: 1, text: 'Krol caiu e o cristal da floresta se partiu! Agora o portal das Catacumbas cede, no Cemitério dos Esquecidos, a sudoeste. Lá embaixo, outro cristal deu vida ao Rei da Noite.' },
+      { need: 1, text: 'Krol caiu e o cristal da floresta se partiu! Agora a falha das Catacumbas se abriu, no Cemitério dos Esquecidos, a sudoeste. Lá embaixo, outro cristal deu vida ao Rei da Noite.' },
       { need: 3, text: 'Restam quatro cristais. O do Devorador fica na torre, nas Ruínas de Aurelia. O do Titã fica na gruta, nas Colinas Rochosas. O de Mastema fica no Templo Ruinoso, a nordeste, e o do General fica na Fronteira, a sudeste. Parti os quatro, e o mundo terá paz.' }
     ] },
   { id: 'paroco', name: 'Pároco Ambrósio', kind: 'church', x: 110, y: 113, color: '#c9a227', accent: '#fff3b0', rank: 'padre',

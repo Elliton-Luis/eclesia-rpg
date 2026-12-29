@@ -5,7 +5,12 @@ const VOID = 0, WALL = 1, FLOOR = 2, PATH = 3; // PATH nunca recebe obstáculo
 const plans = new Map();
 const chance = (x, y, k) => ((hash2(x * 31 + k * 101, y * 17 + k * 57) >>> 0) % 1000) / 1000;
 
-const crystalTiles = new Set(CRYSTAL_SITES.flatMap(s => [-1, 0, 1].map(dx => `${s.x + dx},${s.y}`)));
+// O centro do cristal da falha fica na divisa de dois tiles; por isso ele ocupa um número par deles.
+const riftTiles = ({ gate, exit }) => [...[-2, -1, 0, 1].map(dx => `${gate.x + dx},${gate.y}`), ...[-1, 0].map(dx => `${exit.x + dx},${exit.y}`)];
+const crystalTiles = new Set([
+  ...CRYSTAL_SITES.flatMap(s => [-1, 0, 1].map(dx => `${s.x + dx},${s.y}`)),
+  ...DUNGEONS.flatMap(riftTiles)
+]);
 export const isCrystalTile = (gx, gy) => crystalTiles.has(`${gx},${gy}`);
 
 function carveRoom(grid, d, [rx, ry, w, h]) {
