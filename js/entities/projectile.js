@@ -85,7 +85,7 @@ export class Projectile {
       for (const m of g.monsters) {
         if (m.dying || m.dead) continue;
         if (this.hit.has(m)) continue;
-        if (circleRect(this, this.size, m.box())) {
+        if (circleRect(this, this.size, m.hurtBox())) {
           g.damageMonster(m, this.dmg, this.type, this);
           this.hit.add(m);
           if (this.aoe) { g.explode(this.x, this.y, this); this.dead = true; return; }

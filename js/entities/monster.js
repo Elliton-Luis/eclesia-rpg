@@ -39,6 +39,12 @@ export class Monster {
 
   box() { return { x: this.x - this.w / 2, y: this.y - this.h / 2, w: this.w, h: this.h }; }
 
+  // Área que os golpes acertam. O chefe é mais alto do que a parte dele que bate no chão.
+  hurtBox() {
+    const tall = this.def.tall || 0;
+    return { x: this.x - this.w / 2, y: this.y - this.h / 2 - tall, w: this.w, h: this.h + tall };
+  }
+
   multiplier(type) {
     if (this.def.weak.includes(type)) return TYPE_MULT.WEAK;
     if (this.def.resist.includes(type)) return TYPE_MULT.RESIST;

@@ -4,7 +4,7 @@ import { boneKing } from '../characters/bosses/bone-king.js';
 import { titan } from '../characters/bosses/titan.js';
 import { mastema } from '../characters/bosses/mastema.js';
 import { tarraske } from '../characters/bosses/tarraske.js';
-import { devourer } from '../characters/bosses/devourer.js';
+import { ophanim } from '../characters/bosses/ophanim.js';
 
 const WALK_FRAMES = 8;
 const RAISE_TIME = 0.35; // acima disto o chefe prepara o golpe; abaixo, ele já desceu a arma
@@ -15,7 +15,7 @@ const BOSSES = {
   titan: { body: titan, size: 1 },
   demonio: { body: mastema, size: 1 },
   general: { body: tarraske, size: 1 },
-  arcano: { body: devourer, size: 1 }
+  arcano: { body: ophanim, size: 1 }
 };
 
 export const isBossFigure = id => id in BOSSES;
@@ -54,7 +54,8 @@ function prepare(id, scale) {
 
 // Desenha o chefe com os pés em (0, 0).
 export function drawBoss(ctx, m, t, pixelRatio) {
-  const id = m.def.id, { size } = BOSSES[id], scale = pixelRatio * size;
+  const id = m.def.id, { body, size } = BOSSES[id], scale = pixelRatio * size;
+  if (body.draw) { body.draw(ctx, m, t, scale); return; }
   prepare(id, scale);
   const sprite = bossSprite(id, poseKey(m, t), scale, m.hitT > 0, 0) || m.lastSprite;
   if (!sprite) return;

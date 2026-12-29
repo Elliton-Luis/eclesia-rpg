@@ -177,7 +177,7 @@ export const skills = {
     const box = { x: p.x - p.w * 0.7, y: p.y - p.h * 0.5, w: p.w * 1.4, h: p.h };
     for (const m of this.monsters) {
       if (m.dying || m.dead || p.dashHit.has(m)) continue;
-      if (rectOverlap(box, m.box())) {
+      if (rectOverlap(box, m.hurtBox())) {
         p.dashHit.add(m);
         this.damageMonster(m, p.dashDmg, p.dashType);
       }

@@ -42,7 +42,7 @@ export const LORE = {
     { id: 'veo', title: 'O Véu Rasgado', text: 'Existe arcano antes do tempo. Os sabidos dizem que algo, no norte, desfiou o véu que separa o mundo e a eternidade.' },
     { id: 'cantos', title: 'Os Cantos Esquecidos', text: 'Nas ruínas há glifos que preservam o saber. Ler é lembrar — e lembrar é poder.' },
     { id: 'torre', title: 'A Torre Perdida', text: 'Uma torre erguia-se nas Ruínas de Aurelia, onde o arcano era mais denso. Hoje ela é um grito: algo dentro devora a força das palavras.' },
-    { id: 'arcaico', title: 'O Arcano Devorador', text: 'O cristal da torre bebeu cada palavra escrita ali, e assim nasceu o Devorador. Enquanto ele viver, todo saber será corrompido.' },
+    { id: 'arcaico', title: 'O Arcano Devorador', text: 'Um anjo das rodas guardava a torre e tudo o que se escreveu nela. O cristal cresceu dentro dele, e assim nasceu o Devorador. Enquanto ele viver, todo saber será corrompido.' },
     { id: 'circulo', title: 'O Círculo', text: 'Entre os Magos não há paróquia nem altar: há o Círculo, um concílio disperso de mestres e iniciados que se reconhecem pela leitura dos véus. Cada um se eleva pelo que prova saber — não há bispo que unja, há prova que demonstra.' },
     { id: 'aprendizado', title: 'Aprendizado e Heresia', text: 'Os Magos adquirem o que o Clero recebe: o poder pelo estudo e risco, não pela vocação. Por isso a Igreja chama esse saber de heresia — e o Círculo devolve o nome: fé é memória antiga; arcano é memória futura. Onde o padre reza, o mago invoca; onde o templário ajoelha, ele domina.' }
   ]
