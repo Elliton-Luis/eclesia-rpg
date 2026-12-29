@@ -1,5 +1,6 @@
 import { CASTAS, SUBCLASSES, SUB_ORDER, CASTA_ORDER } from '../data/classes.js';
-import { Player } from '../entities/player.js';
+import { drawBody } from '../sprites/player/index.js';
+import { drawHead } from '../sprites/player/head.js';
 import { byId } from '../dom.js';
 
 export const menu = {
@@ -14,15 +15,14 @@ export const menu = {
     cv.height = 96;
     const ctx = cv.getContext('2d');
     const fy = 17;
-    const r = Object.create(Player.prototype);
     ctx.translate(48, 82);
     ctx.scale(1.9, 1.9);
     const boot = s.casta === 'templarios' ? '#4a4438' : '#3a3a44';
     ctx.fillStyle = boot;
     ctx.fillRect(-9, fy - 3, 5, 3);
     ctx.fillRect(4, fy - 3, 5, 3);
-    r.drawBody(ctx, s, fy);
-    r.drawHead(ctx, s, fy);
+    drawBody(ctx, s, fy);
+    drawHead(ctx, s, fy);
     this._sprites[subId] = cv.toDataURL();
     return this._sprites[subId];
   },

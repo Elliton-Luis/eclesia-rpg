@@ -1,0 +1,52 @@
+import { TILE, WORLD_W } from '../../data/constants.js';
+import { blendedGroundColor } from './colors.js';
+import { grass, wheat, trail, mud, swampWater, water, lava, tree, rock } from './ground.js';
+import { pavement, house, door, altar, barrel, arcaneTower, indoorFloor } from './buildings.js';
+import { churchWall, churchFloor, churchEntrance } from './church.js';
+import { stoneFloor, gravestone, rubble, dungeonFloor, dungeonWall } from './dungeon.js';
+
+const PAINTERS = {
+  g: grass,
+  y: wheat,
+  s: mud,
+  q: swampWater,
+  w: water,
+  n: trail,
+  t: tree,
+  r: rock,
+  l: lava,
+  p: pavement,
+  h: house,
+  d: door,
+  k: altar,
+  o: barrel,
+  T: arcaneTower,
+  f: indoorFloor,
+  C: churchWall,
+  I: churchFloor,
+  E: churchEntrance,
+  z: stoneFloor,
+  b: gravestone,
+  x: rubble,
+  c: dungeonFloor,
+  v: dungeonWall,
+};
+
+// Elementos que não cobrem o tile inteiro: o chão do bioma aparece por baixo.
+const NEEDS_GROUND = new Set(['t', 'r', 'b']);
+const USES_GROUND_COLOR = new Set(['g', 'n', 't', 'r', 'b']);
+
+// Tiles animados: ficam fora da imagem pronta do chunk e são desenhados a cada quadro.
+export const ANIMATED = new Set(['q', 'w', 'l', 'k', 'T']);
+
+export function drawTile(ctx, world, tx, ty, c, t) {
+  const x = tx * TILE, y = ty * TILE;
+  const region = world.regionGrid[ty * WORLD_W + tx];
+  const blendedColor = USES_GROUND_COLOR.has(c) ? blendedGroundColor(world, tx, ty) : null;
+  if (NEEDS_GROUND.has(c)) {
+    ctx.fillStyle = blendedColor;
+    ctx.fillRect(x, y, TILE, TILE);
+  }
+  const paint = PAINTERS[c];
+  if (paint) paint(ctx, { x, y, tx, ty, region, blendedColor, t }, world);
+}

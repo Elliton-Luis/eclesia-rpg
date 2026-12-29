@@ -109,7 +109,7 @@ export const enemyCombat = {
     this.burst(x, y, proj.color, 18, 280);
     this.burst(x, y, '#fff', 8, 160, 2.5, 400);
     this.ring(x, y, proj.aoe || 40, 0.35, proj.color, 4);
-    if (proj.clearTree) this.world.destroyTrees(x, y, (proj.aoe || 60) * 1.2);
+    if (proj.clearTree) this.world.destroyScenery(x, y, (proj.aoe || 60) * 1.2);
     if (proj.owner === 'player') {
       for (const m of this.monsters) {
         if (m.dying || m.dead || proj.hit.has(m)) continue;

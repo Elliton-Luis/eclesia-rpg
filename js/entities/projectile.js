@@ -109,27 +109,4 @@ export class Projectile {
       if (this.aoe || this.explode) g.explode(this.x, this.y, this);
     }
   }
-
-  draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
-    ctx.globalAlpha = 0.35;
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, this.size + 4, 0, 6.283);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, this.size, 0, 6.283);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    ctx.arc(0, 0, this.size * 0.45, 0, 6.283);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.restore();
-  }
 }
-

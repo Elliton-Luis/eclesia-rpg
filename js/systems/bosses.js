@@ -21,7 +21,7 @@ export const bosses = {
 
   killMonster(m) {
     const d = m.def;
-    if (d.explodeOnDeath) { this.selfDestruct(m); return; }
+    if (d.explodeOnDeath) this.selfDestruct(m);
     m.dying = true;
     m.dieT = 0.3;
     this.burst(m.x, m.y, d.color, 16, 220);
@@ -443,9 +443,8 @@ export const bosses = {
       m.bossCd = 4;
       this.banner('GUARNIÇÃO, AVANTE!', '#a0a8a0', 1.5);
       for (let i = 0; i < (phase2 ? 4 : 3); i++) this.summonMinion(m.x, m.y, 'soldado_leal');
-      m.status = m.status || {};
-      m.status.shield = 150;
-      m.status.shieldT = 8;
+      m.shield = 150;
+      m.shieldT = 8;
       this.ring(m.x, m.y, 140, 0.7, '#ffd27f', 5);
       this.sfx.buff();
       return 0.6;

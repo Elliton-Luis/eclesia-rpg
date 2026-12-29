@@ -3,7 +3,6 @@ import { clamp, lerp, rand } from './data/utils.js';
 import { SUBCLASSES, castaLine } from './data/classes.js';
 import { REGIONS, SEALS } from './data/regions.js';
 import { NPC_DEFS } from './data/npcs.js';
-import { LORE_ZONE } from './data/lore.js';
 import { Player } from './entities/player.js';
 import { Pickup } from './entities/pickup.js';
 import { World } from './world/world.js';
@@ -17,7 +16,9 @@ import { records } from './ui/records.js';
 import { inventory } from './ui/inventory.js';
 import { cheats } from './systems/cheats.js';
 import { interactions } from './systems/interactions.js';
-import { combat } from './systems/combat.js';
+import { combat } from './systems/combat/index.js';
+import { input } from './systems/input.js';
+import { zones } from './systems/zones.js';
 import { effects } from './systems/effects.js';
 import { render } from './systems/render.js';
 import { playerDamage } from './systems/player-damage.js';
@@ -27,6 +28,10 @@ import { progression } from './systems/progression.js';
 import { saves } from './systems/saves.js';
 import { charity } from './systems/charity.js';
 import { sfx } from './systems/audio.js';
+
+const MAX_STEP = 1 / 30;
+const MAX_FRAME = 0.1;
+const HUD_INTERVAL = 0.1;
 
 const GAME = {
   canvas: null,
@@ -111,32 +116,12 @@ const GAME = {
     // Obras de Caridade: NPCs carregados com o mundo (mesmo pipeline de saves).
     this.spawnCharityNpcs();
 
-    window.addEventListener('keydown', e => this.keydown(e));
-    window.addEventListener('keyup', e => { this.keys[e.code] = false; if (e.code === 'Digit1' || e.code === 'KeyX') this.attackHeld = false; if (e.code === 'KeyP' || e.code === 'KeyM') {} });
-    this.canvas.addEventListener('mousemove', e => this.mousemove(e));
-    this.canvas.addEventListener('mousedown', e => this.mousedown(e));
-    // Rodinha do mouse: seleciona os slots da Hotbar ciclicamente. Scroll para
-    // CIMA volta para o slot anterior; para BAIXO avança (ex.: 1←2←… e 1→2→…).
-    this.canvas.addEventListener('wheel', e => { if (this.state === 'play') { e.preventDefault(); this.scrollHot(e.deltaY < 0 ? -1 : 1); } });
-    // O scroll também funciona quando o cursor está sobre a própria Hotbar.
-    byId('skillbar').addEventListener('wheel', e => { if (this.state === 'play') { e.preventDefault(); this.scrollHot(e.deltaY < 0 ? -1 : 1); } });
+    this.bindInput();
 
     byId('btnRespawn').onclick = () => this.respawn();
     byId('btnRecords').onclick = () => this.showRecords();
     byId('btnSaves').onclick = () => this.openSaveMenu();
     byId('btnQuickSave').onclick = () => this.openSaveMenu();
-    window.addEventListener('mouseup', () => { this.attackHeld = false; });
-
-    const cheatInput = byId('cheatInput');
-    cheatInput.addEventListener('keydown', e => {
-      if (e.code === 'Enter') {
-        this.runCheat(cheatInput.value);
-        cheatInput.value = '';
-        this.toggleCheatBar(false);
-      } else if (e.code === 'Escape') {
-        this.toggleCheatBar(false);
-      }
-    });
 
     this.buildMenu();
 
@@ -147,6 +132,7 @@ const GAME = {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.cw = window.innerWidth;
     this.ch = window.innerHeight;
+    this.pixelRatio = dpr;
     this.canvas.width = Math.floor(this.cw * dpr);
     this.canvas.height = Math.floor(this.ch * dpr);
     this.canvas.style.width = this.cw + 'px';
@@ -279,13 +265,15 @@ const GAME = {
   },
 
   loop(ts) {
-    const dt = Math.min((ts - this.last) / 1000, 0.033);
+    const elapsed = Math.min((ts - this.last) / 1000, MAX_FRAME);
     this.last = ts;
-    if (dt > 0) {
+    // Quadro lento vira vários passos curtos: o jogo não entra em câmera lenta.
+    for (let left = elapsed; left > 0; left -= MAX_STEP) {
+      const dt = Math.min(left, MAX_STEP);
       this.time += dt;
       if (this.state === 'play') this.update(dt);
-      this.render();
     }
+    if (elapsed > 0) this.render();
     requestAnimationFrame(n => this.loop(n));
   },
 
@@ -293,7 +281,7 @@ const GAME = {
     const p = this.player;
     p.update(dt, this);
     this.chargeTick(dt);
-    this.contactHit(dt);
+    this.contactHit();
 
     if (this.attackHeld && p.mw && p.mw.kind === 'auto' && p.attackCd <= 0) this.doAttack();
 
@@ -382,191 +370,15 @@ const GAME = {
     const ww = this.world.cols * TILE, wh = this.world.rows * TILE;
     this.cam.x = clamp(sx, 0, Math.max(0, ww - this.cw));
     this.cam.y = clamp(sy, 0, Math.max(0, wh - this.ch));
+    this.updateAim();
 
     const npc = this.npcNear();
     const it = byId('interact');
     it.classList.toggle('hidden', !npc);
     if (npc) it.innerHTML = `Pressione <b>F</b> — Falar com ${npc.name}`;
 
-    this.hud();
-  },
-
-churchAura() {
-    const p = this.player;
-    if (!p) return;
-    const TILE = 32;
-    // Centro fixo da cidade: levemente deslocado para baixo e direita da posição original
-    // Original: gx 117, gy 118 -> Novo: gx 118, gy 120 (um tile para baixo e um para a direita)
-    const CITY_CENTER_GX = 118;
-    const CITY_CENTER_GY = 120;
-    const gx = Math.floor(p.x / TILE);
-    const gy = Math.floor(p.y / TILE);
-    // Aura da Igreja Central: barreira fixa ao redor da cidade
-    // O jogador pode entrar e sair livremente; monstros que entrarem são purificados
-    // Raio de 20 tiles (640px) - área de proteção da igreja
-    const inCity = gx >= 90 && gx <= 160 && gy >= 80 && gy <= 160;
-    // Círculo estático único (desenhado no render) marcando o domínio da igreja.
-    // Antes era criado um anel animado por frame, gerando dezenas de círculos
-    // sobrepostos e travando o jogo. O funcionamento (proteção) é o mesmo.
-    this.churchRing = inCity;
-    if (inCity) {
-      const cx = CITY_CENTER_GX * TILE;  // posição FIXA do centro da cidade (3776 pixels)
-      const cy = CITY_CENTER_GY * TILE;
-      // Monstros dentro da barreira (20 tiles = 640px) morrem silenciosamente, sem drop
-      for (const m of this.monsters) {
-        if (m.dead) continue;
-        const d = Math.hypot(m.x - cx, m.y - cy);
-        if (d <= 640) {
-          m.hp = 0;
-          m.dying = true;
-          m.dieT = 0.1;
-          m.dead = true;
-          this.stats.churchProtected += 1;
-        }
-      }
-      this.monsters = this.monsters.filter(m => !m.dead);
-    }
-  },
-
-  checkZone() {
-    const p = this.player;
-    let name = '';
-    for (const z of this.zones) {
-      if (p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h) name = z.name;
-    }
-    if (name !== this.zoneTitle) {
-      this.zoneTitle = name;
-      this.zoneT = 2.2;
-      if (name && !this.visited[name]) { this.visited[name] = true; this.stats.exploration++; }
-      // Autosave ao entrar numa região nova (ou ao trocar de região).
-      if (this.saveSlot && !this._loading) this.saveGame(this.saveSlot, true);
-      // Mensagem ao entrar na área de proteção da igreja
-      if (name === 'Cidade') {
-        const msgEl = document.createElement('div');
-        msgEl.id = 'church-protection-msg';
-        msgEl.textContent = 'VOCÊ ENTROU NA AREA DE PROTEÇÃO DA IGREJA';
-        msgEl.style.position = 'absolute';
-        msgEl.style.top = '20px';
-        msgEl.style.left = '50%';
-        msgEl.style.transform = 'translateX(-50%)';
-        msgEl.style.color = '#ffff00';
-        msgEl.style.fontWeight = '800';
-        msgEl.style.letterSpacing = '4px';
-        msgEl.style.textShadow = '0 0 12px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.7)';
-        msgEl.style.transition = 'opacity 2s, top 0.5s';
-        msgEl.style.opacity = '1';
-        const existing = document.getElementById('church-protection-msg');
-        if (existing) existing.remove();
-        document.body.appendChild(msgEl);
-        setTimeout(() => {
-          msgEl.style.top = '0px';
-          msgEl.style.opacity = '0';
-        }, 100);
-        setTimeout(() => msgEl.remove(), 2200);
-      }
-      const el = byId('zonetitle');
-      el.textContent = name;
-      el.classList.remove('show');
-      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
-      this.unlockZoneLore(name);
-    }
-    if (this.zoneT > 0) {
-      this.zoneT -= 1 / 60;
-      if (this.zoneT <= 0) byId('zonetitle').classList.remove('show');
-    }
-  },
-
-  unlockZoneLore(zoneName) {
-    const casta = this.player ? this.player.sub.casta : null;
-    if (!casta) return;
-    const zones = LORE_ZONE[casta];
-    if (!zones) return;
-    for (const [zid, loreId] of zones) {
-      const r = REGIONS.find(reg => reg.id === zid);
-      if (r && r.name === zoneName) this.discoverLore(casta, loreId);
-    }
-  },
-
-  keydown(e) {
-    const typing = document.activeElement === byId('cheatInput');
-    if (e.code === 'F3') { e.preventDefault(); this.toggleCheatBar(); return; }
-    if (typing) return;
-
-    // Em estados de overlay (diálogo/loja/forja/etc.), bloqueamos as teclas de
-    // jogo para não dispararem combate/movimento, mas deixamos Escape/Enter livres.
-    const inOverlay = this.state === 'talk' || this.state === 'building' ||
-      this.state === 'shop' || this.state === 'forge' || this.state === 'skills' ||
-      this.state === 'guide' || this.state === 'bossintro' || this.state === 'cheats' ||
-      this.state === 'inventory';
-
-    if (inOverlay) {
-      if (e.code === 'Escape') { e.preventDefault(); this.closeOverlay(); return; }
-      if (e.code === 'KeyI' && this.state === 'inventory') { e.preventDefault(); this.closeOverlay(); return; }
-      if (e.code === 'Enter' && this.state === 'bossintro') { e.preventDefault();
-        byId('bossintro').classList.add('hidden'); this.state = 'play'; return; }
-      return; // ignore qualquer outra tecla de jogo durante overlays
-    }
-
-    this.keys[e.code] = true;
-    this.sfx.unlock();
-
-    if (this.state === 'play') {
-      if (e.code === 'Digit1') { this.attackHeld = true; this.useSlot(0); }
-      if (e.code === 'KeyX') { this.attackHeld = true; this.doAttack(); }
-      if (e.code === 'KeyF') this.tryInteract();
-      if (e.code === 'KeyE') this.useFulmen();
-      if (e.code === 'KeyI') this.openInventory();
-      if (e.code === 'KeyP') this.pause(true);
-      if (e.code === 'KeyM') this.toggleMute();
-      if (e.code === 'KeyH') this.useSupremeKey();
-      // F5 abre o menu de salvamento (escolher o slot) e F9 continua o slot atual.
-      if (e.code === 'F5') { e.preventDefault(); this.openSaveMenu(); return; }
-      if (e.code === 'F9') { e.preventDefault(); this.loadGame(this.saveSlot || 1); return; }
-      // O também abre o menu de salvamento dentro do jogo.
-      if (e.code === 'KeyO') { e.preventDefault(); this.openSaveMenu(); return; }
-      // Teclas 2–9 e 0 selecionam o slot; tecla "1" (Digit1) ativa o ataque principal.
-      if (e.code.indexOf('Digit') === 0) {
-        if (e.code === 'Digit1') {
-          this.useSlot(0);
-        } else {
-          const n = e.code === 'Digit0' ? 10 : parseInt(e.code.slice(5), 10);
-          if (n >= 2 && n <= this.HOTBAR_SLOTS) this.selectHot(n - 1);
-        }
-      }
-    } else if (this.state === 'paused') {
-      if (e.code === 'KeyP' || e.code === 'Escape') this.pause(false);
-      if (e.code === 'KeyO') { e.preventDefault(); this.openSaveMenu(); }
-    } else if (this.state === 'death') {
-      if (e.code === 'Enter' || e.code === 'Escape') this.respawn();
-    } else if (this.state === 'win') {
-      if (e.code === 'Enter' || e.code === 'Escape') this.toMenu();
-    }
-  },
-
-  mousemove(e) {
-    const rect = this.canvas.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
-    this.mouse.x = sx;
-    this.mouse.y = sy;
-    this.aim.x = sx + this.cam.x;
-    this.aim.y = sy + this.cam.y;
-    this.mouseActive = true;
-    this.mouseMoved = true;
-  },
-
-  mousedown(e) {
-    this.mouseActive = true;
-    this.mouseMoved = true;
-    const rect = this.canvas.getBoundingClientRect();
-    this.mouse.x = e.clientX - rect.left;
-    this.mouse.y = e.clientY - rect.top;
-    this.aim.x = this.mouse.x + this.cam.x;
-    this.aim.y = this.mouse.y + this.cam.y;
-    this.sfx.unlock();
-    // Botão esquerdo do mouse = ativar o slot atualmente selecionado na Hotbar
-    // (seleção feita pelo scroll). Slot 0 (tecla "1") = ataque principal.
-    if (this.state === 'play') this.useSlot(this.hotSel);
+    this.hudT = (this.hudT || 0) - dt;
+    if (this.hudT <= 0) { this.hudT = HUD_INTERVAL; this.hud(); }
   },
 
   pause(v) {
@@ -590,6 +402,6 @@ churchAura() {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, dialog, buildings, shops, records, inventory, cheats, interactions, combat, effects, render, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, dialog, buildings, shops, records, inventory, cheats, interactions, input, zones, combat, effects, render, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };
