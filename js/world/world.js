@@ -60,15 +60,16 @@ export class World {
     if (tx < 0 || ty < 0 || tx >= this.cols || ty >= this.rows) return;
     const ch = this.getChunk(Math.floor(tx / CHUNK), Math.floor(ty / CHUNK));
     ch.tiles[ty % CHUNK][tx % CHUNK] = c;
-    this.discardImagesAround(ch);
+    this.markStaleAround(tx, ty);
   }
 
-  // O tile mudou: descarta a imagem pronta do chunk e dos vizinhos que o mostram na borda.
-  discardImagesAround(ch) {
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const near = this.chunks.get(this.chunkKey(ch.cx + dx, ch.cy + dy));
-        if (near) near.image = null;
+  // O tile mudou: manda refazer a imagem dos chunks que mostram este tile ou a copa dele.
+  markStaleAround(tx, ty) {
+    const reach = 3;
+    for (const dy of [-reach, reach]) {
+      for (const dx of [-reach, reach]) {
+        const near = this.chunks.get(this.chunkKey(Math.floor((tx + dx) / CHUNK), Math.floor((ty + dy) / CHUNK)));
+        if (near) { near.stale = true; near.baking = null; }
       }
     }
   }

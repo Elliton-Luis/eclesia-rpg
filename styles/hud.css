@@ -252,3 +252,7 @@
   #vitals { width: 270px; }
   .skill { width: 54px; }
 }
+
+/* Cada placa fica na própria camada: o texto que muda repinta só a placa dele. */
+.board, #skillbar, #bossbar { will-change: transform; }
+.skill { contain: strict; }

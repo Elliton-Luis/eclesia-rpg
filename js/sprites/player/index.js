@@ -1,62 +1,5 @@
-import { look } from './looks.js';
-import { drawClergyBody } from './clergy.js';
-import { drawTemplarBody } from './templar.js';
-import { drawMageBody } from './mage.js';
-import { drawHead } from './head.js';
-import { drawWeapon } from './weapon.js';
 import { glow } from '../engine/ink.js';
-import { drawFigure, hasFigure } from './figure.js';
-
-export function drawBody(ctx, s, fy) {
-  const L = look(s);
-  if (s.casta === 'clero') drawClergyBody(ctx, s, L, fy);
-  else if (s.casta === 'templarios') drawTemplarBody(ctx, s, L, fy);
-  else drawMageBody(ctx, s, L, fy);
-}
-
-function drawClassicFigure(ctx, p, fy, moving) {
-  const s = p.sub;
-  const boot = s.casta === 'templarios' ? '#4a4438' : '#3a3a44';
-  const legA = moving ? Math.sin(p.walkT * 14) * 4 : 0;
-  const legB = moving ? -Math.sin(p.walkT * 14) * 4 : 0;
-  ctx.fillStyle = '#2b2b33';
-  ctx.fillRect(-9 + legA * 0.3, fy - 8, 5, 5);
-  ctx.fillRect(4 + legB * 0.3, fy - 8, 5, 5);
-  ctx.fillStyle = boot;
-  ctx.fillRect(-9 + legA * 0.3, fy - 3, 5, 3);
-  ctx.fillRect(4 + legB * 0.3, fy - 3, 5, 3);
-
-  drawBody(ctx, s, fy);
-  drawHead(ctx, s, fy);
-
-  drawWeapon(ctx, p, fy);
-
-  // Giro do Guerreiro: arcos de lâmina girando ao redor do corpo.
-  if (p.spinT > 0 && p.spinDur > 0) {
-    const prog = 1 - p.spinT / p.spinDur;
-    const ang = prog * Math.PI * 2 * 1.8;
-    ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = '#ff9d5c';
-    ctx.lineWidth = 4;
-    for (let i = 0; i < 3; i++) {
-      const a = ang + i * 2.09;
-      ctx.beginPath();
-      ctx.arc(0, fy - 16, 24 + i * 9, a, a + 0.85);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 0.55 * (1 - prog * 0.45);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 9; i++) {
-      const a = ang + i * 0.7;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * 20, fy - 16 + Math.sin(a) * 20);
-      ctx.lineTo(Math.cos(a) * 34, fy - 16 + Math.sin(a) * 34);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-}
+import { drawFigure } from './figure.js';
 
 export function drawPlayer(ctx, p, t) {
   const s = p.sub;
@@ -106,15 +49,9 @@ export function drawPlayer(ctx, p, t) {
     ctx.globalAlpha = 1;
   }
 
-  // Classes sem figura nova ainda usam o desenho clássico.
-  if (hasFigure(s.id)) {
-    ctx.translate(0, fy - bob);
-    drawFigure(ctx, p, t);
-    ctx.translate(0, -fy);
-  } else {
-    ctx.scale(p.facing, 1);
-    drawClassicFigure(ctx, p, fy, moving);
-  }
+  ctx.translate(0, fy - bob);
+  drawFigure(ctx, p, t);
+  ctx.translate(0, -fy);
 
   // Confissão: halo dourado discreto de proteção (imunidade).
   if (p.status.immune > 0) {

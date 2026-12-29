@@ -1,7 +1,5 @@
 import { CASTAS, SUBCLASSES, SUB_ORDER, CASTA_ORDER } from '../data/classes.js';
-import { drawBody } from '../sprites/player/index.js';
-import { drawHead } from '../sprites/player/head.js';
-import { drawFigurePortrait, hasFigure } from '../sprites/player/figure.js';
+import { drawFigurePortrait } from '../sprites/player/figure.js';
 import { byId } from '../dom.js';
 
 export const menu = {
@@ -10,24 +8,11 @@ export const menu = {
   classSprite(subId) {
     if (!this._sprites) this._sprites = {};
     if (this._sprites[subId]) return this._sprites[subId];
-    const s = SUBCLASSES[subId];
     const cv = document.createElement('canvas');
     cv.width = 96;
     cv.height = 96;
     const ctx = cv.getContext('2d');
-    if (hasFigure(subId)) {
-      drawFigurePortrait(ctx, subId);
-    } else {
-      const fy = 17;
-      ctx.translate(48, 82);
-      ctx.scale(1.9, 1.9);
-      const boot = s.casta === 'templarios' ? '#4a4438' : '#3a3a44';
-      ctx.fillStyle = boot;
-      ctx.fillRect(-9, fy - 3, 5, 3);
-      ctx.fillRect(4, fy - 3, 5, 3);
-      drawBody(ctx, s, fy);
-      drawHead(ctx, s, fy);
-    }
+    drawFigurePortrait(ctx, subId);
     this._sprites[subId] = cv.toDataURL();
     return this._sprites[subId];
   },

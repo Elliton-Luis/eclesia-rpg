@@ -1,7 +1,7 @@
 import { clamp } from '../data/utils.js';
 import { CASTAS } from '../data/classes.js';
 import { HOTBAR_SLOTS } from '../data/constants.js';
-import { byId } from '../dom.js';
+import { byId, setText, setStyle } from '../dom.js';
 
 export const hud = {
   HOTBAR_SLOTS,
@@ -110,67 +110,65 @@ export const hud = {
       if (!s && isAttack) {
         const w = p.weapon;
         const col = w.color || '#ffb020';
-        el.style.setProperty('--c', col);
+        setStyle(el, '--c', col);
         const ic = el.querySelector('.sicon');
         const nm = el.querySelector('.sname');
         const cf = el.querySelector('.cdfill');
-        if (ic) ic.style.background = col;
-        if (nm) { nm.textContent = w.name; nm.title = w.name + ' +' + w.tier + ' (dano ' + w.dmg + ')'; }
-        if (cf) cf.style.height = '0%';
+        if (ic) setStyle(ic, 'background', col);
+        if (nm) { setText(nm, w.name); nm.title = w.name + ' +' + w.tier + ' (dano ' + w.dmg + ')'; }
+        if (cf) setStyle(cf, 'height', '0%');
         el.classList.toggle('selected', atkSel);
-        el.style.opacity = atkSel ? '' : '0.55';
+        setStyle(el, 'opacity', atkSel ? '1' : '0.55');
         continue;
       }
       if (!s) {
         el.classList.add('empty');
         const cf = el.querySelector('.cdfill');
         const cn = el.querySelector('.cdnum');
-        cf.style.height = '0%';
-        cn.textContent = '';
-        el.style.opacity = '';
+        setStyle(cf, 'height', '0%');
+        setText(cn, '');
+        setStyle(el, 'opacity', '1');
         el.classList.toggle('selected', i === (this.hotSel || 0));
         continue;
       }
-      el.style.setProperty('--c', s.color);
+      setStyle(el, '--c', s.color);
       const ic = el.querySelector('.sicon');
       const nm = el.querySelector('.sname');
       const cf = el.querySelector('.cdfill');
       const cn = el.querySelector('.cdnum');
-      ic.style.background = s.color;
-      ic.textContent = s.name[0];
-      nm.textContent = s.name;
+      setStyle(ic, 'background', s.color);
+      setText(ic, s.name[0]);
+      setText(nm, s.name);
       nm.title = s.name;
       el.classList.remove('empty');
-      el.style.opacity = '';
+      const uses = { supreme: p.supremeUses, fulmen: p.fulmen, pao: p.paos }[s.bless];
+      setStyle(el, 'opacity', uses === undefined || uses > 0 ? '1' : '0.4');
       el.classList.toggle('selected', i === (this.hotSel || 0));
-      if (s.bless === 'supreme') el.style.opacity = p.supremeUses > 0 ? '' : '0.4';
-      if (s.bless === 'fulmen') el.style.opacity = p.fulmen > 0 ? '' : '0.4';
-      if (s.bless === 'pao') el.style.opacity = p.paos > 0 ? '' : '0.4';
       const cd = p.cd[s.id] || 0;
       const mx = s.cd || 1;
       const f = clamp(cd / mx, 0, 1);
-      cf.style.height = (f * 100) + '%';
-      cn.textContent = cd > 0 ? cd.toFixed(1) : '';
+      setStyle(cf, 'height', Math.round(f * 100) + '%');
+      setText(cn, cd > 0 ? cd.toFixed(1) : '');
     }
   },
 
   hud() {
     const p = this.player;
     if (!p) return;
-    byId('hpbar').style.width = (clamp(p.hp / p.maxHp, 0, 1) * 100) + '%';
-    byId('hptext').textContent = Math.ceil(p.hp) + '/' + p.maxHp;
-    byId('goldval').textContent = p.gold;
-    byId('fulmenval').textContent = p.fulmen;
+    setStyle(byId('hpbar'), 'width', (clamp(p.hp / p.maxHp, 0, 1) * 100) + '%');
+    setText(byId('hptext'), Math.ceil(p.hp) + '/' + p.maxHp);
+    setText(byId('goldval'), p.gold);
+    setText(byId('fulmenval'), p.fulmen);
     const chEl = byId('charityval');
-    if (chEl) chEl.textContent = this.statsCharity();
-    byId('st_vida').textContent = p.maxHp;
-    byId('st_vel').textContent = p.spd;
-    byId('st_for').textContent = p.str;
-    byId('st_int').textContent = p.int;
-    byId('classname').textContent = CASTAS[p.sub.casta].name + ' — ' + p.sub.name;
-    byId('weapon').textContent = p.mw ? p.mw.name + ' (dano ' + p.weapon.dmg + ')' : p.weapon.name + ' +' + p.weapon.tier + ' (dano ' + p.weapon.dmg + ')';
+    if (chEl) setText(chEl, this.statsCharity());
+    setText(byId('st_vida'), p.maxHp);
+    setText(byId('st_vel'), p.spd);
+    setText(byId('st_for'), p.str);
+    setText(byId('st_int'), p.int);
+    setText(byId('classname'), CASTAS[p.sub.casta].name + ' — ' + p.sub.name);
+    setText(byId('weapon'), p.mw ? p.mw.name + ' (dano ' + p.weapon.dmg + ')' : p.weapon.name + ' +' + p.weapon.tier + ' (dano ' + p.weapon.dmg + ')');
     const lvEl = byId('lvlval');
-    if (lvEl) lvEl.textContent = this.progressLevel;
+    if (lvEl) setText(lvEl, this.progressLevel);
 
     this.hudSlots();
 
@@ -178,8 +176,8 @@ export const hud = {
     const b = this.boss || this.bossesActive.find(m => !m.dead);
     if (b && !b.dead && b.aggro > 0) {
       bb.classList.remove('hidden');
-      byId('bossname').textContent = b.def.name.toUpperCase();
-      byId('bosshp').style.width = (clamp(b.hp / b.maxHp, 0, 1) * 100) + '%';
+      setText(byId('bossname'), b.def.name.toUpperCase());
+      setStyle(byId('bosshp'), 'width', (clamp(b.hp / b.maxHp, 0, 1) * 100) + '%');
       byId('bosshp').classList.toggle('final', !!b.def.finalBoss);
     } else {
       bb.classList.add('hidden');

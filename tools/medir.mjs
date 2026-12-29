@@ -12,7 +12,7 @@ if (!saida) { console.error('Informe o arquivo de saída.'); process.exit(1); }
 const raiz = path.resolve(pasta);
 const NAVEGADOR = process.env.NAVEGADOR || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const QUADROS = 60;
-const TIPOS = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TIPOS = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const espera = ms => new Promise(r => setTimeout(r, ms));
 
 const rede = { requisicoes: 0, bytes: 0 };

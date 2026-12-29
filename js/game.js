@@ -1,4 +1,4 @@
-import { ZOOM, TILE } from './data/constants.js';
+import { TILE } from './data/constants.js';
 import { clamp, lerp, rand } from './data/utils.js';
 import { SUBCLASSES, castaLine } from './data/classes.js';
 import { REGIONS, SEALS } from './data/regions.js';
@@ -22,6 +22,7 @@ import { input } from './systems/input.js';
 import { zones } from './systems/zones.js';
 import { effects } from './systems/effects.js';
 import { render } from './systems/render.js';
+import { quality } from './systems/quality.js';
 import { playerDamage } from './systems/player-damage.js';
 import { enemyCombat } from './systems/enemy-combat.js';
 import { bosses } from './systems/bosses.js';
@@ -96,7 +97,7 @@ const GAME = {
 
   init() {
     this.canvas = byId('game');
-    this.ctx = this.canvas.getContext('2d');
+    this.ctx = this.canvas.getContext('2d', { alpha: false });
     this.resize();
     window.addEventListener('resize', () => this.resize());
 
@@ -128,21 +129,6 @@ const GAME = {
     this.buildMenu();
 
     requestAnimationFrame(ts => { this.last = ts; this.loop(ts); });
-  },
-
-  resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // cw e ch medem a área visível em unidades do mundo, já com o zoom.
-    this.cw = window.innerWidth / ZOOM;
-    this.ch = window.innerHeight / ZOOM;
-    this.pixelRatio = dpr * ZOOM;
-    this.canvas.width = Math.floor(window.innerWidth * dpr);
-    this.canvas.height = Math.floor(window.innerHeight * dpr);
-    this.canvas.style.width = window.innerWidth + 'px';
-    this.canvas.style.height = window.innerHeight + 'px';
-    this.ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
-    this.cam.w = this.cw;
-    this.cam.h = this.ch;
   },
 
   // Desbloqueio de classes — regra centralizada (fácil de trocar no futuro).
@@ -278,6 +264,7 @@ const GAME = {
       if (this.state === 'play') this.update(dt);
     }
     if (elapsed > 0) this.render();
+    this.watchSpeed(elapsed);
     requestAnimationFrame(n => this.loop(n));
   },
 
@@ -378,8 +365,11 @@ const GAME = {
 
     const npc = this.npcNear();
     const it = byId('interact');
-    it.classList.toggle('hidden', !npc);
-    if (npc) it.innerHTML = `<kbd>E</kbd> Falar com ${npc.name}`;
+    if (npc !== this.interactNpc) {
+      this.interactNpc = npc;
+      it.classList.toggle('hidden', !npc);
+      if (npc) it.innerHTML = `<kbd>E</kbd> Falar com ${npc.name}`;
+    }
 
     this.hudT = (this.hudT || 0) - dt;
     if (this.hudT <= 0) { this.hudT = HUD_INTERVAL; this.hud(); }
@@ -411,6 +401,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, input, zones, combat, effects, render, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

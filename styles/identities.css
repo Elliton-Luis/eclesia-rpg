@@ -2,28 +2,28 @@
    Clero usa ogivas, templários usam escudos e magos usam pedras lapidadas. */
 
 [data-theme='diacono'] {
-  --texture: url('../assets/ui/wood.svg'); --tint: linear-gradient(rgba(16, 52, 50, .5), rgba(8, 26, 30, .8));
+  --texture: url('../assets/ui/wood.webp'); --tint: linear-gradient(rgba(16, 52, 50, .5), rgba(8, 26, 30, .8));
   --gold: #8fc7b4; --frame: #3f7468; --mark: '✚';
   --arm: url('../assets/ui/arm-lantern.svg'); --drip: url('../assets/ui/drip-water.svg');
   --slot: 50% 50% 4px 4px / 34% 34% 4px 4px; --metal: linear-gradient(#8fbfae, #33605a); --engraved: #1d1210;
 }
 
 [data-theme='padre'] {
-  --texture: url('../assets/ui/wood.svg'); --tint: linear-gradient(rgba(24, 14, 32, .66), rgba(12, 7, 18, .88));
+  --texture: url('../assets/ui/wood.webp'); --tint: linear-gradient(rgba(24, 14, 32, .66), rgba(12, 7, 18, .88));
   --gold: #c3b3d6; --frame: #5d4675; --mark: '✝';
   --arm: url('../assets/ui/arm-cross.svg'); --drip: url('../assets/ui/drip-blood.svg');
   --slot: 50% 50% 4px 4px / 34% 34% 4px 4px; --metal: linear-gradient(#a99bc0, #4c3a62); --engraved: #1d1210;
 }
 
 [data-theme='bispo'] {
-  --texture: url('../assets/ui/stone.svg'); --tint: linear-gradient(rgba(104, 14, 30, .62), rgba(44, 6, 18, .86));
+  --texture: url('../assets/ui/stone.webp'); --tint: linear-gradient(rgba(104, 14, 30, .62), rgba(44, 6, 18, .86));
   --gold: #e0b45c; --frame: #a07c3c; --mark: '✠';
   --arm: url('../assets/ui/arm-crozier.svg'); --drip: url('../assets/ui/drip-blood.svg');
   --slot: 50% 50% 4px 4px / 34% 34% 4px 4px; --metal: linear-gradient(#dcb25e, #80582a); --engraved: #1d1210;
 }
 
 [data-theme='papa'] {
-  --texture: url('../assets/ui/stone.svg'); --tint: linear-gradient(rgba(160, 138, 96, .42), rgba(70, 50, 34, .74));
+  --texture: url('../assets/ui/stone.webp'); --tint: linear-gradient(rgba(160, 138, 96, .42), rgba(70, 50, 34, .74));
   --gold: #f3d98c; --frame: #d3a957; --mark: '☩';
   --arm: url('../assets/ui/arm-papal.svg'); --drip: url('../assets/ui/drip-wax.svg');
   --slot: 50% 50% 4px 4px / 34% 34% 4px 4px; --metal: linear-gradient(#f3dc9a, #a07c3c); --engraved: #1d1210;
@@ -31,14 +31,14 @@
 
 [data-theme='guerreiro'],
 [data-theme='guild'] {
-  --texture: url('../assets/ui/stone.svg'); --tint: linear-gradient(rgba(44, 48, 62, .35), rgba(18, 18, 30, .76));
+  --texture: url('../assets/ui/stone.webp'); --tint: linear-gradient(rgba(44, 48, 62, .35), rgba(18, 18, 30, .76));
   --gold: #ccd2de; --frame: #7a2430; --mark: '⚔';
   --arm: url('../assets/ui/arm-sword.svg'); --drip: url('../assets/ui/drip-blood.svg');
   --slot: 4px 4px 50% 50% / 4px 4px 34% 34%; --metal: linear-gradient(#b6bccb, #565c6e); --engraved: #1d1210;
 }
 
 [data-theme='arqueiro'] {
-  --texture: url('../assets/ui/wood.svg'); --tint: linear-gradient(rgba(38, 58, 24, .42), rgba(18, 28, 12, .74));
+  --texture: url('../assets/ui/wood.webp'); --tint: linear-gradient(rgba(38, 58, 24, .42), rgba(18, 28, 12, .74));
   --gold: #c6cf8c; --frame: #66793f; --mark: '➹';
   --arm: url('../assets/ui/arm-bow.svg'); --drip: url('../assets/ui/drip-blood.svg');
   --slot: 4px 4px 50% 50% / 4px 4px 34% 34%; --metal: linear-gradient(#b3bf78, #56682f); --engraved: #1d1210;
@@ -46,14 +46,14 @@
 
 [data-theme='inventor'],
 [data-theme='forge'] {
-  --texture: url('../assets/ui/wood.svg'); --tint: linear-gradient(rgba(104, 56, 14, .34), rgba(34, 18, 10, .78));
+  --texture: url('../assets/ui/wood.webp'); --tint: linear-gradient(rgba(104, 56, 14, .34), rgba(34, 18, 10, .78));
   --gold: #e0a45a; --frame: #a5682c; --mark: '⚙';
   --arm: url('../assets/ui/arm-hammer.svg'); --drip: url('../assets/ui/drip-oil.svg');
   --slot: 4px 4px 50% 50% / 4px 4px 34% 34%; --metal: linear-gradient(#dc9c50, #7a481c); --engraved: #1d1210;
 }
 
 [data-theme='elemental'] {
-  --texture: url('../assets/ui/stone.svg'); --tint: linear-gradient(rgba(96, 30, 10, .5), rgba(26, 8, 12, .86));
+  --texture: url('../assets/ui/stone.webp'); --tint: linear-gradient(rgba(96, 30, 10, .5), rgba(26, 8, 12, .86));
   --gold: #ff9e54; --frame: #a8421a; --mark: '♨';
   --arm: url('../assets/ui/arm-fire.svg'); --drip: url('../assets/ui/drip-lava.svg');
   --slot: 16px; --metal: linear-gradient(#f08a3c, #8c3212); --engraved: #1d1210;
@@ -62,7 +62,7 @@
 [data-theme='psiquico'],
 [data-theme='circulo'],
 [data-theme='skills'] {
-  --texture: url('../assets/ui/stone.svg'); --tint: linear-gradient(rgba(64, 36, 116, .55), rgba(24, 12, 48, .84));
+  --texture: url('../assets/ui/stone.webp'); --tint: linear-gradient(rgba(64, 36, 116, .55), rgba(24, 12, 48, .84));
   --gold: #c3a6f5; --frame: #6a48b4; --mark: '☾';
   --arm: url('../assets/ui/arm-crystal.svg'); --drip: url('../assets/ui/drip-arcane.svg');
   --slot: 16px; --metal: linear-gradient(#b394ee, #54379a); --engraved: #1d1210;
@@ -70,35 +70,35 @@
 
 [data-theme='abencoador'],
 [data-theme='anjo'] {
-  --texture: url('../assets/ui/stone.svg'); --tint: linear-gradient(rgba(120, 122, 92, .38), rgba(44, 48, 46, .74));
+  --texture: url('../assets/ui/stone.webp'); --tint: linear-gradient(rgba(120, 122, 92, .38), rgba(44, 48, 46, .74));
   --gold: #f2e6b4; --frame: #b7a468; --mark: '☼';
   --arm: url('../assets/ui/arm-sun.svg'); --drip: url('../assets/ui/drip-wax.svg');
   --slot: 16px; --metal: linear-gradient(#efe3b0, #96844c); --engraved: #1d1210;
 }
 
 [data-theme='tower'] {
-  --texture: url('../assets/ui/stone.svg'); --tint: linear-gradient(rgba(30, 40, 92, .52), rgba(12, 14, 40, .84));
+  --texture: url('../assets/ui/stone.webp'); --tint: linear-gradient(rgba(30, 40, 92, .52), rgba(12, 14, 40, .84));
   --gold: #a9b8f0; --frame: #4a5cae; --mark: '✦';
   --arm: url('../assets/ui/arm-crystal.svg'); --drip: url('../assets/ui/drip-arcane.svg');
   --slot: 16px; --metal: linear-gradient(#a3b2ee, #40509a); --engraved: #1d1210;
 }
 
 [data-theme='tavern'] {
-  --texture: url('../assets/ui/wood.svg'); --tint: linear-gradient(rgba(92, 52, 16, .22), rgba(30, 14, 8, .68));
+  --texture: url('../assets/ui/wood.webp'); --tint: linear-gradient(rgba(92, 52, 16, .22), rgba(30, 14, 8, .68));
   --gold: #e6b562; --frame: #8a6228; --mark: '❧';
   --arm: url('../assets/ui/arm-mug.svg'); --drip: url('../assets/ui/drip-blood.svg');
   --slot: 4px; --metal: linear-gradient(#dcaa55, #7a5222); --engraved: #1d1210;
 }
 
 [data-theme='shop'] {
-  --texture: url('../assets/ui/wood.svg'); --tint: linear-gradient(rgba(20, 44, 70, .46), rgba(10, 20, 34, .78));
+  --texture: url('../assets/ui/wood.webp'); --tint: linear-gradient(rgba(20, 44, 70, .46), rgba(10, 20, 34, .78));
   --gold: #9cc3dc; --frame: #40688a; --mark: '⚖';
   --arm: url('../assets/ui/arm-bow.svg'); --drip: url('../assets/ui/drip-blood.svg');
   --slot: 4px; --metal: linear-gradient(#98bcd4, #3c6080); --engraved: #1d1210;
 }
 
 [data-theme='guide'] {
-  --texture: url('../assets/ui/wood.svg'); --tint: linear-gradient(rgba(22, 52, 30, .46), rgba(10, 24, 16, .78));
+  --texture: url('../assets/ui/wood.webp'); --tint: linear-gradient(rgba(22, 52, 30, .46), rgba(10, 24, 16, .78));
   --gold: #a9cfa0; --frame: #4a7350; --mark: '❦';
   --arm: url('../assets/ui/arm-lantern.svg'); --drip: url('../assets/ui/drip-oil.svg');
   --slot: 4px; --metal: linear-gradient(#a2c698, #436a48); --engraved: #1d1210;
