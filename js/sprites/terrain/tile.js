@@ -3,8 +3,13 @@ import { grass, wheat, swampWater, hasRipple, water, lava } from './ground.js';
 import { drawRock } from './nature.js';
 import { drawTreeBase } from './trees.js';
 import { house, altar, barrel, arcaneTower, indoorFloor } from './buildings.js';
-import { churchWall, churchFloor } from './church.js';
 import { stoneFloor, gravestone, rubble, dungeonFloor, dungeonWall } from './dungeon.js';
+
+// O interior completo vem de sprites/church; aqui fica só o fundo escuro.
+function churchBase(ctx, { x, y }) {
+  ctx.fillStyle = '#26222f';
+  ctx.fillRect(x, y, TILE, TILE);
+}
 
 const PAINTERS = {
   g: grass,
@@ -17,8 +22,10 @@ const PAINTERS = {
   o: barrel,
   T: arcaneTower,
   f: indoorFloor,
-  C: churchWall,
-  I: churchFloor,
+  C: churchBase,
+  I: churchBase,
+  A: churchBase,
+  B: churchBase,
   z: stoneFloor,
   x: rubble,
   c: dungeonFloor,
@@ -31,7 +38,7 @@ const OBJECTS = {
   r: (ctx, { x, y, tx, ty, region }) => drawRock(ctx, x, y, tx, ty, region),
   b: gravestone
 };
-const INDOOR = new Set(['C', 'I', 'f']); // interiores: penumbra
+const INDOOR = new Set(['f']); // interiores: penumbra
 // Vegetação baixa: a terra das trilhas passa por cima dela.
 export const isUnderPaths = c => c === 'g' || c === 'y';
 

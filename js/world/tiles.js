@@ -1,6 +1,7 @@
 // Sólidos: blocos que impedem passagem
+// 'A' = altar · 'B' = banco de igreja.
 // 'C' = parede de igreja (prédio religioso real, não decorativo).
-export const SOLIDS = new Set(['t', 'r', 'w', 'h', 'v', 'q', 'l', 'k', 'o', 'T', 'C']);
+export const SOLIDS = new Set(['t', 'r', 'w', 'h', 'v', 'q', 'l', 'k', 'o', 'T', 'C', 'A', 'B']);
 
 // Sólidos com hitbox reduzida (árvores e rochas do cenário): o jogador pode
 // aproximar-se visualmente antes de colidir, dando margem para "espremer" entre elas.

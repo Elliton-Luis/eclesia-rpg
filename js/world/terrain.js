@@ -1,4 +1,5 @@
 import { TOWN_BUILDINGS, CHURCHES, houseTile, blocksFacade } from './buildings.js';
+import { churchTile } from './church-plan.js';
 import { WORLD_W, WORLD_H } from '../data/constants.js';
 import { NPC_DEFS } from '../data/npcs.js';
 import { hash2 } from './noise.js';
@@ -181,12 +182,6 @@ export const worldTerrain = {
   },
 
   churchCell(gx, gy, ch) {
-    if (gx < ch.x || gx >= ch.x + ch.w || gy < ch.y || gy >= ch.y + ch.h) return '';
-    const doorX = ch.x + Math.floor(ch.w / 2);
-    if (gx === doorX && gy === ch.y + ch.h - 1) return 'E';
-    const innerX = gx > ch.x && gx < ch.x + ch.w - 1;
-    const innerY = gy > ch.y && gy < ch.y + ch.h - 1;
-    if (innerX && innerY) return 'I';
-    return 'C';
+    return churchTile(ch, gx, gy);
   }
 };

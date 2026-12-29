@@ -123,7 +123,7 @@ export const NPC_DEFS = [
       templarios: 'Lendas falam de um tesouro. Lendas também falam de hordas de criaturas, cavaleiro.',
       mago: 'Aqui o véu é fino. Sinta a vibração arcana nas colunas quebradas.'
     } },
-  { id: 'catedral_templo', name: 'Bispo Eleutério', kind: 'church', rank: 'bispo', x: 296, y: 82, color: '#e8b0b0', accent: '#8a3b3b',
+  { id: 'catedral_templo', name: 'Bispo Eleutério', kind: 'church', rank: 'bispo', x: 296, y: 80, color: '#e8b0b0', accent: '#8a3b3b',
     teaches: ['bencao_furia', 'bencao_julgamento'] },
   // Forte
   { id: 'taberneira_fronteira', name: 'Taverneira da Fronteira', kind: 'tavern', x: 330, y: 190, color: '#c8a880', accent: '#e0b878' },
@@ -139,7 +139,7 @@ export const NPC_DEFS = [
       templarios: 'Treinei na fronteira. Se quer o respeito do Templo, lute até a última gota.',
       mago: 'Aquelas armas engolem sombras. Melhor nem entender.'
     } },
-  { id: 'capela_forte', name: 'Bispo Anselmo', kind: 'church', rank: 'bispo', x: 344, y: 186, color: '#e8b0b0', accent: '#6a2b2b',
+  { id: 'capela_forte', name: 'Bispo Anselmo', kind: 'church', rank: 'bispo', x: 344, y: 185, color: '#e8b0b0', accent: '#6a2b2b',
     teaches: ['bencao_cadencia', 'bencao_furia'] },
   // Cova
   { id: 'devoto_trevas', name: 'Devoto das Trevas', kind: 'talk', x: 326, y: 70, color: '#5a4a6a', accent: '#a0a0ff',

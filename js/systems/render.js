@@ -2,7 +2,8 @@ import { TILE, CHURCH_BARRIER } from '../data/constants.js';
 import { drawTerrain, drawCanopies } from '../sprites/terrain/index.js';
 import { drawMonster } from '../sprites/monsters/index.js';
 import { drawPlayer } from '../sprites/player/index.js';
-import { visibleBuildings, buildingFoot, drawBuilding } from '../sprites/buildings/index.js';
+import { churchItems } from '../sprites/church/index.js';
+import { visibleBuildings, buildingFoot, drawBuilding, hasInterior, isOpen } from '../sprites/buildings/index.js';
 import { drawNpc } from '../sprites/npcs/index.js';
 import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
@@ -13,7 +14,11 @@ const BOSS_REACH = 180; // o desenho do chefe passa muito da área de colisão
 export const render = {
   // Desenha do fundo para a frente: quem tem os pés mais abaixo cobre os outros.
   drawByDepth(ctx, t, vis) {
-    const items = visibleBuildings(this.cam).map(b => ({ foot: buildingFoot(b), draw: () => drawBuilding(ctx, b, this.player, this.pixelRatio) }));
+    const items = [];
+    for (const b of visibleBuildings(this.cam)) {
+      if (hasInterior(b) && isOpen(b)) items.push(...churchItems(ctx, b, t, this.pixelRatio));
+      items.push({ foot: buildingFoot(b), draw: () => drawBuilding(ctx, b, this.player, this.pixelRatio) });
+    }
     for (const n of this.npcs) if (vis(n.px, n.py, 38)) items.push({ foot: n.py + NPC_FOOT, draw: () => drawNpc(ctx, n, t, this.player) });
     for (const m of this.monsters) if (vis(m.x, m.y, m.isBoss ? BOSS_REACH : m.w * 0.6 + 18)) items.push({ foot: m.y + m.h / 2, draw: () => drawMonster(ctx, m, t) });
     if (this.player) items.push({ foot: this.player.y + this.player.h / 2, draw: () => drawPlayer(ctx, this.player, t) });
