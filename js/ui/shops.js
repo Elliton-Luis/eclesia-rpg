@@ -34,6 +34,7 @@ export const shops = {
       p.gold -= cost;
       this.shopN[id] = n + 1;
       it.effect(this, p);
+      this.noteFeats();
       this.sfx.buy();
       this.burst(p.x, p.y - 20, '#7ec8e3', 10, 160);
       this.buildShop();
@@ -115,6 +116,7 @@ export const shops = {
         p.gold -= costBt;
         w.tier++;
         w.dmg = weaponDamage(w);
+        this.noteFeats();
         this.sfx.upgrade();
         this.burst(p.x, p.y - 20, '#ffb020', 14, 220);
         this.buildForge();

@@ -42,6 +42,7 @@ export const progression = {
         p.weapon.tier++;
         p.weapon.dmg = weaponDamage(p.weapon);
         this.text(x, y - 40, 'Arma +' + p.weapon.tier + '!', '#7ec8e3', 15);
+        this.noteFeats();
       }
     } else {
       // baú final: triunfo

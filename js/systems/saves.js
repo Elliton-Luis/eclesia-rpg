@@ -245,6 +245,7 @@ export const saves = {
     // Save antigo: o lugar pode ter mudado e virado árvore ou pedra.
     if (this.world.solidBox(p.box())) Object.assign(p, this.startPos);
     this.migrateBosses();
+    this.noteFeats();
 
     // --- NPCs: overlay das flags por id sobre a lista recém-criada ---
     this.npcs = this.npcs.filter(n => n.id !== 'papa');

@@ -67,6 +67,7 @@ export const bosses = {
 
     this.defeatedBosses[d.id] = true;
     this.freeBossChest(d.id);
+    this.noteFeats();
 
     // Handle crystals and seal progression
     if (d.crystal) {

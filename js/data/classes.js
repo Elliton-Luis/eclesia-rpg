@@ -145,20 +145,21 @@ export const SUBCLASSES = {
 export const SUB_ORDER = ['diacono', 'padre', 'bispo', 'guerreiro', 'arqueiro', 'inventor', 'elemental', 'psiquico', 'abencoador'];
 export const CASTA_ORDER = ['clero', 'templarios', 'mago'];
 
-// Nível de desbloqueio de cada subclasse dentro da sua casta:
-// tier 0 = disponível de início; tier 1+ = exige progressão.
-// Regra atual (sequencial estrita): para desbloquear uma classe é preciso ter
-// VENCIDO o jogo com a classe ANTERIOR da mesma casta (ordem de castaLine).
-// A resolução fica em GAME.isClassUnlocked (js/game.js); troque lá se quiser
-// mudar a regra sem mexer na interface.
+// Ordem de cada classe na casta: 0 já vem livre; 1 e 2 seguem a regra de UNLOCKS.
 export const CLASS_TIER = {
   diacono: 0, padre: 1, bispo: 2,
   guerreiro: 0, arqueiro: 1, inventor: 2,
   elemental: 0, psiquico: 1, abencoador: 2
 };
 
+// O que libera cada classe (systems/unlocks.js). As melhorias somam níveis da arma e tomos.
+// `bosses` é quantos chefes diferentes a casta precisa derrotar; `anyOf` limita quais contam.
+export const UNLOCKS = {
+  1: { upgrades: 6, bosses: 1, anyOf: ['krol_chefe', 'gere_osso'], text: 'Krol ou Gere Osso', hint: 'derrote Krol ou Gere Osso' },
+  2: { upgrades: 12, bosses: 3, text: 'Chefes diferentes', hint: 'derrote 3 chefes diferentes' }
+};
+
 // Linha evolutiva de uma casta: as subclasses da casta em ordem de desbloqueio.
-// A primeira está livre desde o início; cada seguinte exige a vitória na anterior.
 export function castaLine(castaId) {
   return SUB_ORDER.filter(id => SUBCLASSES[id].casta === castaId);
 }

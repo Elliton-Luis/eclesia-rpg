@@ -1,6 +1,6 @@
 import { TILE, SURFACE_H } from './data/constants.js';
 import { clamp, lerp, rand } from './data/utils.js';
-import { SUBCLASSES, castaLine } from './data/classes.js';
+import { SUBCLASSES } from './data/classes.js';
 import { REGIONS } from './data/regions.js';
 import { NPC_DEFS } from './data/npcs.js';
 import { Player } from './entities/player.js';
@@ -23,6 +23,7 @@ import { interactions } from './systems/interactions.js';
 import { DODGE_DAMAGE } from './data/dodge.js';
 import { dodge } from './systems/dodge.js';
 import { chests, chestNpcs } from './systems/chests.js';
+import { unlocks } from './systems/unlocks.js';
 import { collectionSystem } from './systems/collection.js';
 import { mageTricks } from './systems/mage-tricks.js';
 import { travel, dungeonGates } from './systems/travel.js';
@@ -145,33 +146,6 @@ const GAME = {
     requestAnimationFrame(ts => { this.last = ts; this.loop(ts); });
   },
 
-  // Desbloqueio de classes — regra centralizada (fácil de trocar no futuro).
-  // Hoje: sequencial estrita dentro de cada casta. A primeira classe da casta é
-  // livre; as seguintes exigem uma vitória com a classe ANTERIOR da própria
-  // casta (progressão linear, em vez de tudo-ou-nada global entre castas).
-  isClassUnlocked(subId) {
-    // Cheat de desenvolvimento: libera todas as classes só nesta sessão.
-    if (this.cheats.libera_tudo) return true;
-    // O Papa é a classe secreta: só é jogável depois de comprado do Papa Leão XI
-    // (20.000 moedas na raríssima aparição dele pelo mundo).
-    if (subId === 'papa') return !!((this.loadRecords() || {}).popeUnlocked);
-    const line = castaLine(SUBCLASSES[subId] && SUBCLASSES[subId].casta);
-    const idx = line.indexOf(subId);
-    if (idx <= 0) return true;
-    const rec = this.loadRecords();
-    const prev = rec.byClass && rec.byClass[line[idx - 1]];
-    return !!(prev && prev.wins > 0);
-  },
-
-  // Classe cuja vitória desbloqueia subId (ou '' se já estiver livre).
-  unlockHint(subId) {
-    if (subId === 'papa') return 'O Papa (compre-o por 20.000 moedas quando ele aparecer no mundo)';
-    const line = castaLine(SUBCLASSES[subId] && SUBCLASSES[subId].casta);
-    const idx = line.indexOf(subId);
-    if (idx <= 0) return '';
-    return SUBCLASSES[line[idx - 1]].name;
-  },
-
   // force=true (usado por cheats de desenvolvimento): inicia a classe ignorando
   // o bloqueio de seleção. Não desbloqueia nada permanentemente — o jogador só
   // joga aquela classe na sessão atual.
@@ -180,8 +154,7 @@ const GAME = {
     if (!sub) return;
     // Coerência: jamais iniciar uma classe bloqueada, mesmo chamando direto.
     if (!force && !this.isClassUnlocked(subId)) {
-      const req = this.unlockHint(subId);
-      this.banner(`Classe bloqueada: vença com ${req} para desbloquear.`, '#ffd23f', 2.4);
+      this.banner(`Classe bloqueada: ${this.unlockHint(subId)}.`, '#ffd23f', 3);
       return;
     }
     this.setPlayerTheme(subId);
@@ -425,6 +398,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, collectionSystem, tailor, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, collectionSystem, unlocks, tailor, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

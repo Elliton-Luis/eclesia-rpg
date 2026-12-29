@@ -60,10 +60,10 @@ export const menu = {
       <div class="cd">${s.desc}</div>
       ${unlocked
         ? `<div class="csk">Vida ${s.hp} · Vel ${s.speed}<br>Força ${s.str} · Int ${s.int}${skillList(s)}</div>`
-        : `<div class="csk"><b>🔒 Vença com ${this.unlockHint(s.id)} para desbloquear</b></div>`}`;
+        : `<div class="csk"><b>🔒 Para liberar, jogue com ${casta.name}:</b>${this.unlockSteps(s.id).map(({ label, have, need }) => `<div class="step${have >= need ? ' ok' : ''}"><span>${label}</span><b>${have}/${need}</b></div>`).join('')}</div>`}`;
     div.onclick = () => {
       if (unlocked) this.startGame(s.id);
-      else this.banner(`Classe bloqueada: vença com ${this.unlockHint(s.id)} para desbloquear.`, '#ffd23f', 2.4);
+      else this.banner(`Classe bloqueada: ${this.unlockHint(s.id)}.`, '#ffd23f', 3);
     };
     grid.appendChild(div);
   },

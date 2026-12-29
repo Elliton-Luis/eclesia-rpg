@@ -78,6 +78,10 @@
 .card .cd { font-size: 13px; line-height: 1.35; color: var(--bone); opacity: 0.85; }
 .card .csk { font-size: 12.5px; line-height: 1.45; margin-top: 6px; color: var(--parchment); }
 
+/* Progresso para liberar a classe */
+.card .step { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; padding: 4px 8px; background: rgba(0, 0, 0, 0.35); border-radius: 3px; }
+.card .step.ok { color: #b9f0a0; }
+
 /* Bispo com a variante Papa desbloqueada. */
 .card.pope-variant { box-shadow: 0 0 0 2px #a07c3c, inset 0 0 22px rgba(0, 0, 0, 0.5); }
 .vdot { position: absolute; top: 9px; right: 10px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0c0, #d3a957 55%, var(--frame)); border: 1.5px solid var(--ink); }
