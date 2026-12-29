@@ -51,6 +51,6 @@ export const BLESSINGS = {
   // ser equipada na hotbar como uma bênção comum. Cada uso consome 1 unidade
   // de Fulmen da jornada atual (`p.fulmen`) — começa zerado a cada nova partida.
   fulmen_ruptor: { id: 'fulmen_ruptor', name: 'Fulmen Ruptor', key: 'B', tier: 1, cd: 0.4, color: '#ffd23f',
-    bless: 'fulmen', item: true,
-    desc: 'Frasco de fogo consagrado que arrebenta árvores e rochedos, abrindo rotas fechadas pela natureza. Aponte e use: consome 1 unidade do estoque por explosão.' }
+    bless: 'fulmen', item: true, radius: 160,
+    desc: 'Frasco de fogo consagrado que arrebenta árvores e rochedos num raio de 160px, abrindo rotas fechadas pela natureza. Aponte e use: consome 1 unidade do estoque por explosão.' }
 };

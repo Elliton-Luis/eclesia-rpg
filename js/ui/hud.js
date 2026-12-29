@@ -1,4 +1,5 @@
 import { clamp } from '../data/utils.js';
+import { BLESSINGS } from '../data/blessings.js';
 import { CASTAS } from '../data/classes.js';
 import { HOTBAR_SLOTS } from '../data/constants.js';
 import { byId, setText, setStyle } from '../dom.js';
@@ -105,7 +106,7 @@ export const hud = {
       return;
     }
     const tx = this.aim.x, ty = this.aim.y;
-    const R = 80;
+    const R = BLESSINGS.fulmen_ruptor.radius;
     const before = this.world.destroyedKeys.size;
     this.world.destroyScenery(tx, ty, R);
     if (this.world.destroyedKeys.size === before) {
@@ -113,8 +114,8 @@ export const hud = {
       return;
     }
     p.fulmen--;
-    this.burst(tx, ty, '#ffd23f', 26, 420);
-    this.burst(tx, ty, '#e67e22', 14, 240);
+    this.burst(tx, ty, '#ffd23f', 44, 640);
+    this.burst(tx, ty, '#e67e22', 26, 420);
     this.ring(tx, ty, R, 0.55, '#ffd23f', 5);
     this.shake += 9;
     this.sfx.explosion();
