@@ -58,7 +58,7 @@ export const hud = {
   hudDodge() {
     const p = this.player, { el, fill, num } = this.dodgeEl;
     el.classList.toggle('selected', p.dodgeT > 0);
-    setStyle(fill, 'height', Math.round(p.dodgeCd / p.dodge.cd * 100) + '%');
+    setStyle(fill, 'height', Math.round(p.dodgeCd / p.dodgeCdMax * 100) + '%');
     setText(num, p.dodgeCd > 0 ? p.dodgeCd.toFixed(1) : '');
   },
 

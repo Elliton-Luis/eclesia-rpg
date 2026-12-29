@@ -18,6 +18,7 @@ export const skills = {
     if (!s || p.cd[s.id] > 0) return;
     const attacks = s.type || s.bless === 'supreme';
     if (attacks && this.isDodging()) return;
+    if (attacks) this.emberPrice();
     // Relíquias com cdMult encurtam o cooldown de todas as habilidades.
     p.cd[s.id] = (s.cd || 0) * p.relicsCdMult();
     if (s.bless) { this.castBlessing(s); return; }

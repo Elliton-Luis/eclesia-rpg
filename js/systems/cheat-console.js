@@ -4,6 +4,7 @@ import { SUBCLASSES } from '../data/classes.js';
 import { MONSTERS } from '../data/monsters.js';
 import { BLESSINGS } from '../data/blessings.js';
 import { EXTRA_SKILLS } from '../data/skills.js';
+import { GIFTS } from '../data/chests.js';
 import { RELICS } from '../data/relics.js';
 import { SHOP } from '../data/shop.js';
 import { byId } from '../dom.js';
@@ -17,12 +18,13 @@ const LISTS = {
   bencaos: () => names(BLESSINGS),
   habilidades: () => Object.fromEntries(EXTRA_SKILLS.map(s => [s.id, s.name])),
   reliquias: () => names(RELICS),
+  dons: () => names(GIFTS),
   itens: () => names(SHOP),
   regioes: () => Object.fromEntries(REGIONS.map(r => [r.id, r.name]))
 };
 
 // Tile livre mais perto do centro da região.
-function freeSpot(world, region) {
+export function freeSpot(world, region) {
   const cx = region.x + (region.w >> 1), cy = region.y + (region.h >> 1), half = 22;
   for (let r = 0; r < Math.max(region.w, region.h); r++) {
     for (let dy = -r; dy <= r; dy++) {
@@ -57,6 +59,11 @@ export function installCheatConsole(game) {
     dar: ['dar("bencao_suprema", 1)', 'dá bênção, habilidade, relíquia ou item', (id, n = 1) => run(`get ${id} x${n}`)],
     monstro: ['monstro("lobo", 3)', 'cria monstros ou chefes perto de você', (id, n = 1) => run(`monstro ${id} x${n}`)],
     matar: ['matar("lobo")', 'mata uma espécie; sem nome, mata todos', (id = '') => run(`matar ${id}`)],
+    dom: ['dom("asas_coruja")', 'dá o dom de um baú, com o visual', needsGame(id => {
+      if (!Object.hasOwn(GIFTS, id)) return `Dom não encontrado: "${id}". Use cheats.lista("dons").`;
+      game.player.receiveGift(id);
+      return GIFTS[id].name;
+    })],
     papa: ['papa()', 'faz o Papa surgir no mapa', () => run('papa')],
     painel: ['painel()', 'abre o painel de atributos', () => run('stats')],
     nivel: ['nivel(3)', 'muda o Nível de Batalha e abre os portais', needsGame(n => {

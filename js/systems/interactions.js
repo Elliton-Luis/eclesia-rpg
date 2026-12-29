@@ -10,6 +10,7 @@ export const interactions = {
     const npc = this.npcNear();
     if (!npc) return;
     if (npc.kind === 'gate') { this.useGate(npc); return; }
+    if (npc.kind === 'chest') { this.openGiftChest(npc); return; }
     // Memória da relação: cada contato com um personagem conta e o marca como
     // conhecido nesta jornada (persiste entre respawns, reinicia na partida).
     npc.talks = (npc.talks || 0) + 1;
@@ -66,7 +67,7 @@ export const interactions = {
     if (!this.player) return null;
     let best = null, bd = 70;
     for (const n of this.npcs) {
-      if (this.isGateHidden(n)) continue;
+      if (this.isGateHidden(n) || (n.kind === 'chest' && n.eventDone)) continue;
       const d = Math.hypot(n.px - this.player.x, n.py - this.player.y);
       if (d < bd) { bd = d; best = n; }
     }

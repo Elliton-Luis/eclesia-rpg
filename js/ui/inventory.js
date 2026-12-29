@@ -1,5 +1,6 @@
 import { HOTBAR_SLOTS, T } from '../data/constants.js';
 import { EXTRA_SKILLS } from '../data/skills.js';
+import { giftFor } from '../data/chests.js';
 import { RELICS, MAX_RELICS } from '../data/relics.js';
 import { SUBCLASSES, CASTAS } from '../data/classes.js';
 import { byId, COIN } from '../dom.js';
@@ -48,7 +49,7 @@ export const inventory = {
     const p = this.player;
     if (!p) return;
     const el = byId('inventoryPanel');
-    const equipped = this.hotbarCount(p);
+    const equipped = this.hotbarCount(p), chests = this.chestCount();
     el.innerHTML = `
       <h2>INVENTÁRIO</h2>
       <div class="sub">O aprendizado é livre — a <b>hotbar</b> comporta até ${HOTBAR_SLOTS} habilidades equipadas. Selecione com o <b>scroll</b> e use com o <b>clique esquerdo</b>; o ataque padrão (tecla J) fica à esquerda, fora da hotbar.</div>
@@ -61,6 +62,8 @@ export const inventory = {
       <div class="invlist">${this.availableHtml(p)}</div>
       <div class="inv-sec">RELIQUIAS · ${p.relics.length}/${MAX_RELICS} equipadas</div>
       <div class="invlist">${this.relicsHtml(p)}</div>
+      <div class="inv-sec">DONS DOS BAÚS · ${chests.open} de ${chests.total} baús abertos</div>
+      <div class="invlist">${this.giftsHtml(p)}</div>
       <button class="btn ghost" id="closeInventory">Fechar (Esc)</button>
     `;
     this.bindInventory(p, el);
@@ -183,6 +186,18 @@ export const inventory = {
     }).join('');
   },
 
+  giftsHtml(p) {
+    if (!p.gifts.length) return '<p class="desc">Nenhum baú aberto ainda. Eles estão espalhados pelo mapa, e cada chefe guarda um.</p>';
+    return [...new Set(p.gifts)].map(id => {
+      const g = giftFor(id, p.sub.casta), times = p.gifts.filter(x => x === id).length, hidden = p.hiddenLooks.includes(id);
+      return `<div class="invrow relic" style="--c:${g.color}">
+        <div class="sicon" style="background:${g.color}">${iconSvg(id)}</div>
+        <div class="meta"><b>${g.name}${times > 1 ? ` ×${times}` : ''}</b><div class="desc">${g.text}${g.price ? `<br>${g.price}` : ''}</div></div>
+        <div class="side">${g.look ? `<button class="btn ghost min" data-look="${id}">${hidden ? 'MOSTRAR' : 'ESCONDER'}</button>` : ''}</div>
+      </div>`;
+    }).join('');
+  },
+
   relicWho(r) {
     if (r.allowed === '*') return 'GENÉRICA';
     const subs = (r.allowed.subs || []).map(id => (SUBCLASSES[id] ? SUBCLASSES[id].name : id)).join(' · ');
@@ -288,6 +303,14 @@ export const inventory = {
           this.banner('Relíquia removida.', '#9aa0ab', 1.5);
         }
         this.afterEquip();
+      };
+    });
+
+    el.querySelectorAll('[data-look]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.look;
+        p.hiddenLooks = p.hiddenLooks.includes(id) ? p.hiddenLooks.filter(x => x !== id) : [...p.hiddenLooks, id];
+        this.buildInventory();
       };
     });
 

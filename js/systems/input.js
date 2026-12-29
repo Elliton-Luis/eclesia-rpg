@@ -30,6 +30,7 @@ export const input = {
     const typing = document.activeElement === byId('cheatInput');
     if (e.code === 'F3') { e.preventDefault(); this.toggleCheatBar(); return; }
     if (typing) return;
+    if (e.code === 'F2') { e.preventDefault(); this.toggleCheatMenu(); return; }
 
     // Em estados de overlay (diálogo/loja/forja/etc.), bloqueamos as teclas de
     // jogo para não dispararem combate/movimento, mas deixamos Escape/Enter livres.
@@ -39,6 +40,7 @@ export const input = {
       this.state === 'inventory';
 
     if (inOverlay) {
+      if (e.code === 'Escape' && !byId('cheatmenu').classList.contains('hidden')) { e.preventDefault(); this.closeCheatMenu(); return; }
       if (e.code === 'Escape') { e.preventDefault(); this.closeOverlay(); return; }
       if (e.code === 'KeyI' && this.state === 'inventory') { e.preventDefault(); this.closeOverlay(); return; }
       if (e.code === 'Enter' && this.state === 'bossintro') { e.preventDefault();

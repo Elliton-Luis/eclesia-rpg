@@ -11,7 +11,7 @@ export const damage = {
     if (p.sub.casta === 'clero' && (type === T.HOLY || type === T.MAGIC)) {
       bonus += this.charityBonus();
     }
-    return Math.round((w + stat * 0.7) * mult * (1 + (p.status.dmg || 0)) * bonus);
+    return Math.round((w + stat * 0.7) * mult * (1 + (p.status.dmg || 0)) * bonus * p.giftMult('damage'));
   },
 
   nearestMonster(x, y, maxD) {
@@ -38,6 +38,8 @@ export const damage = {
     m.hp -= dmg;
     m.hitT = 0.12;
     this.stats.dmgDealt += dmg;
+    const p = this.player, leech = p.giftLeech();
+    if (leech) p.hp = Math.min(p.maxHp, p.hp + dmg * leech);
     const color = mult > 1 ? '#ffd23f' : mult < 1 ? '#9aa0aa' : '#ffffff';
     const size = mult > 1 ? 16 : mult < 1 ? 12 : 14;
     this.text(m.x, m.y - 20, dmg, color, size);

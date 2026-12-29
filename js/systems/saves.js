@@ -1,3 +1,4 @@
+import { GIFTS } from '../data/chests.js';
 import { SUBCLASSES } from '../data/classes.js';
 import { TILE } from '../data/constants.js';
 import { clamp } from '../data/utils.js';
@@ -94,6 +95,8 @@ export const saves = {
       blessings: JSON.parse(JSON.stringify(p.blessings)),
       relics: JSON.parse(JSON.stringify(p.relics)),
       ownedRelics: JSON.parse(JSON.stringify(p.ownedRelics)),
+      gifts: [...p.gifts],
+      hiddenLooks: [...p.hiddenLooks],
       items: JSON.parse(JSON.stringify(p.items)),
       mw: (p.mw && typeof p.mw.kind === 'string') ? JSON.parse(JSON.stringify(p.mw)) : null,
       supreme: p.supreme ? JSON.parse(JSON.stringify(p.supreme)) : null,
@@ -219,6 +222,9 @@ export const saves = {
     if (rc) p.relics = rc;
     const or = this._arr(pl.ownedRelics);
     if (or) p.ownedRelics = or;
+    // Os atributos salvos já contam os dons; aqui volta só a lista.
+    p.gifts = (this._arr(pl.gifts) || []).filter(id => Object.hasOwn(GIFTS, id));
+    p.hiddenLooks = this._arr(pl.hiddenLooks) || [];
     if (pl.items && typeof pl.items === 'object') p.items = Object.assign({}, p.items, pl.items);
     if (pl.mw && typeof pl.mw.kind === 'string') p.mw = pl.mw;
     if (pl.supremeBlessed) {

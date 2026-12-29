@@ -3,8 +3,11 @@ import { rand } from '../data/utils.js';
 import { BLESSINGS } from '../data/blessings.js';
 import { PAO } from '../data/charity.js';
 import { RELICS, MAX_RELICS } from '../data/relics.js';
+import { giftFor } from '../data/chests.js';
 import { DODGES } from '../data/dodge.js';
 import { Particle } from './effects.js';
+
+const DIZZY_SPEED = 0.45;
 
 export class Player {
   constructor(sub, x, y, game) {
@@ -49,8 +52,10 @@ export class Player {
     this.dashType = T.PHYS;
     this.dashHit = new Set();
     this.dodge = DODGES[sub.casta];
+    this.dizzyT = 0; // tonto: anda devagar e não esquiva
     this.dodgeT = 0;
     this.dodgeCd = 0;
+    this.dodgeCdMax = this.dodge.cd;
     this.dodgeDir = { x: 1, y: 0 };
     this.status = { shield: 0, shieldT: 0, dmg: 0, spd: 0, regen: 0, dur: 0, venom: 0, venomCd: 0, fatigue: 0, immune: 0, uncaoT: 0 };
     this.cd = {};
@@ -62,6 +67,9 @@ export class Player {
     this.relics = [];
     this.ownedRelics = [];
     this.passiveRegen = 0;
+    // Dons dos baús desta jornada (podem repetir) e visuais que a pessoa escondeu.
+    this.gifts = [];
+    this.hiddenLooks = [];
     this.supremeBlessed = false;
     this.supremeUses = 0;
     this.supreme = null;
@@ -172,9 +180,38 @@ export class Player {
     return true;
   }
 
+  receiveGift(id) {
+    const { hp = 0, hpPct = 0, spdPct = 0, str = 0, int = 0 } = giftFor(id, this.sub.casta).add || {};
+    const life = hp + Math.round(this.maxHp * hpPct);
+    this.gifts.push(id);
+    this.maxHp += life;
+    this.hp = Math.min(this.maxHp, this.hp + Math.max(0, life));
+    this.spd += Math.round(this.spd * spdPct);
+    this.str += str;
+    this.int += int;
+  }
+
+  // Produto de todos os dons que mexem no mesmo valor (ex.: 'damage').
+  giftMult(what) {
+    let m = 1;
+    for (const id of this.gifts) m *= giftFor(id, this.sub.casta).mult?.[what] ?? 1;
+    return m;
+  }
+
+  giftLeech() {
+    let part = 0;
+    for (const id of this.gifts) part += giftFor(id, this.sub.casta).leech || 0;
+    return part;
+  }
+
+  // Truques com risco que os itens dos chefes dão aos magos.
+  hasTrick(name) { return this.gifts.some(id => giftFor(id, this.sub.casta).trick === name); }
+
+  looks() { return this.gifts.filter(id => giftFor(id, this.sub.casta).look && !this.hiddenLooks.includes(id)); }
+
   // Multiplicador global de cooldown imposto pelas relíquias equipadas.
   relicsCdMult() {
-    let m = 1;
+    let m = this.giftMult('cooldown');
     for (const id of this.relics) {
       const e = (RELICS[id] && RELICS[id].effects) || {};
       if (e.cdMult) m *= e.cdMult;
@@ -286,7 +323,7 @@ export class Player {
     const run = K.ShiftLeft || K.ShiftRight;
     // Fadiga corta a velocidade à metade e impede correr.
     const exhaustMul = st.fatigue > 0 ? 0.5 : 1;
-    const base = this.spd * (run && st.fatigue <= 0 ? RUN : 1) * (1 + (st.spd || 0)) * exhaustMul * (this.dodgeT > 0 && this.dodge.haste || 1);
+    const base = this.spd * (run && st.fatigue <= 0 ? RUN : 1) * (1 + (st.spd || 0)) * exhaustMul * (this.dodgeT > 0 && this.dodge.haste || 1) * (this.dizzyT > 0 ? DIZZY_SPEED : 1);
 
     let mx = 0, my = 0;
     if (ix !== 0 || iy !== 0) { const l = Math.hypot(ix, iy); mx = ix / l; my = iy / l; }

@@ -17,12 +17,13 @@ export const attacks = {
       return;
     }
     // Treino de reflexos: reduz o cooldown de ataque/disparo (até 2x mais rápido).
-    const cd = atk.cd / (1 + (p.atkSpd || 0) * 0.1);
+    const cd = atk.cd / (1 + (p.atkSpd || 0) * 0.1) / p.giftMult('attackSpeed');
     p.attackCd = cd;
     p.attackAnim = cd;
     p.attackDur = cd;
     p.combo = (p.combo + 1) % (atk.combo || 1);
     p.comboT = 0.8;
+    this.tryLooseBlade();
     if (atk.kind === 'melee') {
       this.meleeHit();
       this.sfx.swing();

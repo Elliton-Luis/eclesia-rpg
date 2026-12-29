@@ -154,3 +154,25 @@
 .cheat-id:hover { border-color: var(--gold); background: rgba(201, 162, 83, 0.14); }
 .cheat-id.copied { border-color: var(--good); background: rgba(154, 178, 106, 0.16); color: #c8ffd0; }
 .cheat-empty { font-size: 12px; opacity: 0.5; }
+
+/* ---------- Menu de cheats (F2) ---------- */
+#cheatmenuPanel { text-align: left; }
+#cheatmenuPanel h2 { text-align: center; }
+.cheattabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 14px; }
+.cheattab, .cheatopt {
+  font: inherit;
+  color: var(--bone);
+  background: rgba(14, 7, 10, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.cheattab { padding: 8px 18px; font: 700 15px var(--title); }
+.cheattab:disabled { opacity: 0.35; cursor: default; }
+.cheatopt { display: inline-flex; align-items: center; padding: 7px 13px; font-size: 15px; }
+.cheattab:hover:enabled, .cheatopt:hover { border-color: var(--gold); }
+.cheattab.on, .cheatopt.on { border-color: #ffd75a; color: #ffe9a8; background: rgba(120, 78, 16, 0.75); }
+.cheatsec { margin-bottom: 13px; }
+.cheatsec > b { display: block; margin-bottom: 6px; font-size: 15px; }
+.cheatopts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cheatmsg { min-height: 24px; margin: 6px 0; text-align: center; color: #ffe9a8; }

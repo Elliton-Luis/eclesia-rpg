@@ -14,3 +14,8 @@
 .opt-icon.big { width: 104px; height: 104px; padding: 9px; }
 .opt-icon.mini { width: 24px; height: 24px; padding: 1px; margin-right: 6px; border-radius: 4px; vertical-align: middle; }
 .csk .skl { display: flex; align-items: center; margin-top: 4px; }
+
+/* Dom recebido de um baú */
+.giftgot { display: flex; align-items: center; gap: 24px; }
+.giftgot > div { flex: 1; }
+.giftgot .price { color: #a01c26; }

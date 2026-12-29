@@ -8,6 +8,7 @@ import { Pickup } from './entities/pickup.js';
 import { World } from './world/world.js';
 import { byId } from './dom.js';
 import { menu } from './ui/menu.js';
+import { cheatMenu } from './ui/cheat-menu.js';
 import { keepPanelsOnScreen } from './ui/fit.js';
 import { hud } from './ui/hud.js';
 import { theme } from './ui/theme.js';
@@ -20,6 +21,8 @@ import { cheats } from './systems/cheats.js';
 import { interactions } from './systems/interactions.js';
 import { DODGE_DAMAGE } from './data/dodge.js';
 import { dodge } from './systems/dodge.js';
+import { chests, chestNpcs } from './systems/chests.js';
+import { mageTricks } from './systems/mage-tricks.js';
 import { travel, dungeonGates } from './systems/travel.js';
 import { INTRO } from './data/lore.js';
 import { combat } from './systems/combat/index.js';
@@ -114,7 +117,7 @@ const GAME = {
       bobT: rand(0, 6),
       eventDone: false,
       confessed: false
-    })).concat(dungeonGates());
+    })).concat(dungeonGates(), chestNpcs());
     this.zones = REGIONS.map(z => ({ name: z.name, x: z.x * TILE, y: z.y * TILE, w: z.w * TILE, h: z.h * TILE }));
     this.indoorNames = {};
     REGIONS.forEach(r => { if (r.indoor) this.indoorNames[r.name] = true; });
@@ -126,6 +129,7 @@ const GAME = {
     keepPanelsOnScreen();
 
     byId('btnRespawn').onclick = () => this.respawn();
+    byId('btnCheats').onclick = () => this.toggleCheatMenu();
     byId('btnRecords').onclick = () => this.showRecords();
     byId('btnSaves').onclick = () => this.openSaveMenu();
     byId('btnQuickSave').onclick = () => this.openSaveMenu();
@@ -417,6 +421,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, travel, dodge, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

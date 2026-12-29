@@ -1,6 +1,7 @@
 import { clamp } from '../../data/utils.js';
 import { bake, drawSprite } from '../engine/bake.js';
 import { INK, glow, shape, stroke } from '../engine/ink.js';
+import { drawLooksBehind, drawLooksFront, paintVeins } from './looks.js';
 import { warrior, sword } from '../characters/warrior.js';
 import { deacon, deaconStaff } from '../characters/deacon.js';
 import { priest, priestStaff } from '../characters/priest.js';
@@ -141,7 +142,16 @@ export function drawFigure(ctx, p, t) {
   ctx.scale(side * FIGURE_SCALE, FIGURE_SCALE);
   if (p.dashT > 0) ctx.rotate(0.16);
   if (dodging) applyDodge(ctx, p, side);
-  drawSprite(ctx, bake(`${id}-${pose.key}`, body.box, scale, c => body.paint(c, pose), { flash: p.hurtT > 0.2 }));
+  const looks = p.looks(), info = { p, t, scale, top: body.box.top }, veins = looks.includes('veias_negras');
+  if (looks.length) drawLooksBehind(ctx, looks, info);
+  const paint = c => {
+    c.save();
+    body.paint(c, pose);
+    c.restore();
+    if (veins) paintVeins(c, pose.bob);
+  };
+  drawSprite(ctx, bake(`${id}-${pose.key}${veins ? '-veias' : ''}`, body.box, scale, paint, { flash: p.hurtT > 0.2 }));
+  if (looks.length) drawLooksFront(ctx, looks, info);
   if (!dodging) {
     ctx.translate(hand.x, hand.y + pose.bob);
     drawWeapon(ctx, p, aim, bake(`${id}-arma`, weapon.box, scale, weapon.paint), weapon);

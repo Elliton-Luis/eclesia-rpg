@@ -5,6 +5,7 @@ import { drawPlayer } from '../sprites/player/index.js';
 import { churchItems } from '../sprites/church/index.js';
 import { visibleBuildings, buildingFoot, drawBuilding, hasInterior, isOpen } from '../sprites/buildings/index.js';
 import { drawNpc, drawNpcName } from '../sprites/npcs/index.js';
+import { drawChest } from '../sprites/chests.js';
 import { drawGate } from '../sprites/gates.js';
 import { drawEvilCrystal } from '../sprites/crystals.js';
 import { CRYSTAL_SITES } from '../data/dungeons.js';
@@ -12,6 +13,7 @@ import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
 
 const NPC_FOOT = 17;
+const CHEST_FOOT = 12;
 const TALL_REACH = 250; // portais e cristais
 const BOSS_REACH = 180; // o desenho do chefe passa muito da área de colisão
 
@@ -24,8 +26,12 @@ export const render = {
       items.push({ foot: buildingFoot(b), draw: () => drawBuilding(ctx, b, this.player, this.pixelRatio) });
     }
     for (const n of this.npcs) {
-      const gate = n.kind === 'gate';
+      const gate = n.kind === 'gate', chest = n.kind === 'chest';
       if (!vis(n.px, n.py, gate ? TALL_REACH : 38) || this.isGateHidden(n)) continue;
+      if (chest) {
+        items.push({ foot: n.py + CHEST_FOOT, draw: () => drawChest(ctx, n, this.isChestLocked(n), t, this.pixelRatio) });
+        continue;
+      }
       items.push({ foot: n.py + NPC_FOOT, draw: () => (gate ? this.drawGateNpc(ctx, n, t) : drawNpc(ctx, n, t, this.player)) });
     }
     for (const site of CRYSTAL_SITES) {

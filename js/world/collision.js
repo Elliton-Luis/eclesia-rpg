@@ -28,6 +28,17 @@ export const worldCollision = {
     return false;
   },
 
+  // Há parede, água ou outro bloqueio que nem um salto vence? Árvores e pedras não contam.
+  wallBox(b) {
+    for (let ty = Math.floor(b.y / TILE); ty <= Math.floor((b.y + b.h - 1) / TILE); ty++) {
+      for (let tx = Math.floor(b.x / TILE); tx <= Math.floor((b.x + b.w - 1) / TILE); tx++) {
+        const c = this.tileAt(tx, ty);
+        if (SOLIDS.has(c) && !SHRINK.has(c)) return true;
+      }
+    }
+    return false;
+  },
+
   // Testa colisão num único ponto — útil para projéteis, equiparando sempre a tile inteira.
   solidPixel(x, y) {
     return this.isSolid(Math.floor(x / TILE), Math.floor(y / TILE));

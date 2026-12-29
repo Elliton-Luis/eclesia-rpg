@@ -6,13 +6,13 @@ const TELEPORT_STEPS = 20;
 export const dodge = {
   startDodge() {
     const p = this.player, d = p.dodge;
-    if (p.dodgeCd > 0 || p.dodgeT > 0 || p.dashT > 0) return;
+    if (p.dodgeCd > 0 || p.dodgeT > 0 || p.dashT > 0 || p.dizzyT > 0) return;
     p.dodgeT = d.dur;
-    p.dodgeCd = d.cd;
+    p.dodgeCd = p.dodgeCdMax = d.cd * p.giftMult('dodge');
     p.charging = false;
     const angle = this.dodgeAngle();
     p.dodgeDir = { x: Math.cos(angle), y: Math.sin(angle) };
-    if (d.dist) this.teleport(angle, d.dist, d.color);
+    if (d.dist) this.mageLeap(angle, d);
     else if (d.haste) this.divineLight(d);
     else this.sfx.dash();
   },
@@ -31,21 +31,25 @@ export const dodge = {
     return p.facing > 0 ? 0 : Math.PI;
   },
 
-  // Para antes da primeira parede: o teleporte não atravessa construções.
-  teleport(angle, distance, color) {
+  // Para antes da primeira parede. Com `leap`, passa por cima de árvores e pedras.
+  // Devolve false se o salto terminou sobre uma delas: a pessoa volta ao último ponto livre.
+  teleport(angle, distance, color, leap = false) {
     const p = this.player, from = { x: p.x, y: p.y };
+    let landed = true;
     for (let i = 1; i <= TELEPORT_STEPS; i++) {
       const x = from.x + Math.cos(angle) * distance * i / TELEPORT_STEPS;
       const y = from.y + Math.sin(angle) * distance * i / TELEPORT_STEPS;
-      if (this.world.solidBox({ x: x - p.w / 2, y: y - p.h / 2, w: p.w, h: p.h })) break;
-      p.x = x;
-      p.y = y;
+      const box = { x: x - p.w / 2, y: y - p.h / 2, w: p.w, h: p.h };
+      landed = !this.world.solidBox(box);
+      if (landed) Object.assign(p, { x, y });
+      else if (!leap || this.world.wallBox(box)) { landed = true; break; }
     }
     for (const { x, y } of [from, p]) {
       this.burst(x, y, color, 14, 190);
       this.ring(x, y, 34, 0.35, color, 4);
     }
     this.sfx.dash();
+    return landed;
   },
 
   divineLight(d) {
@@ -58,6 +62,10 @@ export const dodge = {
   dodgeTick(dt) {
     const p = this.player;
     p.dodgeCd = Math.max(0, p.dodgeCd - dt);
+    p.dizzyT = Math.max(0, p.dizzyT - dt);
+    if (p.dizzyT > 0 && Math.random() < 0.25) {
+      this.particles.push(new Particle({ x: p.x + rand(-14, 14), y: p.y - 40, vx: rand(-30, 30), vy: rand(-12, 4), life: 0.5, color: '#ffe66d', size: 3 }));
+    }
     if (p.dodgeT <= 0) return;
     p.dodgeT = Math.max(0, p.dodgeT - dt);
     const feet = p.y + p.h / 2;

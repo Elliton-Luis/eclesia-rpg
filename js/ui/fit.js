@@ -1,6 +1,6 @@
 import { byId } from '../dom.js';
 
-const FITTED = ['shop', 'forge', 'skills', 'guide', 'bld', 'dialog', 'bossintro', 'inventory'];
+const FITTED = ['shop', 'forge', 'skills', 'guide', 'bld', 'dialog', 'bossintro', 'inventory', 'cheatmenu'];
 const EDGE = 28; // folga, em pixels, entre o painel e as bordas da tela
 
 const MIN_SCALE = 0.3;
