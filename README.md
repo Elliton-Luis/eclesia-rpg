@@ -11,15 +11,15 @@ Protótipo de RPG de ação 2D top-down com progressão de personagem, chefes e 
 
 ### Imagens
 
-![alt text](image.png)
+![alt text](docs/imagens/image.png)
 
-![alt text](image-1.png)
+![alt text](docs/imagens/image-1.png)
 sad
-![alt text](image-2.png)
+![alt text](docs/imagens/image-2.png)
 
-![alt text](image-3.png)
+![alt text](docs/imagens/image-3.png)
 
-![alt text](image-4.png)
+![alt text](docs/imagens/image-4.png)
 ## Funcionalidades
 
 - **3 castas / 9 subclasses**: Clero (Diácono, Padre, Bispo), Templários (Guerreiro, Arqueiro, Inventor), Mago (Elemental, Psíquico, Abençoador) — cada uma com stats, arma, ataque base e 2 habilidades únicas (Q/E). As subclasses de cada casta seguem uma progressão de poder da mais fraca para a mais forte.
@@ -134,7 +134,18 @@ python3 -m http.server 8000
 ```
 Não há dependências, build ou instalação — apenas arquivos estáticos.
 
-O código é organizado em ES Modules: `js/main.js` (bootstrap), `js/dom.js`, `js/game.js` (núcleo do `GAME` + composição dos mixins), `js/data/` (constantes, classes, skills, bênçãos, monstros, regiões, NPCs, lore, loja), `js/world/` (noise, tiles, mundo), `js/entities/` (jogador, monstros, projéteis, efeitos), `js/systems/` (combate, bosses, progressão, render, áudio, cheats, ...), `js/ui/` (menu, HUD, diálogos, lojas, edifícios, recordes).
+O código usa ES Modules e separa a lógica do desenho:
+
+| Pasta | Responsabilidade |
+|---|---|
+| `js/game.js` | Estado da partida, laço principal e composição dos módulos |
+| `js/data/` | Dados: classes, habilidades, monstros, regiões, loja |
+| `js/entities/` | Estado e movimento de jogador, monstros, projéteis e itens |
+| `js/systems/` | Regras: combate (`combat/`), chefes, entrada, zonas, salvamento, áudio |
+| `js/world/` | Geração do mapa, colisão e nascimento de monstros |
+| `js/sprites/` | Todo o desenho: jogador, monstros, NPCs, efeitos e cenário (`terrain/`) |
+| `js/ui/` | Menus, HUD, diálogos e lojas |
+| `tools/` | Medição de desempenho (resultados em `docs/metricas/`) |
 
 ## Deploy
 
