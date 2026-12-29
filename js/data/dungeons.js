@@ -30,7 +30,7 @@ const PLANS = [
   },
   {
     id: 'forte', name: 'Forte do General', x: 272, need: 3, danger: 5, gate: { x: 342, y: 208 },
-    seal: 'selo_forte', color: '#d0803a', accent: '#ffd27f', outside: 'Estrada do Forte',
+    seal: 'selo_forte', color: '#c3cee0', accent: '#ffffff', outside: 'Estrada do Forte',
     rooms: [[14, 31, 12, 7], [3, 28, 8, 9], [29, 28, 8, 9], [5, 17, 30, 8], [9, 2, 22, 12]], links: [[0, 1], [0, 2], [0, 3], [3, 4]],
     monsters: [['soldado_leal', 3], ['guarda_arquebus', 2], ['demoninho', 1]], boss: 'general',
     msg: 'O cristal do forte ainda não rachou. Volte no Nível de Batalha 3.'
