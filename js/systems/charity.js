@@ -10,6 +10,8 @@ import { TILE } from '../data/constants.js';
 import { rand } from '../data/utils.js';
 import { byId } from '../dom.js';
 
+const NPC_GAP = 4; // tiles entre dois personagens
+
 export const charity = {
   statsCharity() {
     return this.stats ? (this.stats.charity || 0) : 0;
@@ -60,8 +62,8 @@ export const charity = {
       if (this.npcs.some(n => n.id === p.id)) continue;
       const reg = REGIONS.find(r => r.id === p.biome);
       if (!reg) continue;
-      const cx = Math.floor((reg.x + reg.w / 2) / TILE);
-      const cy = Math.floor((reg.y + reg.h / 2) / TILE);
+      const cx = Math.floor(reg.x + reg.w / 2);
+      const cy = Math.floor(reg.y + reg.h / 2);
       const spot = this.findWalkable(cx, cy, 14);
       if (!spot) continue;
       this.npcs.push({
@@ -87,8 +89,9 @@ export const charity = {
   },
 
   isWalkTile(gx, gy) {
-    const c = this.world ? this.world.charFor(gx, gy) : null;
-    return !!c && WALK_SPAWN.has(c);
+    if (!this.world || !WALK_SPAWN.has(this.world.charFor(gx, gy))) return false;
+    // longe o bastante dos outros, para a tecla E não confundir duas pessoas
+    return this.npcs.every(n => Math.hypot(n.px / TILE - gx - 0.5, n.py / TILE - gy - 0.5) >= NPC_GAP);
   },
 
   // --- Interação -----------------------------------------------------------

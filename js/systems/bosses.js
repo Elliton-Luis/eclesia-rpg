@@ -85,9 +85,9 @@ export const bosses = {
     const finalBossIds = ['demonio', 'arcano', 'general'];
     if (finalBossIds.includes(d.id)) {
       if (finalBossIds.every(id => this.defeatedBosses[id])) {
-        this.flags.final = true;
-        this.endGame();
-        return; // Fim de jogo: não executa a lógica comum de baú/banner.
+        // A jornada só acaba depois do baú deste chefe (tryEnding).
+        this.flags.lastFinal = d.id;
+        this.delayed.push({ t: 3.2, fn: () => this.banner('O último cristal se partiu. Abra o baú para encerrar a jornada.', '#ffe9b0', 5) });
       }
     }
 

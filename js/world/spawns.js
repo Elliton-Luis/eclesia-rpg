@@ -88,7 +88,7 @@ export const worldSpawns = {
     if (d.cool > 0) { d.cool -= dt; return; }
     const dd = Math.hypot(d.x - p.x, d.y - p.y);
     if (dd > 1500) return;
-    if (dd < 210) { d.cool = 1 + Math.random() * 1.5; return; } // nunca nasce em cima do jogador
+    if (dd < (d.bossRoom ? 120 : 210)) { d.cool = 1 + Math.random() * 1.5; return; } // nunca nasce em cima do jogador
     if (!d.bossRoom && (inView(d, g.cam) || inChurchBarrier(d))) { d.cool = 1; return; }
 
     let m;

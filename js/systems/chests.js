@@ -8,6 +8,8 @@ import { icon } from '../ui/icons/index.js';
 
 const effectHtml = g => `<p><b>${g.text}</b>${g.price ? `<br><b class="price">${g.price}</b>` : ''}</p>`;
 
+const ENDING_DELAY = 5; // segundos para pegar o tesouro antes da tela de vitória
+
 // Os baús entram na lista de NPCs: assim usam a mesma tecla e o mesmo save (`eventDone` = aberto).
 export function chestNpcs() {
   return CHESTS.map(c => ({ ...c, kind: 'chest', name: CHEST_TIERS[c.tier].name, action: 'Abrir o baú', px: (c.x + 0.5) * TILE, py: (c.y + 0.5) * TILE, bobT: 0, eventDone: false }));
@@ -71,6 +73,7 @@ export const chests = {
 
   finishGift() {
     this.hud();
+    this.tryEnding();
     if (this.saveSlot && !this._loading) this.saveGame(this.saveSlot, true);
   },
 
@@ -86,6 +89,12 @@ export const chests = {
     this.burst(chest.px, chest.py - 14, '#8a7fa8', 24, 260);
     this.ring(chest.px, chest.py, 80, 0.8, CHEST_TIERS.raro.color, 5);
     this.text(chest.px, chest.py - 50, 'As correntes caíram!', '#ffe9b0', 18);
+  },
+
+  // Com os chefes finais mortos, o baú do último deles encerra a jornada.
+  tryEnding() {
+    const last = this.flags.lastFinal && this.npcs.find(n => n.kind === 'chest' && n.boss === this.flags.lastFinal);
+    if (last && last.eventDone && !this.finished) this.endT = ENDING_DELAY;
   },
 
   chestCount() {

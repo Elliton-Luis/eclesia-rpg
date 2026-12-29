@@ -177,6 +177,7 @@ const GAME = {
     this.zoneTitle = '';
     this.flags = {};
     this.finished = false;
+    this.endT = 0;
     this.bossesActive = [];
     this.crystals = {};
     this.sealsBroken = {};
@@ -269,6 +270,7 @@ const GAME = {
     const p = this.player;
     p.update(dt, this);
     this.chargeTick(dt);
+    if (this.endT > 0 && (this.endT -= dt) <= 0) { this.endGame(); return; }
     this.dodgeTick(dt);
     this.contactHit();
 

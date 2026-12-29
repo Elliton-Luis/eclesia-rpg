@@ -261,6 +261,8 @@ export const saves = {
       if (s.gave !== undefined) n.gave = s.gave;
     }
 
+    this.tryEnding();
+
     // --- Zona exibida e posição da câmera ---
     this.zoneTitle = (d.meta && d.meta.zone) || '';
     this.zoneT = 0;
