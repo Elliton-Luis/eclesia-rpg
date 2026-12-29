@@ -52,8 +52,8 @@ export const worldTerrain = {
     const church = this.churchAt(gx, gy);
     if (church) c = this.churchCell(gx, gy, church);
     else if ((!r || r.decor !== 'town') && 'trhxq'.includes(c) && CLEARINGS.has(gx + ',' + gy)) c = 'g';
-    // caminhos naturais atravessam o campo (nunca dentro da vila nem masmorras)
-    if (this.pathTiles.has(gx + ',' + gy) && r && r.decor !== 'town' && this.canBePath(c)) return 'n';
+    // caminhos naturais atravessam o campo (nunca dentro da vila)
+    if (this.pathTiles.has(gx + ',' + gy) && (!r || r.decor !== 'town') && this.canBePath(c)) return 'n';
     // trilhas pisadas dentro da vila (ligam portas à praça)
     if (r && r.decor === 'town' && c === 'g' && this.wornTiles.has(gx + ',' + gy)) return 'n';
     // árvores e rochedos destruídos (Fulmen Ruptor) nunca renascem: a chave

@@ -8,36 +8,36 @@ const TOP = SURFACE_H + 48; // distância que impede a superfície de ver ou aco
 
 const PLANS = [
   {
-    id: 'catacumbas', name: 'Catacumbas', x: 16, need: 1, danger: 3, gate: { x: 62, y: 33 },
+    id: 'catacumbas', name: 'Catacumbas', x: 16, need: 1, danger: 3, gate: { x: 40, y: 200 },
     seal: 'selo_catacumbas', color: '#b05cff', accent: '#e0c0ff', outside: 'Adro das Catacumbas',
     rooms: [[15, 32, 10, 6], [3, 22, 13, 9], [24, 22, 13, 9], [10, 3, 20, 13]], links: [[0, 1], [0, 2], [1, 3], [2, 3]],
     monsters: [['skeleton', 3], ['spider', 2], ['wraith', 1], ['slime', 1]], boss: 'gere_osso',
     msg: 'Correntes negras fecham as Catacumbas. Derrote Krol na floresta para chegar ao Nível de Batalha 1.'
   },
   {
-    id: 'gruta', name: 'Gruta do Execra', x: 96, need: 3, danger: 4, gate: { x: 84, y: 33 }, rough: true,
+    id: 'gruta', name: 'Gruta do Execra', x: 96, need: 3, danger: 4, gate: { x: 254, y: 202 }, rough: true,
     seal: 'selo_gruta', color: '#e0a04a', accent: '#ffe0a8', outside: 'Boca da Gruta',
     rooms: [[3, 31, 11, 7], [22, 29, 15, 9], [24, 17, 12, 8], [4, 15, 13, 10], [9, 2, 20, 10]], links: [[0, 1], [1, 2], [2, 3], [3, 4]],
     monsters: [['golem', 2], ['shaman', 2], ['wraith', 1], ['bomber', 1]], boss: 'titan',
     msg: 'A pedra negra cobre a boca da gruta. Ela só cede no Nível de Batalha 3.'
   },
   {
-    id: 'cova', name: 'Cova do Demônio', x: 176, need: 3, danger: 5, gate: { x: 319, y: 58 }, rough: true, lava: true,
+    id: 'cova', name: 'Cova do Demônio', x: 176, need: 3, danger: 5, gate: { x: 287, y: 95 }, rough: true, lava: true,
     seal: 'selo_profano', color: '#ff5a4a', accent: '#ffb0a0', outside: 'Terra Queimada',
     rooms: [[15, 32, 10, 6], [13, 20, 14, 9], [2, 20, 8, 9], [30, 20, 8, 9], [9, 2, 22, 14]], links: [[0, 1], [1, 2], [1, 3], [1, 4]],
     monsters: [['demoninho', 3], ['wraith', 2], ['gargula', 1]], boss: 'demonio',
     msg: 'As chamas de Mastema guardam este portal. Volte no Nível de Batalha 3.'
   },
   {
-    id: 'forte', name: 'Forte do General', x: 272, need: 3, danger: 5, gate: { x: 319, y: 202 },
+    id: 'forte', name: 'Forte do General', x: 272, need: 3, danger: 5, gate: { x: 342, y: 208 },
     seal: 'selo_forte', color: '#d0803a', accent: '#ffd27f', outside: 'Estrada do Forte',
     rooms: [[14, 31, 12, 7], [3, 28, 8, 9], [29, 28, 8, 9], [5, 17, 30, 8], [9, 2, 22, 12]], links: [[0, 1], [0, 2], [0, 3], [3, 4]],
     monsters: [['soldado_leal', 3], ['guarda_arquebus', 2], ['demoninho', 1]], boss: 'general',
     msg: 'O portão do forte está trancado. Volte no Nível de Batalha 3.'
   },
   {
-    id: 'torre', name: 'Torre Perdida', x: 352, need: 3, danger: 5, gate: { x: 44, y: 58 },
-    seal: 'selo_arcano', color: '#7f8cff', accent: '#c8d0ff', outside: 'Planície do Véu',
+    id: 'torre', name: 'Torre Perdida', x: 352, need: 3, danger: 5, gate: { x: 168, y: 160 },
+    seal: 'selo_arcano', color: '#7f8cff', accent: '#c8d0ff', outside: 'Átrio da Torre',
     rooms: [[15, 33, 10, 5], [26, 23, 11, 8], [3, 20, 12, 10], [25, 13, 12, 7], [6, 2, 20, 10]], links: [[0, 1], [1, 2], [2, 3], [3, 4]],
     monsters: [['espectro_arcano', 3], ['homunculo', 2], ['mumia', 1]], boss: 'arcano',
     msg: 'O véu resiste ao toque. Volte no Nível de Batalha 3.'

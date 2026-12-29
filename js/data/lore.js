@@ -21,7 +21,7 @@ export const LORE = {
     { id: 'heresia', title: 'O Saber Pagão é Heresia', text: 'Estudar um grimório pagão não é busca por conhecimento: é heresia. O clero que procura poder em fontes estranhas à fé trai a vocação e mancha a Igreja. O saber sobrenatural dos pagãos e a luz do Senhor não se misturam.' },
     { id: 'confissao', title: 'O Peso das Confissões', text: 'Cada confissão ouvida é uma alma que se deixa guiar. Vossa fé vos fortalece — e a elas traz paz.' },
     { id: 'travessia', title: 'A Travessia', text: 'Dois cristais guardam o caminho: o de Krol, na floresta, e o do Rei da Noite, nas Catacumbas. Parti-os, e os portais da Gruta, da Cova, do Forte e da Torre vão ceder.' },
-    { id: 'promessa', title: 'A Promessa', text: 'No nordeste, um cristal vermelho pulsa no fundo da Cova. Dele nasceu Mastema. Parti-o para sempre e guiai as almas do Senhor a Ele.' },
+    { id: 'promessa', title: 'A Promessa', text: 'No Templo Ruinoso, a nordeste, um cristal vermelho pulsa no fundo da Cova. Dele nasceu Mastema. Parti-o para sempre e guiai as almas do Senhor a Ele.' },
     { id: 'servico', title: 'O Servo fiel', text: 'O Diácono que serve sem buscar glória é o coração da Igreja. Quem alimenta o pobre, visita o enfermo e batiza com humor guarda o tesouro do Céu.' }
   ],
   templarios: [
@@ -41,7 +41,7 @@ export const LORE = {
     { id: 'pagao', title: 'A Tradição Pagã', text: 'Os Magos são pagãos. Seu poder nasce de conhecimentos e práticas sobrenaturais alheias à Igreja — grimórios, mestres, segredos arcanos. Isso não faz de todos os magos malvados, mas sua fonte de poder é incompatível com a doutrina: onde o clero recebe por vocação, o mago adquire por estudo; onde o templário reza, o mago invoca.' },
     { id: 'veo', title: 'O Véu Rasgado', text: 'Existe arcano antes do tempo. Os sabidos dizem que algo, no norte, desfiou o véu que separa o mundo e a eternidade.' },
     { id: 'cantos', title: 'Os Cantos Esquecidos', text: 'Nas ruínas há glifos que preservam o saber. Ler é lembrar — e lembrar é poder.' },
-    { id: 'torre', title: 'A Torre Perdida', text: 'Uma torre erguia-se onde o arcano era mais denso. Hoje ela é um grito: algo dentro devora a força das palavras.' },
+    { id: 'torre', title: 'A Torre Perdida', text: 'Uma torre erguia-se nas Ruínas de Aurelia, onde o arcano era mais denso. Hoje ela é um grito: algo dentro devora a força das palavras.' },
     { id: 'arcaico', title: 'O Arcano Devorador', text: 'O cristal da torre bebeu cada palavra escrita ali, e assim nasceu o Devorador. Enquanto ele viver, todo saber será corrompido.' },
     { id: 'circulo', title: 'O Círculo', text: 'Entre os Magos não há paróquia nem altar: há o Círculo, um concílio disperso de mestres e iniciados que se reconhecem pela leitura dos véus. Cada um se eleva pelo que prova saber — não há bispo que unja, há prova que demonstra.' },
     { id: 'aprendizado', title: 'Aprendizado e Heresia', text: 'Os Magos adquirem o que o Clero recebe: o poder pelo estudo e risco, não pela vocação. Por isso a Igreja chama esse saber de heresia — e o Círculo devolve o nome: fé é memória antiga; arcano é memória futura. Onde o padre reza, o mago invoca; onde o templário ajoelha, ele domina.' }

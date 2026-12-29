@@ -9,8 +9,8 @@ export const NPC_DEFS = [
     // acrescenta um fragmento do mundo sem repetir o que já foi contado.
     hints: [
       { need: 0, text: 'As pedras negras sempre deram monstros fracos, e os escudos das igrejas nos bastam. Mas cristais maiores brotaram da terra. O primeiro está na floresta, a noroeste, e dele nasceu Krol.' },
-      { need: 1, text: 'Krol caiu e o cristal da floresta se partiu! Agora o portal das Catacumbas cede, ao norte da floresta. Lá embaixo, outro cristal deu vida ao Rei da Noite.' },
-      { need: 3, text: 'Restam quatro cristais. O de Mastema fica no nordeste, o do General no sudeste e o do Devorador no oeste. O do Titã do Execra fica na gruta, ao lado das Catacumbas. Parti os quatro, e o mundo terá paz.' }
+      { need: 1, text: 'Krol caiu e o cristal da floresta se partiu! Agora o portal das Catacumbas cede, no Cemitério dos Esquecidos, a sudoeste. Lá embaixo, outro cristal deu vida ao Rei da Noite.' },
+      { need: 3, text: 'Restam quatro cristais. O do Devorador fica na torre, nas Ruínas de Aurelia. O do Titã fica na gruta, nas Colinas Rochosas. O de Mastema fica no Templo Ruinoso, a nordeste, e o do General fica na Fronteira, a sudeste. Parti os quatro, e o mundo terá paz.' }
     ] },
   { id: 'paroco', name: 'Pároco Ambrósio', kind: 'church', x: 110, y: 113, color: '#c9a227', accent: '#fff3b0', rank: 'padre',
     teaches: ['bencao_luz', 'bencao_cura'] },
@@ -142,7 +142,7 @@ export const NPC_DEFS = [
   { id: 'capela_forte', name: 'Bispo Anselmo', kind: 'church', rank: 'bispo', x: 344, y: 185, color: '#e8b0b0', accent: '#6a2b2b',
     teaches: ['bencao_cadencia', 'bencao_furia'] },
   // Cova
-  { id: 'devoto_trevas', name: 'Devoto das Trevas', kind: 'talk', x: 326, y: 70, color: '#5a4a6a', accent: '#a0a0ff',
+  { id: 'devoto_trevas', name: 'Devoto das Trevas', kind: 'talk', x: 295, y: 97, color: '#5a4a6a', accent: '#a0a0ff',
     event: 'lore', lines: {
       clero: 'Mastema prometeu a eternidade a quem abandonasse a luz. Eu escutei.',
       templarios: 'Enquanto houver um templário em pé, há esperança de sair daqui.',

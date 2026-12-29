@@ -44,10 +44,10 @@ export const worldLayout = {
   buildPaths() {
     this.pathTiles = new Set();
     // Rotas principais: saem dos arredores da vila em direção a regiões/pontos
-    // importantes (portões, selos, vilarejos) e se perdem naturalmente no destino.
+    // importantes (portais, vilarejos) e se perdem naturalmente no destino.
     const routes = [
       [104, 121, 54, 118],       // vila -> campos de trigo
-      [104, 108, 62, 34],        // vila -> selo das catacumbas
+      [104, 108, 62, 34],        // vila -> mata do noroeste
       [116, 107, 168, 28],       // vila -> campo do norte
       [132, 107, 170, 56],       // vila -> bosque sagrado
       [134, 121, 202, 70],       // vila -> pântano
@@ -55,7 +55,17 @@ export const worldLayout = {
       [132, 135, 160, 142],      // vila -> ruínas de Aurelia
       [120, 144, 170, 196],      // vila -> várzea sul
       [107, 143, 50, 178],       // vila -> cemitério
-      [120, 108, 72, 58]         // vila -> floresta dos goblins (trilha que some no mato)
+      [120, 108, 72, 58],        // vila -> floresta dos goblins (trilha que some no mato)
+      [50, 178, 40, 202],        // cemitério -> Catacumbas
+      [160, 142, 168, 162],      // ruínas -> Torre Perdida
+      [238, 166, 252, 173],      // colinas -> mineiro
+      [252, 173, 263, 185],      // mineiro -> igreja das colinas
+      [263, 185, 254, 204],      // igreja das colinas -> Gruta do Execra
+      [263, 185, 328, 196],      // colinas -> Fronteira
+      [328, 196, 342, 210],      // Fronteira -> Forte do General
+      [168, 28, 262, 44],        // campo do norte -> leste
+      [262, 44, 281, 72],        // leste -> Templo Ruinoso
+      [281, 72, 287, 97]         // templo -> Cova do Demônio
     ];
     for (let i = 0; i < routes.length; i++) {
       const r = routes[i];
