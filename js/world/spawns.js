@@ -1,8 +1,20 @@
-import { TILE, CHUNK } from '../data/constants.js';
+import { CHURCH_BARRIER, TILE, CHUNK } from '../data/constants.js';
 import { MONSTERS, BOSS_LEVEL_REQ } from '../data/monsters.js';
+import { REGIONS } from '../data/regions.js';
 import { Monster } from '../entities/monster.js';
 import { mulberry32, hash2, weightedPick } from './noise.js';
 import { WALK_SPAWN, WILD_MONSTERS } from './tiles.js';
+
+const VIEW_MARGIN = 48; // folga para o monstro não surgir na borda da tela
+
+function inView(d, cam) {
+  return d.x > cam.x - VIEW_MARGIN && d.x < cam.x + cam.w + VIEW_MARGIN
+    && d.y > cam.y - VIEW_MARGIN && d.y < cam.y + cam.h + VIEW_MARGIN;
+}
+
+function inChurchBarrier(d) {
+  return Math.hypot(d.x - CHURCH_BARRIER.x, d.y - CHURCH_BARRIER.y) <= CHURCH_BARRIER.r;
+}
 
 export const worldSpawns = {
   genSpawns(cx, cy) {
@@ -50,16 +62,14 @@ export const worldSpawns = {
         });
       }
     }
-    // chefe da região
-    if (reg && reg.boss) {
-      const bx = reg.boss.x, by = reg.boss.y;
-      if (bx >= o && bx < o + CHUNK && by >= ot && by < ot + CHUNK) {
-        defs.push({
-          kind: reg.boss.kind,
-          x: (bx + 0.5) * TILE, y: (by + 0.5) * TILE,
-          monster: null, cool: 0, bossRoom: true
-        });
-      }
+    // Procura em todas as regiões: o chunk do chefe pode começar na região vizinha.
+    for (const { boss } of REGIONS) {
+      if (!boss || Math.floor(boss.x / CHUNK) !== cx || Math.floor(boss.y / CHUNK) !== cy) continue;
+      defs.push({
+        kind: boss.kind,
+        x: (boss.x + 0.5) * TILE, y: (boss.y + 0.5) * TILE,
+        monster: null, cool: 0, bossRoom: true
+      });
     }
     return defs;
   },
@@ -69,7 +79,6 @@ export const worldSpawns = {
     if (d.monster) {
       if (d.monster.dead) {
         d.cool = d.bossRoom ? 999 : 6 + Math.random() * 6;
-        if (d.bossRoom && d.monster.def && d.monster.def.crystal && d.monster.def.finalBoss) d.cool = 999;
         d.monster = null;
       }
       return;
@@ -78,20 +87,23 @@ export const worldSpawns = {
     const dd = Math.hypot(d.x - p.x, d.y - p.y);
     if (dd > 1500) return;
     if (dd < 210) { d.cool = 1 + Math.random() * 1.5; return; } // nunca nasce em cima do jogador
+    if (!d.bossRoom && (inView(d, g.cam) || inChurchBarrier(d))) { d.cool = 1; return; }
 
     let m;
     const def = MONSTERS[d.kind];
     if (!def) { d.cool = 999; return; }
-    // chefe final: só deixa de surgir quando a partida termina (os três chefes
-    // finais derrotados). Derrotar um NÃO impede o spawn dos outros dois.
-    if (d.bossRoom && def.finalBoss && g.finished) { d.cool = 999; return; }
     if (d.bossRoom) {
+      // O mapa esquece este ponto quando o jogador se afasta; o chefe continua vivo.
+      const alive = g.monsters.find(b => b.bossPoint === d.kind && !b.dead);
+      if (alive) { d.monster = alive; return; }
+      if (g.defeatedBosses[def.id]) { d.cool = 999; return; }
       // Nível de batalha insuficiente: o chefe não aparece até o requisito ser cumprido.
       const reqLevel = BOSS_LEVEL_REQ[def.id];
       if (reqLevel !== undefined && g.progressLevel < reqLevel) { d.cool = 0.5; return; }
       const crystal = def.crystal;
       if (crystal && g.crystals[crystal]) { d.cool = 999; return; }
       m = new Monster(def, d.x, d.y, g, true);
+      m.bossPoint = d.kind;
       g.bossesActive.push(m);
     } else {
       m = new Monster(def, d.x, d.y, g);

@@ -1,4 +1,4 @@
-import { TILE } from '../data/constants.js';
+import { TILE, CHURCH_BARRIER } from '../data/constants.js';
 import { REGIONS } from '../data/regions.js';
 import { LORE_ZONE } from '../data/lore.js';
 import { byId } from '../dom.js';
@@ -7,10 +7,6 @@ export const zones = {
   churchAura() {
     const p = this.player;
     if (!p) return;
-    // Centro fixo da cidade: levemente deslocado para baixo e direita da posição original
-    // Original: gx 117, gy 118 -> Novo: gx 118, gy 120 (um tile para baixo e um para a direita)
-    const CITY_CENTER_GX = 118;
-    const CITY_CENTER_GY = 120;
     const gx = Math.floor(p.x / TILE);
     const gy = Math.floor(p.y / TILE);
     // Aura da Igreja Central: barreira fixa ao redor da cidade
@@ -22,13 +18,11 @@ export const zones = {
     // sobrepostos e travando o jogo. O funcionamento (proteção) é o mesmo.
     this.churchRing = inCity;
     if (inCity) {
-      const cx = CITY_CENTER_GX * TILE;  // posição FIXA do centro da cidade (3776 pixels)
-      const cy = CITY_CENTER_GY * TILE;
       // Monstros dentro da barreira (20 tiles = 640px) morrem silenciosamente, sem drop
       for (const m of this.monsters) {
         if (m.dead) continue;
-        const d = Math.hypot(m.x - cx, m.y - cy);
-        if (d <= 640) {
+        const d = Math.hypot(m.x - CHURCH_BARRIER.x, m.y - CHURCH_BARRIER.y);
+        if (d <= CHURCH_BARRIER.r) {
           m.hp = 0;
           m.dying = true;
           m.dieT = 0.1;

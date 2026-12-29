@@ -1,4 +1,4 @@
-import { TILE } from './data/constants.js';
+import { ZOOM, TILE } from './data/constants.js';
 import { clamp, lerp, rand } from './data/utils.js';
 import { SUBCLASSES, castaLine } from './data/classes.js';
 import { REGIONS, SEALS } from './data/regions.js';
@@ -32,6 +32,7 @@ import { sfx } from './systems/audio.js';
 const MAX_STEP = 1 / 30;
 const MAX_FRAME = 0.1;
 const HUD_INTERVAL = 0.1;
+const MINION_LEASH = 2400; // distância em que um invocado abandonado some
 
 const GAME = {
   canvas: null,
@@ -130,14 +131,15 @@ const GAME = {
 
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.cw = window.innerWidth;
-    this.ch = window.innerHeight;
-    this.pixelRatio = dpr;
-    this.canvas.width = Math.floor(this.cw * dpr);
-    this.canvas.height = Math.floor(this.ch * dpr);
-    this.canvas.style.width = this.cw + 'px';
-    this.canvas.style.height = this.ch + 'px';
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // cw e ch medem a área visível em unidades do mundo, já com o zoom.
+    this.cw = window.innerWidth / ZOOM;
+    this.ch = window.innerHeight / ZOOM;
+    this.pixelRatio = dpr * ZOOM;
+    this.canvas.width = Math.floor(window.innerWidth * dpr);
+    this.canvas.height = Math.floor(window.innerHeight * dpr);
+    this.canvas.style.width = window.innerWidth + 'px';
+    this.canvas.style.height = window.innerHeight + 'px';
+    this.ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
     this.cam.w = this.cw;
     this.cam.h = this.ch;
   },
@@ -327,7 +329,7 @@ const GAME = {
     if (au && !p.dying) this.tickAura(dt);
 
     for (const m of this.monsters) m.update(dt, this);
-    this.monsters = this.monsters.filter(m => !m.dead);
+    this.monsters = this.monsters.filter(m => !m.dead && !this.isAbandonedMinion(m));
     this.bossesActive = this.bossesActive.filter(m => !m.dead);
 
     for (const pr of this.projectiles) pr.update(dt, this);
@@ -379,6 +381,11 @@ const GAME = {
 
     this.hudT = (this.hudT || 0) - dt;
     if (this.hudT <= 0) { this.hudT = HUD_INTERVAL; this.hud(); }
+  },
+
+  // Invocados não têm ponto de nascimento: sem isto, ficariam vivos para sempre.
+  isAbandonedMinion(m) {
+    return m.summoned && Math.hypot(m.x - this.player.x, m.y - this.player.y) > MINION_LEASH;
   },
 
   pause(v) {

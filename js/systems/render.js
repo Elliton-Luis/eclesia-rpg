@@ -1,4 +1,4 @@
-import { TILE } from '../data/constants.js';
+import { TILE, CHURCH_BARRIER } from '../data/constants.js';
 import { drawTerrain } from '../sprites/terrain/index.js';
 import { drawMonster } from '../sprites/monsters/index.js';
 import { drawPlayer } from '../sprites/player/index.js';
@@ -21,30 +21,22 @@ export const render = {
     ctx.fillRect(-20, -20, this.cw + 40, this.ch + 40);
 
     ctx.save();
-    ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+    // Arredonda em pixels da tela, para o cenário não tremer nem borrar com o zoom.
+    const px = this.pixelRatio;
+    ctx.translate(-Math.round(cam.x * px) / px, -Math.round(cam.y * px) / px);
     drawTerrain(ctx, this.world, cam, t, this.pixelRatio);
 
     // Aura da Igreja Central: círculo estático único ao redor da cidade,
     // desenhado uma vez por frame (sem os anéis animados que travavam o jogo).
     // Só desenha quando o círculo está (ao menos em parte) na tela.
     if (this.churchRing) {
-      const cx = 118 * TILE, cy = 120 * TILE, cr = 660;
+      const { x: cx, y: cy, r: cr } = CHURCH_BARRIER;
       if (cx + cr >= cam.x && cx - cr <= cam.x + this.cw && cy + cr >= cam.y && cy - cr <= cam.y + this.ch) {
-        ctx.fillStyle = 'rgba(255,255,0,0.05)';
+        // Só um fio de luz no chão: marca o limite sem disputar atenção com o jogo.
+        ctx.strokeStyle = 'rgba(255,226,150,0.13)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(cx, cy, 640, 0, 6.283);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,0,0.45)';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([10, 8]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, 640, 0, 6.283);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.strokeStyle = 'rgba(255,255,0,0.15)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 660, 0, 6.283);
+        ctx.arc(cx, cy, cr, 0, 6.283);
         ctx.stroke();
 
         // Cruz central da igreja — o motivo da proteção, ao lado do Bispo Cedric (119,119)

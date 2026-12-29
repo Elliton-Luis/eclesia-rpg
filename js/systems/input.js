@@ -1,3 +1,4 @@
+import { ZOOM } from '../data/constants.js';
 import { byId } from '../dom.js';
 
 export const input = {
@@ -87,8 +88,8 @@ export const input = {
 
   trackMouse(e) {
     const rect = this.canvas.getBoundingClientRect();
-    this.mouse.x = e.clientX - rect.left;
-    this.mouse.y = e.clientY - rect.top;
+    this.mouse.x = (e.clientX - rect.left) / ZOOM;
+    this.mouse.y = (e.clientY - rect.top) / ZOOM;
     this.mouseActive = true;
     this.mouseMoved = true;
     this.updateAim();

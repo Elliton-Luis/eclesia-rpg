@@ -33,6 +33,7 @@ export const enemyCombat = {
     const m = new Monster(def, x + nx, y + ny, this);
     if (this.world.solidBox(m.box())) return;
     m.aggro = 1;
+    m.summoned = true;
     this.monsters.push(m);
     return m;
   },
@@ -96,6 +97,7 @@ export const enemyCombat = {
       for (const s of spots) {
         const mm = new Monster(def, s.x, s.y, this);
         mm.aggro = 1;
+        mm.summoned = true;
         this.monsters.push(mm);
       }
       this.ring(m.x, m.y, 120, 0.5, '#a08ad8', 4);

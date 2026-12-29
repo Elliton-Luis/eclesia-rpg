@@ -16,5 +16,8 @@ export const BLESSING_KEYS = ['B', 'G', 'U', 'V', 'N'];
 // --- Mundo: dados da geração procedural ---
 export const WORLD_W = 400;   // largura em tiles
 export const WORLD_H = 240;   // altura em tiles
+export const ZOOM = 1.25;    // aproximação da câmera
 export const CHUNK = 16;      // tiles por lado de chunk
+// Barreira da Igreja Central, em unidades do mundo.
+export const CHURCH_BARRIER = { x: 118 * TILE, y: 120 * TILE, r: 640 };
 export const WORLD_SEED = 20240811;

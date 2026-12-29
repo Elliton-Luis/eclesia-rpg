@@ -2,6 +2,7 @@ import { clamp } from '../../data/utils.js';
 import { bake, drawSprite } from '../engine/bake.js';
 import { warrior, sword } from '../characters/warrior.js';
 
+const FIGURE_SCALE = 0.8;     // tamanho do desenho em relação ao mapa
 const WALK_FRAMES = 8, IDLE_FRAMES = 6;
 const HAND = { x: 14, y: -24 };
 const REST_ANGLE = -1.05;     // espada erguida à frente do corpo
@@ -62,11 +63,11 @@ function drawSword(ctx, p, aim, scale) {
 
 // Desenha o cavaleiro com os pés em (0, 0). Ele olha para a mira, não para onde anda.
 export function drawKnight(ctx, p, t) {
-  const scale = p.game.pixelRatio;
+  const scale = p.game.pixelRatio * FIGURE_SCALE;
   const side = p.aimDir.x < 0 ? -1 : 1;
   const aim = Math.atan2(p.aimDir.y, p.aimDir.x * side);
   ctx.save();
-  ctx.scale(side, 1);
+  ctx.scale(side * FIGURE_SCALE, FIGURE_SCALE);
   if (p.dashT > 0) ctx.rotate(0.16);
   drawSprite(ctx, bodySprite(p, t, scale));
   drawSword(ctx, p, aim, scale);
