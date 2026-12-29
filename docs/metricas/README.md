@@ -64,3 +64,23 @@ node tools/medir.mjs docs/metricas/<etapa>.json
 | Bênçãos e itens de bênção | 11 |
 | Relíquias | 7 |
 | Habilidades extras | 6 |
+
+## Etapa 2: redesenho e Web Workers
+
+A medição está em `02-redesenho.json`. Ela é anterior à separação das masmorras e usa as mesmas 18 regiões da Etapa 1.
+
+| Métrica | Etapa 1 | Etapa 2 |
+|---|---:|---:|
+| Quadros por segundo (média) | 98,1 | 94,5 |
+| Tempo de quadro (mediana, ms) | 11,2 | 13,1 |
+| Tempo de quadro (p95, ms) | 28 | 29,9 |
+| Lógica por quadro (ms) | 2,1 | 0,9 |
+| Código de desenho por quadro (ms) | 2 | 1,9 |
+| Desenhos por quadro | 432,1 | 86,4 |
+| Pior região (quadros por segundo) | 59,9 | 39,7 |
+| Requisições na carga | 82 | 131 |
+| Tamanho da carga (kB, sem compressão) | 594 | 813 |
+| Arquivos JavaScript | 79 | 114 |
+| Linhas de JavaScript | 13.518 | 13.867 |
+
+A pior região é a Vila de Pedra. O script mede a vila primeiro, durante a carga dos desenhos.

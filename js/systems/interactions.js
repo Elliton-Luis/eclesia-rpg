@@ -9,12 +9,13 @@ export const interactions = {
   tryInteract() {
     const npc = this.npcNear();
     if (!npc) return;
+    if (npc.kind === 'gate') { this.useGate(npc); return; }
     // Memória da relação: cada contato com um personagem conta e o marca como
     // conhecido nesta jornada (persiste entre respawns, reinicia na partida).
     npc.talks = (npc.talks || 0) + 1;
     npc.met = true;
     this.curNpc = npc;
-    if (npc.kind !== 'seal') this.setNpcTheme(npc);
+    this.setNpcTheme(npc);
     if (npc.kind === 'forge') {
       this.state = 'forge';
       this.buildForge();
@@ -58,38 +59,14 @@ export const interactions = {
       this.doTalk(npc);
     } else if (npc.kind === 'charity') {
       this.doCharity(npc);
-    } else if (npc.kind === 'seal') {
-      this.trySeal(npc);
     }
   },
 
-  trySeal(npc) {
-    if (this.sealsBroken[npc.id]) {
-      this.banner(npc.name + ' já se desfez.', '#7cff8a', 1.8);
-      return;
-    }
-    const need = npc.need !== undefined ? npc.need : 3;
-    if (this.progressLevel < need) {
-      this.banner(npc.msg, '#ffd23f', 2.8);
-      return;
-    }
-    // Requisito atingido: abre os segmentos liberados pelo nível atual.
-    this.applyBarriers();
-    this.sealsBroken[npc.id] = true;
-    this.banner(npc.name + ' se desfez!', npc.color, 2.5);
-    this.burst(npc.px, npc.py, npc.color, 20, 300);
-    this.ring(npc.px, npc.py, 60, 0.8, npc.color, 5);
-    this.shake += 6;
-    this.sfx.upgrade();
-  },
-
-  // Abre os segmentos das barreiras (selos) liberados pelo nível de batalha atual.
-  // Cada tile de entrada tem um nível associado (segLevels) e só é aberto quando
-  // o jogador alcança aquele nível — removendo a barreira progressivamente.
   npcNear() {
     if (!this.player) return null;
     let best = null, bd = 70;
     for (const n of this.npcs) {
+      if (this.isGateHidden(n)) continue;
       const d = Math.hypot(n.px - this.player.x, n.py - this.player.y);
       if (d < bd) { bd = d; best = n; }
     }
@@ -218,7 +195,7 @@ export const interactions = {
   // Posiciona o Anjo de Eclésia num tile caminhável de uma região de perigo >= 2.
   spawnAnjo() {
     const walk = WALK_SPAWN || new Set(['g', 'p', 'y', 'c', 'f', 'z', 'b', 'x', 's', 'd']);
-    const regs = REGIONS.filter(r => r.id !== 'vila' && r.danger >= 2);
+    const regs = REGIONS.filter(r => !r.indoor && r.danger >= 2);
     if (!regs.length) return;
     for (let tries = 0; tries < 50; tries++) {
       const r = regs[Math.floor(Math.random() * regs.length)];
@@ -242,7 +219,7 @@ export const interactions = {
   // vila — recompensando a exploração. Retorna false se não houver lugar bom.
   spawnPope() {
     const walk = WALK_SPAWN || new Set(['g', 'p', 'y', 'c', 'f', 'z', 'b', 'x', 's', 'd']);
-    const regs = REGIONS.filter(r => r.id !== 'vila' && r.danger >= 2);
+    const regs = REGIONS.filter(r => !r.indoor && r.danger >= 2);
     if (!regs.length) return false;
     for (let tries = 0; tries < 50; tries++) {
       const r = regs[Math.floor(Math.random() * regs.length)];

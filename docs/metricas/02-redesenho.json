@@ -1,0 +1,243 @@
+{
+  "data": "2026-12-29",
+  "tela": "1920x1080",
+  "quadrosPorRegiao": 60,
+  "media": {
+    "fps": 94.5,
+    "quadroMs": 13.1,
+    "quadroP95Ms": 29.9,
+    "logicaMs": 0.9,
+    "desenhoMs": 1.9,
+    "desenhosPorQuadro": 86.4
+  },
+  "piorRegiaoFps": 39.7,
+  "carga": {
+    "ms": 0,
+    "requisicoes": 131,
+    "kB": 813
+  },
+  "memoria": {
+    "heapMB": 7.6,
+    "imagensCenarioMB": 29.5
+  },
+  "codigo": {
+    "arquivos": 114,
+    "linhas": 13867,
+    "acimaDe500Linhas": 2,
+    "maiores": [
+      {
+        "arquivo": "js/systems/cheats.js",
+        "linhas": 608
+      },
+      {
+        "arquivo": "js/systems/bosses.js",
+        "linhas": 559
+      },
+      {
+        "arquivo": "js/game.js",
+        "linhas": 408
+      },
+      {
+        "arquivo": "js/ui/buildings.js",
+        "linhas": 398
+      },
+      {
+        "arquivo": "js/systems/combat/skills.js",
+        "linhas": 337
+      }
+    ]
+  },
+  "conteudo": {
+    "classes": 10,
+    "monstros": 40,
+    "chefes": 6,
+    "regioes": 18,
+    "regioesComMonstroInexistente": 0,
+    "bencaos": 11,
+    "reliquias": 7,
+    "habilidadesExtras": 6
+  },
+  "erros": [],
+  "regioes": [
+    {
+      "regiao": "Vila de Pedra",
+      "fps": 40,
+      "quadroMs": 25,
+      "quadroP95Ms": 94.7,
+      "logicaMs": 0.5,
+      "desenhoMs": 2.9,
+      "desenhosPorQuadro": 76,
+      "monstros": 12
+    },
+    {
+      "regiao": "Prado Sereno",
+      "fps": 116.3,
+      "quadroMs": 8.6,
+      "quadroP95Ms": 25.1,
+      "logicaMs": 0.6,
+      "desenhoMs": 2.7,
+      "desenhosPorQuadro": 85,
+      "monstros": 19
+    },
+    {
+      "regiao": "Campos de Trigo",
+      "fps": 119,
+      "quadroMs": 8.4,
+      "quadroP95Ms": 24.8,
+      "logicaMs": 0.6,
+      "desenhoMs": 1.2,
+      "desenhosPorQuadro": 42,
+      "monstros": 11
+    },
+    {
+      "regiao": "Floresta dos Goblins",
+      "fps": 60.2,
+      "quadroMs": 16.6,
+      "quadroP95Ms": 25.2,
+      "logicaMs": 0.5,
+      "desenhoMs": 1.9,
+      "desenhosPorQuadro": 106,
+      "monstros": 15
+    },
+    {
+      "regiao": "Bosque dos Lobos",
+      "fps": 116.3,
+      "quadroMs": 8.6,
+      "quadroP95Ms": 25,
+      "logicaMs": 0.6,
+      "desenhoMs": 2.4,
+      "desenhosPorQuadro": 126,
+      "monstros": 16
+    },
+    {
+      "regiao": "Campo do Norte",
+      "fps": 40.2,
+      "quadroMs": 24.9,
+      "quadroP95Ms": 33.5,
+      "logicaMs": 0.6,
+      "desenhoMs": 1.5,
+      "desenhosPorQuadro": 80,
+      "monstros": 11
+    },
+    {
+      "regiao": "Bosque Sagrado",
+      "fps": 119,
+      "quadroMs": 8.4,
+      "quadroP95Ms": 16.7,
+      "logicaMs": 0.6,
+      "desenhoMs": 1.5,
+      "desenhosPorQuadro": 60,
+      "monstros": 18
+    },
+    {
+      "regiao": "Pântano Sombrio",
+      "fps": 117.6,
+      "quadroMs": 8.5,
+      "quadroP95Ms": 16.7,
+      "logicaMs": 0.5,
+      "desenhoMs": 1.1,
+      "desenhosPorQuadro": 25,
+      "monstros": 14
+    },
+    {
+      "regiao": "Ruínas de Aurelia",
+      "fps": 119,
+      "quadroMs": 8.4,
+      "quadroP95Ms": 16.7,
+      "logicaMs": 0.5,
+      "desenhoMs": 1.1,
+      "desenhosPorQuadro": 36,
+      "monstros": 10
+    },
+    {
+      "regiao": "Cemitério dos Esquecidos",
+      "fps": 119,
+      "quadroMs": 8.4,
+      "quadroP95Ms": 9.1,
+      "logicaMs": 0.5,
+      "desenhoMs": 1.2,
+      "desenhosPorQuadro": 49,
+      "monstros": 8
+    },
+    {
+      "regiao": "Colinas Rochosas",
+      "fps": 120.5,
+      "quadroMs": 8.3,
+      "quadroP95Ms": 8.6,
+      "logicaMs": 0.5,
+      "desenhoMs": 0.9,
+      "desenhosPorQuadro": 26,
+      "monstros": 6
+    },
+    {
+      "regiao": "Templo Ruinoso",
+      "fps": 119,
+      "quadroMs": 8.4,
+      "quadroP95Ms": 16.7,
+      "logicaMs": 0.5,
+      "desenhoMs": 1.1,
+      "desenhosPorQuadro": 28,
+      "monstros": 10
+    },
+    {
+      "regiao": "Várzea Sul",
+      "fps": 119,
+      "quadroMs": 8.4,
+      "quadroP95Ms": 16.3,
+      "logicaMs": 0.4,
+      "desenhoMs": 1.1,
+      "desenhosPorQuadro": 56,
+      "monstros": 6
+    },
+    {
+      "regiao": "Catacumbas",
+      "fps": 117.6,
+      "quadroMs": 8.5,
+      "quadroP95Ms": 16.8,
+      "logicaMs": 0.6,
+      "desenhoMs": 1.9,
+      "desenhosPorQuadro": 69,
+      "monstros": 14
+    },
+    {
+      "regiao": "Gruta do Execra",
+      "fps": 119,
+      "quadroMs": 8.4,
+      "quadroP95Ms": 16.8,
+      "logicaMs": 0.9,
+      "desenhoMs": 2.6,
+      "desenhosPorQuadro": 64,
+      "monstros": 25
+    },
+    {
+      "regiao": "Cova do Demônio",
+      "fps": 39.7,
+      "quadroMs": 25.2,
+      "quadroP95Ms": 50.5,
+      "logicaMs": 4.3,
+      "desenhoMs": 5.1,
+      "desenhosPorQuadro": 456,
+      "monstros": 7
+    },
+    {
+      "regiao": "Forte do General",
+      "fps": 39.7,
+      "quadroMs": 25.2,
+      "quadroP95Ms": 58.3,
+      "logicaMs": 2.8,
+      "desenhoMs": 2.6,
+      "desenhosPorQuadro": 78,
+      "monstros": 14
+    },
+    {
+      "regiao": "Torre Perdida",
+      "fps": 59.5,
+      "quadroMs": 16.8,
+      "quadroP95Ms": 65.9,
+      "logicaMs": 0.6,
+      "desenhoMs": 2.1,
+      "desenhosPorQuadro": 94,
+      "monstros": 5
+    }
+  ]
+}

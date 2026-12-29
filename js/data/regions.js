@@ -1,3 +1,5 @@
+import { DUNGEON_REGIONS } from './dungeons.js';
+
 // Regiões: rects em tiles. decor controla o estilo visual, danger a dificuldade.
 // priority resolve sobreposição de retângulos (vila dentro do prado, etc.)
 export const REGIONS = [
@@ -29,45 +31,7 @@ export const REGIONS = [
     monsters: [['gargula', 3], ['morteiro', 2], ['skeleton', 2], ['mumia', 2]], rares: ['dragao_bebe'] },
   { id: 'varzea', name: 'Várzea Sul', x: 150, y: 190, w: 40, h: 40, decor: 'grass', danger: 1, density: 1, priority: 1,
     monsters: [['rato', 3], ['slime', 2], ['wolf', 1]], rares: [] },
-  { id: 'catacumbas', name: 'Catacumbas', x: 64, y: 22, w: 18, h: 22, decor: 'cave', danger: 3, density: 3, priority: 2, indoor: true,
-    monsters: [['skeleton', 3], ['spider', 2], ['wraith', 1], ['slime', 1]], rares: [],
-    boss: { kind: 'gere_osso', x: 72, y: 34, access: { x: 65, y: 34 } } },
-  { id: 'gruta', name: 'Gruta do Execra', x: 86, y: 22, w: 14, h: 22, decor: 'cave', danger: 4, density: 3, priority: 2, indoor: true,
-    monsters: [['golem', 2], ['shaman', 2], ['wraith', 1], ['bomber', 1]], rares: [],
-    boss: { kind: 'titan', x: 93, y: 32, access: { x: 87, y: 32 } } },
-  { id: 'cova', name: 'Cova do Demônio', x: 322, y: 40, w: 38, h: 44, decor: 'hell', danger: 5, density: 3, priority: 3, indoor: true,
-    monsters: [['demoninho', 3], ['wraith', 2], ['gargula', 1]], rares: [],
-    boss: { kind: 'demonio', x: 340, y: 58, access: { x: 323, y: 58 } } },
-  { id: 'forte', name: 'Forte do General', x: 322, y: 176, w: 38, h: 52, decor: 'fort', danger: 5, density: 3, priority: 3,
-    monsters: [['soldado_leal', 3], ['guarda_arquebus', 2], ['demoninho', 1]], rares: [],
-    boss: { kind: 'general', x: 340, y: 202, access: { x: 323, y: 202 } } },
-  { id: 'torre', name: 'Torre Perdida', x: 12, y: 40, w: 30, h: 38, decor: 'arcano', danger: 5, density: 3, priority: 3, indoor: true,
-    monsters: [['espectro_arcano', 3], ['homunculo', 2], ['mumia', 1]], rares: [],
-    boss: { kind: 'arcano', x: 27, y: 58, access: { x: 40, y: 58 } } }
-];
-
-// Selos: barreira de progressão (interagem com E). need = nível de batalha
-// exigido para atravessar. entrance = tiles de parede abertos quando o nível é
-// alcançado. segLevels = nível que abre cada tile da entrada (progressivo).
-export const SEALS = [
-  { id: 'selo_catacumbas', name: 'Selo das Catacumbas', need: 1, x: 62, y: 33, color: '#b05cff', accent: '#e0c0ff',
-    entrance: [[64, 32], [64, 33], [64, 34]],
-    segLevels: [1, 1, 3],
-    msg: 'Um selo antigo bloqueia o caminho. Derrote o Chefe Tribal na floresta para alcançar o Nível de Batalha 1.' },
-  { id: 'selo_gruta', name: 'Selo do Execra', need: 3, x: 84, y: 33, color: '#9a6bff', accent: '#d0b0ff',
-    entrance: [[86, 32], [86, 33], [86, 34]],
-    segLevels: [1, 3, 3],
-    msg: 'Um selo de sombras bloqueia a gruta. Alcançai o Nível de Batalha 3 para desfazê-lo.' },
-  { id: 'selo_profano', name: 'Selo Profano', need: 3, x: 319, y: 58, color: '#ff6b6b', accent: '#ffb0b0',
-    entrance: [[322, 57], [322, 58], [322, 59]],
-    segLevels: [1, 3, 3],
-    msg: 'As chamas do Demônio guardam este portal. Alcançai o Nível de Batalha 3.' },
-  { id: 'selo_forte', name: 'Portão do Forte', need: 3, x: 319, y: 202, color: '#b5651d', accent: '#ffd27f',
-    entrance: [[322, 201], [322, 202], [322, 203]],
-    segLevels: [1, 3, 3],
-    msg: 'O Portão do Forte está trancado. Alcançai o Nível de Batalha 3.' },
-  { id: 'selo_arcano', name: 'Véu Arcano', need: 3, x: 44, y: 58, color: '#7a6bd8', accent: '#c0b4ff',
-    entrance: [[41, 57], [41, 58], [41, 59]],
-    segLevels: [1, 3, 3],
-    msg: 'O véu resiste ao toque. Alcançai o Nível de Batalha 3.' }
+  { id: 'fronteira', name: 'Fronteira', x: 322, y: 176, w: 38, h: 52, decor: 'grass', danger: 4, density: 3, priority: 2,
+    monsters: [['soldado_leal', 2], ['wolf', 3], ['javali', 2]], rares: [] },
+  ...DUNGEON_REGIONS
 ];

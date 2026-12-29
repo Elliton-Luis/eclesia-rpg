@@ -1,5 +1,4 @@
-import { WORLD_W, WORLD_H, TILE } from '../../data/constants.js';
-import { REGIONS } from '../../data/regions.js';
+import { WORLD_W, WORLD_H, SURFACE_H, TILE } from '../../data/constants.js';
 import { hash2 } from '../../world/noise.js';
 import { groundColor, hexToRgb } from './colors.js';
 import { newCanvas, softContext } from '../engine/bake.js';
@@ -8,7 +7,7 @@ const BLUR = 3, PASSES = 3;  // três médias seguidas: transição macia de ~9 
 const PATCH = 7;             // tamanho, em tiles, das manchas claras e escuras do chão
 const PATCH_AMOUNT = 0.14;
 const MARGIN = 3;
-const INDOOR = new Set(REGIONS.filter(r => r.indoor).map(r => r.id));
+const VOID = [8, 5, 13];     // fundo das masmorras
 const fields = new WeakMap();
 
 const smooth = v => v * v * (3 - 2 * v);
@@ -51,7 +50,7 @@ function buildField(world) {
   const colors = new Map([...new Set(world.regionGrid)].map(id => [id, hexToRgb(groundColor(id))]));
   for (let i = 0; i < size; i++) {
     const region = world.regionGrid[i];
-    if (INDOOR.has(region)) continue; // a cor das masmorras não vaza para fora
+    if (i >= WORLD_W * SURFACE_H) break; // abaixo da superfície só há masmorras
     const color = colors.get(region);
     for (let k = 0; k < 3; k++) rgb[k][i] = color[k];
     weight[i] = 1;
@@ -61,7 +60,7 @@ function buildField(world) {
   const ctx = softContext(canvas), image = ctx.createImageData(WORLD_W, WORLD_H);
   for (let i = 0; i < size; i++) {
     const light = 1 + (patchNoise(i % WORLD_W, Math.floor(i / WORLD_W)) - 0.5) * PATCH_AMOUNT;
-    for (let k = 0; k < 3; k++) image.data[i * 4 + k] = total[i] > 0.01 ? soft[k][i] / total[i] * light : 48;
+    for (let k = 0; k < 3; k++) image.data[i * 4 + k] = i < WORLD_W * SURFACE_H ? soft[k][i] / total[i] * light : VOID[k];
     image.data[i * 4 + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);

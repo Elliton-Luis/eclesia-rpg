@@ -3,13 +3,18 @@ import { grass, wheat, swampWater, hasRipple, water, lava } from './ground.js';
 import { drawRock } from './nature.js';
 import { drawTreeBase } from './trees.js';
 import { house, altar, barrel, arcaneTower, indoorFloor } from './buildings.js';
-import { stoneFloor, gravestone, rubble, dungeonFloor, dungeonWall } from './dungeon.js';
+import { gravestone, rubble, dungeonFloor, dungeonWall, dungeonVoid, wallTorch } from './dungeon.js';
+import { drawBlackStone } from '../crystals.js';
+import { SURFACE_H } from '../../data/constants.js';
 
 // O interior completo vem de sprites/church; aqui fica só o fundo escuro.
 function churchBase(ctx, { x, y }) {
   ctx.fillStyle = '#26222f';
   ctx.fillRect(x, y, TILE, TILE);
 }
+
+// Pedra negra e cristal: dentro da masmorra há piso embaixo; fora, o chão já vem do campo de cor.
+const underStone = (ctx, c, world) => { if (c.ty >= SURFACE_H) dungeonFloor(ctx, c, world); };
 
 const PAINTERS = {
   g: grass,
@@ -26,16 +31,20 @@ const PAINTERS = {
   I: churchBase,
   A: churchBase,
   B: churchBase,
-  z: stoneFloor,
   x: rubble,
   c: dungeonFloor,
   v: dungeonWall,
+  V: dungeonVoid,
+  m: underStone,
+  M: underStone
 };
 
 // Objetos vão por último: passam do tile, e o chão do vizinho os cortaria.
 const OBJECTS = {
   t: (ctx, { x, y, tx, ty, region }, world) => drawTreeBase(ctx, world, x, y, tx, ty, region),
-  r: (ctx, { x, y, tx, ty, region }) => drawRock(ctx, x, y, tx, ty, region),
+  r: (ctx, { x, y, tx, ty }) => drawRock(ctx, x, y, tx, ty),
+  m: (ctx, { x, y, tx, ty }) => drawBlackStone(ctx, x, y, tx, ty),
+  v: wallTorch,
   b: gravestone
 };
 const INDOOR = new Set(['f']); // interiores: penumbra

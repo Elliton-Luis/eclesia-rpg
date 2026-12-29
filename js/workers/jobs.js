@@ -8,13 +8,12 @@ import { renderBuilding } from '../sprites/buildings/index.js';
 const MAX_CHUNKS = 150;
 let world = null, edits = '';
 
-// Cópia do mundo, só para desenhar. Ela segue os tiles que o jogador abriu ou destruiu.
-function worldWith({ openTiles, destroyedKeys }) {
+// Cópia do mundo, só para desenhar. Ela segue os tiles que o jogador destruiu.
+function worldWith({ destroyedKeys }) {
   if (!world) { world = new World(); world.genSpawns = () => []; }
-  const wanted = `${openTiles}|${destroyedKeys}`;
+  const wanted = `${destroyedKeys}`;
   if (wanted !== edits) {
     edits = wanted;
-    world.openTiles = new Set(openTiles);
     world.destroyedKeys = new Set(destroyedKeys);
     world.chunks.clear();
   } else if (world.chunks.size > MAX_CHUNKS) {

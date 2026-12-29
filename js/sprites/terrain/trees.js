@@ -24,7 +24,7 @@ export function isTallTree(world, tx, ty) {
 }
 
 function species(region, tx, ty) {
-  if (region === 'cemiterio') return 'dead';
+  if (region === 'cemiterio' || region.startsWith('chaga_')) return 'dead';
   if (region === 'pantano') return 'swamp';
   return ['oak', 'pine', 'elm'][weight(tx, ty) % 3];
 }

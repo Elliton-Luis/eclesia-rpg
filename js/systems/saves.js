@@ -105,13 +105,12 @@ export const saves = {
       killsByType: this.stats.killsByType || {}
     }));
     // O mundo é um mapa fixo/determinístico; só os deltas permanentes importam:
-    // entradas abertas pelos selos e pedras/árvores destruídas.
+    // pedras e árvores destruídas.
     set('world', () => ({
-      openTiles: Array.from(this.world.openTiles || []),
       destroyedKeys: Array.from(this.world.destroyedKeys || [])
     }));
     set('npcs', () => this.npcs
-      .filter(n => n.id && n.kind !== 'seal')
+      .filter(n => n.id && n.kind !== 'gate')
       .map(n => ({
         id: n.id,
         eventDone: !!n.eventDone,
@@ -165,6 +164,12 @@ export const saves = {
     byId('menu').classList.add('hidden');
     byId('pause').classList.add('hidden');
     return true;
+  },
+
+  // Os saves antigos guardavam três chefes pelo nome da região.
+  migrateBosses() {
+    const byZone = { 'Floresta dos Goblins': 'krol_chefe', 'Catacumbas': 'gere_osso', 'Gruta do Execra': 'titan' };
+    for (const [zone, id] of Object.entries(byZone)) if (this.defeatedBosses[zone]) this.defeatedBosses[id] = true;
   },
 
   restoreSnapshot(d) {
@@ -223,11 +228,13 @@ export const saves = {
     p.supremeUses = this._num(pl.supremeUses, p.supremeUses);
     p.passiveRegen = this._num(pl.passiveRegen, p.passiveRegen);
 
-    // --- Mundo (deltas permanentes + reabertura dos selos pelo nível) ---
+    // --- Mundo (deltas permanentes) ---
     if (d.world) {
-      this.world.restoreEdits(this._arr(d.world.openTiles) || [], this._arr(d.world.destroyedKeys) || []);
+      this.world.restoreEdits(this._arr(d.world.destroyedKeys) || []);
     }
-    this.applyBarriers();
+    // Save antigo: o lugar pode ter mudado e virado árvore ou pedra.
+    if (this.world.solidBox(p.box())) Object.assign(p, this.startPos);
+    this.migrateBosses();
 
     // --- NPCs: overlay das flags por id sobre a lista recém-criada ---
     this.npcs = this.npcs.filter(n => n.id !== 'papa');

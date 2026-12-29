@@ -1,4 +1,4 @@
-import { CHUNK, WORLD_W, WORLD_H, WORLD_SEED } from '../data/constants.js';
+import { CHUNK, WORLD_W, WORLD_H, SURFACE_H, WORLD_SEED } from '../data/constants.js';
 import { REGIONS } from '../data/regions.js';
 import { mulberry32 } from './noise.js';
 
@@ -84,7 +84,7 @@ export const worldLayout = {
     const maxTurn = 0.14 + wobble * 0.3;
     let steps = 0;
     const mark = (gx, gy, width) => {
-      if (gx < 4 || gx >= WORLD_W - 4 || gy < 4 || gy >= WORLD_H - 4) return;
+      if (gx < 4 || gx >= WORLD_W - 4 || gy < 4 || gy >= SURFACE_H - 4) return;
       // Trilha sólida: largura base 2 tiles, aleatoriamente 3
       const w = width || (rnd() < 0.35 ? 3 : 2);
       const halfW = Math.floor(w / 2);
@@ -126,7 +126,7 @@ export const worldLayout = {
       cur += (rnd() - 0.5) * wobble;
       x += Math.cos(cur);
       y += Math.sin(cur);
-      if (x >= 4 && x < WORLD_W - 4 && y >= 4 && y < WORLD_H - 4) {
+      if (x >= 4 && x < WORLD_W - 4 && y >= 4 && y < SURFACE_H - 4) {
         const gx = Math.round(x), gy = Math.round(y);
         const perp = cur + Math.PI / 2;
         for (let i = -1; i <= 1; i++) {
@@ -145,35 +145,17 @@ export const worldLayout = {
     return c === 'g' || c === 'y' || c === 't' || c === 'r';
   },
 
-  // Garante área de luta e acesso a todos os chefes: uma clareira ao redor do chefe
-  // e um corredor de 3 tiles do chefe até o ponto de acesso (entrada ou borda da região).
+  // Clareira em volta do chefe da superfície (com um corredor até a borda da região) e dos portais.
   buildAccess() {
-    for (const r of REGIONS) {
-      if (!r.boss) continue;
-      const bx = r.boss.x, by = r.boss.y;
-      const floor = r.decor === 'fort' ? 'z' : (r.decor === 'forest' ? 'g' : 'c');
-      const add = (gx, gy) => {
-        if (gx < r.x || gx >= r.x + r.w || gy < r.y || gy >= r.y + r.h) return;
-        if (!this.access.has(gx + ',' + gy)) this.access.set(gx + ',' + gy, floor);
-      };
-      // clareira ao redor do chefe
-      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) add(bx + dx, by + dy);
-      // corredor até o ponto de acesso
-      if (r.boss.access) {
-        const ax = r.boss.access.x, ay = r.boss.access.y;
-        const dx = Math.sign(ax - bx), dy = Math.sign(ay - by);
-        if (dx !== 0 && dy === 0) {
-          const x0 = Math.min(bx, ax), x1 = Math.max(bx, ax);
-          for (let gx = x0; gx <= x1; gx++) { add(gx, by - 1); add(gx, by); add(gx, by + 1); }
-        } else if (dx === 0 && dy !== 0) {
-          const y0 = Math.min(by, ay), y1 = Math.max(by, ay);
-          for (let gy = y0; gy <= y1; gy++) { add(bx - 1, gy); add(bx, gy); add(bx + 1, gy); }
-        } else {
-          const x0 = Math.min(bx, ax), x1 = Math.max(bx, ax);
-          const y0 = Math.min(by, ay), y1 = Math.max(by, ay);
-          for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) add(gx, gy);
-        }
-      }
+    const open = (gx, gy) => this.access.add(gx + ',' + gy);
+    const disc = (x, y, r) => {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.hypot(dx, dy) <= r + 0.4) open(x + dx, y + dy);
+    };
+    for (const { boss, gate } of REGIONS) {
+      if (gate) disc(gate.x, gate.y + 1, 4);
+      if (!boss || !boss.access) continue;
+      disc(boss.x, boss.y, 5);
+      for (let gx = boss.access.x; gx <= boss.x; gx++) for (let dy = -1; dy <= 1; dy++) open(gx, boss.y + dy);
     }
   },
 

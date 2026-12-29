@@ -47,7 +47,8 @@ sad
   - **Templários**: General Tarraske (Forte do General) → "O General caiu. A fronteira dos templários está segura."
   - **Mago**: O Arcano Devorador (Torre Perdida) → "O véu tornou a se fechar. O saber prevalece."
 - **Final alternativo**: derrotar o chefe de outra casta exibe "Você é bom nisso... já pensou em ser [Padre/Guerreiro/Mago]?" e permite continuar explorando.
-- **Progressão por Selos**: 5 selos interativos (Catacumbas, Gruta, Cova do Demônio, Forte, Torre) exigem cristais específicos (Floresta, Sombrio, Final) para abrir.
+- **Masmorras separadas**: Catacumbas, Gruta, Cova, Forte e Torre ficam fora da superfície. O jogador entra por um portal (tecla E) e sai por outro. O Nível de Batalha abre os portais.
+- **Pedras negras e cristais**: as pedras negras geram os monstros comuns. De cada cristal maligno nasceu um chefe; quando o chefe morre, o cristal se parte.
 - **Controle de spawn**: ao derrotar o chefe de uma área, monstros comuns param de spawnar (spawn drasticamente reduzido).
 - **NPCs**: Ferreiro, Vendedor, Mestre das Artes, Cronista, Pároco, Taberneiro, Erudito, + NPCs de lore/confissão/treino espalhados pelo mundo.
 - **Estatísticas**: tempo, abates, chefes, mortes, dano causado/recebido, combo máximo, power-ups, zonas visitadas.
@@ -77,7 +78,7 @@ Definidos em `js/data/monsters.js` (`MONSTERS`). Cada um tem:
 
 ### Regiões e Spawns
 - `REGIONS`: 18 áreas nomeadas com limites retangulares, `decor` (grass, fields, forest, swamp, ruins, cemetery, rocky, cave, hell, fort, arcane, town), `danger` (1-5), `density`, `priority`, `indoor`, `monsters` (tabela ponderada), `rares`, `boss` fixo.
-- `SEALS`: 5 selos interativos substituindo portões estáticos; exigem cristais específicos.
+- `DUNGEONS` (`js/data/dungeons.js`): salas, corredores, portal, monstros e cristal de cada masmorra.
 - Spawns dinâmicos por chunk: pontos de spawn determinísticos com validação de solo caminhável, distância mínima do jogador, cooldown por perigo da região.
 
 ## Estatísticas / Persistência
@@ -96,7 +97,7 @@ Definidos em `js/data/monsters.js` (`MONSTERS`). Cada um tem:
 - 3 chefs de progressão (Krol, Gere, Titã) + 3 chefes finais por casta (Demônio, General, Arcano) com padrões únicos
 - Lore progressiva por casta descoberta naturalmente
 - Finais específicos por casta + final alternativo
-- Progressão por Selos (cristais) substituindo portões estáticos
+- Progressão por portais, abertos pelo Nível de Batalha
 - Persistência de recordes no localStorage
 - Sistema de cheats para testes (com quantidade dinâmica `xN`)
 - Sistema de Bênçãos: 10 bênçãos de poder variado ensinadas por Padres/Bispos no mundo (substitui armas e itens modernos)

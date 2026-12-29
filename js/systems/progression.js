@@ -2,41 +2,16 @@ import { weaponDamage, clamp, randint } from '../data/utils.js';
 import { FINAL_ENDINGS } from '../data/monsters.js';
 
 export const progression = {
-  applyBarriers() {
-    if (!this.world) return;
-    for (const n of this.npcs) {
-      if (n.kind !== 'seal') continue;
-      const lv = n.segLevels || [];
-      const defNeed = n.need !== undefined ? n.need : 3;
-      let openedNow = false;
-      (n.entrance || []).forEach((tile, i) => {
-        const req = lv[i] !== undefined ? lv[i] : defNeed;
-        if (req > this.progressLevel) return;
-        const key = tile[0] + ',' + tile[1];
-        if (this.world.openTiles.has(key)) return;
-        this.world.openEntrance(tile[0], tile[1]);
-        openedNow = true;
-      });
-      if (openedNow) {
-        this.burst(n.px, n.py, n.color, 10, 180);
-        this.ring(n.px, n.py, 44, 0.6, n.color, 4);
-        this.shake += 2;
-        this.sfx.upgrade();
-      }
-    }
-  },
-
-  // Concede pontos de progressão (nível de batalha) e aplica as barreiras.
+  // Concede pontos de progressão (nível de batalha), que abrem os portais.
   addProgression(points) {
     this.progressLevel += points;
-    this.applyBarriers();
     this.banner('NÍVEL DE BATALHA ' + this.progressLevel + '!', '#ffe9b0', 3);
     this.burst(this.player.x, this.player.y, '#ffe9b0', 16, 240);
     this.ring(this.player.x, this.player.y, 90, 0.6, '#ffe9b0', 5);
     this.shake += 5;
     this.sfx.upgrade();
     this.hud();
-    // Autosave: avanço do nível de batalha (e abertura de barreiras dos selos).
+    // Autosave: avanço do nível de batalha .
     if (this.saveSlot && !this._loading) this.saveGame(this.saveSlot, true);
   },
 

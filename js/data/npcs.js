@@ -8,9 +8,9 @@ export const NPC_DEFS = [
     // Revelações progressivas conforme o Nível de Batalha: cada fala nova
     // acrescenta um fragmento do mundo sem repetir o que já foi contado.
     hints: [
-      { need: 0, text: 'Fiquei sabendo de um monstro ao norte. Talvez isso lhe ajude...' },
-      { need: 1, text: 'Vencestes o Chefe Tribal? As Catacumbas se abrem aos fortes — e nelas dorme o Rei da Noite.' },
-      { need: 3, text: 'As barreiras finais ruem para os que alcançam o auge. Mastema ronca a leste, o General no sul-leste, o Devorador no oeste. E nos rochedos do sul dorme o Titã do Execra, guardião da Coroa.' }
+      { need: 0, text: 'As pedras negras sempre deram monstros fracos, e os escudos das igrejas nos bastam. Mas cristais maiores brotaram da terra. O primeiro está na floresta, a noroeste, e dele nasceu Krol.' },
+      { need: 1, text: 'Krol caiu e o cristal da floresta se partiu! Agora o portal das Catacumbas cede, ao norte da floresta. Lá embaixo, outro cristal deu vida ao Rei da Noite.' },
+      { need: 3, text: 'Restam quatro cristais. O de Mastema fica no nordeste, o do General no sudeste e o do Devorador no oeste. O do Titã do Execra fica na gruta, ao lado das Catacumbas. Parti os quatro, e o mundo terá paz.' }
     ] },
   { id: 'paroco', name: 'Pároco Ambrósio', kind: 'church', x: 110, y: 113, color: '#c9a227', accent: '#fff3b0', rank: 'padre',
     teaches: ['bencao_luz', 'bencao_cura'] },

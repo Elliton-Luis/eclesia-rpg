@@ -59,7 +59,7 @@ export function installCheatConsole(game) {
     matar: ['matar("lobo")', 'mata uma espécie; sem nome, mata todos', (id = '') => run(`matar ${id}`)],
     papa: ['papa()', 'faz o Papa surgir no mapa', () => run('papa')],
     painel: ['painel()', 'abre o painel de atributos', () => run('stats')],
-    nivel: ['nivel(3)', 'muda o Nível de Batalha e abre os selos', needsGame(n => {
+    nivel: ['nivel(3)', 'muda o Nível de Batalha e abre os portais', needsGame(n => {
       game.addProgression(Number(n) - game.progressLevel);
       return `Nível de Batalha ${game.progressLevel}`;
     })],
@@ -67,7 +67,7 @@ export function installCheatConsole(game) {
       const region = REGIONS.find(r => r.id === id || plain(r.name).includes(plain(id)));
       const spot = region && freeSpot(game.world, region);
       if (!spot) return `Região não encontrada: "${id}". Use cheats.lista("regioes").`;
-      Object.assign(game.player, spot);
+      game.arrive({ x: spot.x / TILE - 0.5, y: spot.y / TILE - 0.5 });
       return region.name;
     })],
     tudo: ['tudo()', 'liga vida infinita, ouro infinito e todas as classes', () => {

@@ -59,7 +59,8 @@ export const playerDamage = {
     this.boss = null;
     this.bossAggroed = false;
     this.bossesActive = [];
-    this.crystals = {};
+    this.cam.x = p.x - this.cw / 2;
+    this.cam.y = p.y - this.ch / 2;
     this.world.resetSpawns();
     this.world.update(0.01, this);
     this.state = 'play';

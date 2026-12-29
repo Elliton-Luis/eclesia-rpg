@@ -78,23 +78,6 @@ function paintAngel(ctx) {
   stroke(ctx, oval(3, -76, 15, 5), '#e8c777', 2.8);
 }
 
-function drawSeal(ctx, n, t) {
-  const pulse = Math.sin(t * 3 + n.px * 0.01);
-  glow(ctx, 0, -18, 46 + pulse * 6, n.color);
-  ctx.save();
-  ctx.translate(0, -18);
-  for (const [r, speed, sides] of [[20, 0.5, 3], [20, -0.5, 3], [26, 0.25, 8]]) {
-    ctx.save();
-    ctx.rotate(t * speed);
-    let d = '';
-    for (let i = 0; i < sides; i++) d += `${i ? 'L' : 'M'}${Math.cos(i / sides * Math.PI * 2) * r} ${Math.sin(i / sides * Math.PI * 2) * r} `;
-    stroke(ctx, shape(`${d}Z`), INK, 4.4);
-    stroke(ctx, shape(`${d}Z`), n.accent || n.color, 1.8);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
 function drawPerson(ctx, n, t, scale) {
   // respiração: a figura cresce um pouco a partir dos pés, sem gerar outra imagem
   ctx.scale(1, 1 + Math.sin(t * 2.4 + n.px * 0.01) * 0.012);
@@ -129,28 +112,32 @@ function drawName(ctx, name) {
   drawSprite(ctx, bake(`nome-${name}`, { left: half, right: half, top: 14, bottom: 6 }, scale, c => paintName(c, name), { outline: 0 }), 0, 35);
 }
 
+// Nome sob uma figura que não é pessoa, como um portal.
+export function drawNpcName(ctx, n) {
+  ctx.save();
+  ctx.translate(n.px, n.py);
+  drawName(ctx, n.name);
+  ctx.restore();
+}
+
 export function drawNpc(ctx, n, t, player) {
   ctx.save();
   ctx.translate(n.px, n.py);
-  if (n.kind === 'seal') {
-    drawSeal(ctx, n, t);
-  } else {
-    ctx.fillStyle = 'rgba(12,8,24,0.35)';
-    ctx.beginPath();
-    ctx.ellipse(0, FEET, 15, 5, 0, 0, 6.283);
-    ctx.fill();
-    // cada personagem se vira para o jogador
-    const size = SCALE * (lookOf(n).size || 1), side = player && player.x < n.px ? -1 : 1;
-    ctx.save();
-    ctx.translate(0, FEET);
-    ctx.scale(size * side, size);
-    drawPerson(ctx, n, t, ctx.getTransform().d);
-    ctx.restore();
-    if (n.confessed && player && player.sub.casta === 'clero') {
-      ctx.globalAlpha = 0.7 + Math.sin(t * 5) * 0.3;
-      part(ctx, shape('M0 -46 L-6 -56 L6 -56 Z'), '#e8c777', { depth: 1.4 });
-      ctx.globalAlpha = 1;
-    }
+  ctx.fillStyle = 'rgba(12,8,24,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(0, FEET, 15, 5, 0, 0, 6.283);
+  ctx.fill();
+  // cada personagem se vira para o jogador
+  const size = SCALE * (lookOf(n).size || 1), side = player && player.x < n.px ? -1 : 1;
+  ctx.save();
+  ctx.translate(0, FEET);
+  ctx.scale(size * side, size);
+  drawPerson(ctx, n, t, ctx.getTransform().d);
+  ctx.restore();
+  if (n.confessed && player && player.sub.casta === 'clero') {
+    ctx.globalAlpha = 0.7 + Math.sin(t * 5) * 0.3;
+    part(ctx, shape('M0 -46 L-6 -56 L6 -56 Z'), '#e8c777', { depth: 1.4 });
+    ctx.globalAlpha = 1;
   }
   drawName(ctx, n.name);
   ctx.restore();

@@ -1,14 +1,17 @@
 import { TOWN_BUILDINGS, CHURCHES, houseTile, blocksFacade } from './buildings.js';
 import { churchTile } from './church-plan.js';
-import { WORLD_W, WORLD_H } from '../data/constants.js';
+import { WORLD_W, SURFACE_H, CHURCH_BARRIER, TILE } from '../data/constants.js';
 import { NPC_DEFS } from '../data/npcs.js';
 import { hash2 } from './noise.js';
+import { dungeonTile, isCrystalTile } from './dungeon-plan.js';
 
 const MIX_REACH = 7; // largura, em tiles, da faixa em que dois biomas se misturam
-const OPEN_DECORS = new Set(['grass', 'fields', 'forest', 'swamp', 'rocky', 'cemetery', 'ruins']);
+const OPEN_DECORS = new Set(['grass', 'fields', 'forest', 'swamp', 'rocky', 'cemetery', 'ruins', 'blight']);
 // Ninguém fica preso em pedra, árvore ou parede: há uma clareira em volta de cada personagem.
 const CLEARINGS = new Set(NPC_DEFS.flatMap(n => [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => `${n.x + dx},${n.y + dy}`))));
 const isOpen = r => !r || OPEN_DECORS.has(r.decor);
+const STONE_RATE = 0.0025;   // chance de pedra negra por tile, para cada ponto de perigo
+const BLIGHT_STONES = 0.05;
 const spread = h => ((h >>> 0) % 1000 / 1000 - 0.5) * 2 * MIX_REACH;
 
 export const worldTerrain = {
@@ -31,12 +34,13 @@ export const worldTerrain = {
   // char determinístico para um tile global
   charFor(gx, gy) {
     // borda do mundo -> rochas
-    if (gx <= 0 || gx >= WORLD_W - 1 || gy <= 3 || gy >= WORLD_H - 3) return 'r';
-    // entrada aberta por selo quebrado -> passagem
-    if (this.openTiles.has(gx + ',' + gy)) return 'c';
-    // área garantida de acesso a chefe -> piso caminhável
-    const acc = this.access.get(gx + ',' + gy);
-    if (acc) return acc;
+    if (gy >= SURFACE_H) {
+      const under = this.regionAt(gx, gy);
+      return under ? dungeonTile(under.id, gx, gy) : 'V';
+    }
+    if (gx <= 0 || gx >= WORLD_W - 1 || gy <= 3 || gy >= SURFACE_H - 3) return 'r';
+    if (isCrystalTile(gx, gy)) return 'M';
+    if (this.access.has(gx + ',' + gy)) return 'g';
     const r = this.regionAt(gx, gy);
     let c;
     const flora = this.floraAt(gx, gy);
@@ -55,39 +59,28 @@ export const worldTerrain = {
     // árvores e rochedos destruídos (Fulmen Ruptor) nunca renascem: a chave
     // registrada em destroyedKeys sobrepõe a geração procedural do terreno.
     if ((c === 't' || c === 'r') && this.destroyedKeys.has(gx + ',' + gy)) return 'g';
+    if (c === 'g' && this.isBlackStone(gx, gy, r)) return 'm';
     return c;
+  },
+
+  // Pedras negras: a fonte dos monstros. Quanto mais perigosa a região, mais pedras.
+  // O escudo da Igreja não deixa nenhuma nascer perto da vila.
+  isBlackStone(gx, gy, region) {
+    const key = gx + ',' + gy;
+    if (CLEARINGS.has(key) || this.destroyedKeys.has(key)) return false;
+    if (Math.hypot(gx * TILE - CHURCH_BARRIER.x, gy * TILE - CHURCH_BARRIER.y) < CHURCH_BARRIER.r) return false;
+    const rate = region && region.decor === 'blight' ? BLIGHT_STONES : STONE_RATE * (region ? region.danger : 1);
+    return (hash2(gx * 47 + 11, gy * 29 + 3) >>> 0) % 10000 < rate * 10000;
   },
 
   regionChar(gx, gy, r) {
     const p = (hash2(gx, gy) >>> 0) % 1000 / 1000;
     const d = r.decor;
-    const len = r.w, edgy = gx === r.x || gx === r.x + r.w - 1 || gy === r.y || gy === r.y + r.h - 1;
+    const len = r.w;
 
-    if (d === 'cave' || d === 'arcano') {
-      if (edgy) return 'v';
-      if (d === 'cave') {
-        if (p < 0.05) return 'r';
-        return 'c';
-      }
-      if (p < 0.15) return 'x';
-      return p < 0.55 ? 'f' : 'c';
-    }
-    if (d === 'hell') {
-      if (edgy) return 'v';
-      if (p < 0.16) return 'l';
-      if (p < 0.22) return 'r';
-      return 'c';
-    }
-    if (d === 'fort') {
-      // cidade amuralhada tomada pelos invasores: muralhas de pedra, escombros
-      // das construções civis destruídas, pátio de pedra e grama queimada.
-      if (edgy) return 'v';
-      if (p < 0.2) return 'h';
-      if (p < 0.33) return 'x';
-      if (p < 0.56) return 'z';
-      if (p < 0.68) return 'g';
-      if (p < 0.74) return 'r';
-      return 'g';
+    if (d === 'blight') {
+      if (p < 0.07) return 't';
+      return p < 0.11 ? 'r' : 'g';
     }
     if (d === 'swamp') {
       if (p < 0.26) return 'q';

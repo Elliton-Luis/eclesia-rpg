@@ -11,12 +11,8 @@ export class World {
     this.rows = WORLD_H;
     this.chunks = new Map();
     this.destroyedKeys = new Set();
-    // Tiles de parede abertos por selos quebrados (entradas de chefes). Persistem
-    // mesmo quando o chunk é descarregado/regenerado.
-    this.openTiles = new Set();
-    // Tiles garantidamente caminháveis ao redor de cada chefe (clareira + corredor),
-    // para que todo chefe seja sempre alcançável.
-    this.access = new Map();
+    // Tiles sempre livres: arena do chefe da superfície e entorno dos portais.
+    this.access = new Set();
     this.buildAccess();
     this.buildPaths();
     this.buildTownWear();
@@ -45,8 +41,7 @@ export class World {
   }
 
   // Troca as mudanças feitas no mapa (partida nova ou jogo salvo) e refaz o que já estava carregado.
-  restoreEdits(openTiles = [], destroyedKeys = []) {
-    this.openTiles = new Set(openTiles);
+  restoreEdits(destroyedKeys = []) {
     this.destroyedKeys = new Set(destroyedKeys);
     for (const ch of this.chunks.values()) {
       ch.tiles = this.genTiles(ch.cx, ch.cy);
@@ -86,13 +81,6 @@ export class World {
         if (near) near.version = (near.version || 0) + 1;
       }
     }
-  }
-
-  // Abre permanentemente um tile de parede (entrada de chefe). O tile vira piso
-  // tanto no chunk já carregado quanto em regenerações futuras.
-  openEntrance(tx, ty) {
-    this.openTiles.add(tx + ',' + ty);
-    this.setTile(tx, ty, 'c');
   }
 
   // Destrói árvores ('t') e rochas do cenário ('r') dentro do raio.

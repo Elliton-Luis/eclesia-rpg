@@ -1,7 +1,7 @@
-import { TILE } from './data/constants.js';
+import { TILE, SURFACE_H } from './data/constants.js';
 import { clamp, lerp, rand } from './data/utils.js';
 import { SUBCLASSES, castaLine } from './data/classes.js';
-import { REGIONS, SEALS } from './data/regions.js';
+import { REGIONS } from './data/regions.js';
 import { NPC_DEFS } from './data/npcs.js';
 import { Player } from './entities/player.js';
 import { Pickup } from './entities/pickup.js';
@@ -17,6 +17,8 @@ import { records } from './ui/records.js';
 import { inventory } from './ui/inventory.js';
 import { cheats } from './systems/cheats.js';
 import { interactions } from './systems/interactions.js';
+import { travel, dungeonGates } from './systems/travel.js';
+import { INTRO } from './data/lore.js';
 import { combat } from './systems/combat/index.js';
 import { input } from './systems/input.js';
 import { zones } from './systems/zones.js';
@@ -109,9 +111,7 @@ const GAME = {
       bobT: rand(0, 6),
       eventDone: false,
       confessed: false
-    })).concat(SEALS.map(s => Object.assign({}, s, {
-      kind: 'seal', px: s.x * TILE, py: s.y * TILE, bobT: rand(0, 6)
-    })));
+    })).concat(dungeonGates());
     this.zones = REGIONS.map(z => ({ name: z.name, x: z.x * TILE, y: z.y * TILE, w: z.w * TILE, h: z.h * TILE }));
     this.indoorNames = {};
     REGIONS.forEach(r => { if (r.indoor) this.indoorNames[r.name] = true; });
@@ -228,10 +228,10 @@ const GAME = {
 
     // Nova partida: o mundo é redefinido — barreiras de selos e árvores
     // destruídas não persistem entre runs.
-    if (this.world.openTiles.size || this.world.destroyedKeys.size) this.world.restoreEdits();
+    if (this.world.destroyedKeys.size) this.world.restoreEdits();
     this.world.resetSpawns();
     this.world.update(0.01, this);
-    this.applyBarriers();
+    this.trip = null;
 
     this.pickups.push(new Pickup(112 * TILE, 119 * TILE, 'coin', 20));
     this.pickups.push(new Pickup(120 * TILE, 130 * TILE, 'heart'));
@@ -254,6 +254,10 @@ const GAME = {
       if (free) this.saveSlot = free;
       this.saveGame(this.saveSlot || 1, true);
     }
+    if (!force) {
+      this.state = 'talk';
+      this.showDialog(INTRO.title, INTRO.text, '<button class="btn" id="dlgOk">Começar</button>');
+    }
   },
 
   loop(ts) {
@@ -265,6 +269,7 @@ const GAME = {
       this.time += dt;
       if (this.state === 'play') this.update(dt);
     }
+    this.travelTick();
     if (elapsed > 0) this.render();
     this.watchSpeed(elapsed);
     requestAnimationFrame(n => this.loop(n));
@@ -360,7 +365,7 @@ const GAME = {
 
     const sx = lerp(this.cam.x, p.x - this.cw / 2, Math.min(1, dt * 6));
     const sy = lerp(this.cam.y, p.y - this.ch / 2, Math.min(1, dt * 6));
-    const ww = this.world.cols * TILE, wh = this.world.rows * TILE;
+    const ww = this.world.cols * TILE, wh = (p.y < SURFACE_H * TILE ? SURFACE_H : this.world.rows) * TILE;
     this.cam.x = clamp(sx, 0, Math.max(0, ww - this.cw));
     this.cam.y = clamp(sy, 0, Math.max(0, wh - this.ch));
     this.updateAim();
@@ -370,7 +375,7 @@ const GAME = {
     if (npc !== this.interactNpc) {
       this.interactNpc = npc;
       it.classList.toggle('hidden', !npc);
-      if (npc) it.innerHTML = `<kbd>E</kbd> Falar com ${npc.name}`;
+      if (npc) it.innerHTML = `<kbd>E</kbd> ${npc.action || `Falar com ${npc.name}`}`;
     }
 
     this.hudT = (this.hudT || 0) - dt;
@@ -403,6 +408,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, interactions, travel, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

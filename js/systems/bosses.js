@@ -64,15 +64,7 @@ export const bosses = {
     this.boss = null;
     this.bossAggroed = false;
 
-    // Track defeated boss per zone
-    const bossZoneMap = {
-      'krol_chefe': 'Floresta dos Goblins',
-      'gere_osso': 'Catacumbas',
-      'titan': 'Gruta do Execra'
-    };
-    if (bossZoneMap[d.id]) {
-      this.defeatedBosses[bossZoneMap[d.id]] = true;
-    }
+    this.defeatedBosses[d.id] = true;
 
     // Handle crystals and seal progression
     if (d.crystal) {
@@ -89,7 +81,6 @@ export const bosses = {
     // extra, renascido ou duplicado não conta, e a ordem de derrota é irrelevante.
     const finalBossIds = ['demonio', 'arcano', 'general'];
     if (finalBossIds.includes(d.id)) {
-      this.defeatedBosses[d.id] = true;
       if (finalBossIds.every(id => this.defeatedBosses[id])) {
         this.flags.final = true;
         this.endGame();
@@ -98,7 +89,7 @@ export const bosses = {
     }
 
     // Default boss defeated logic for any boss that doesn't trigger immediate ending
-    this.banner(d.name.toUpperCase() + ' DESTRUÍDO!', '#ffd23f', 3);
+    this.banner(d.name.toUpperCase() + ' CAIU: O CRISTAL SE PARTIU!', '#ffd23f', 3);
     this.pickups.push(new Pickup(m.x, m.y - 20, 'chest', 1));
 
     // Progressão de nível de batalha: Krol (+1, leva ao nível 1) e o Rei da

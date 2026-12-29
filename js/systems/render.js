@@ -4,11 +4,15 @@ import { drawMonster } from '../sprites/monsters/index.js';
 import { drawPlayer } from '../sprites/player/index.js';
 import { churchItems } from '../sprites/church/index.js';
 import { visibleBuildings, buildingFoot, drawBuilding, hasInterior, isOpen } from '../sprites/buildings/index.js';
-import { drawNpc } from '../sprites/npcs/index.js';
+import { drawNpc, drawNpcName } from '../sprites/npcs/index.js';
+import { drawGate } from '../sprites/gates.js';
+import { drawEvilCrystal } from '../sprites/crystals.js';
+import { CRYSTAL_SITES } from '../data/dungeons.js';
 import { drawPickup } from '../sprites/pickups.js';
 import { drawParticle, drawFloatText, drawRing, drawProjectile } from '../sprites/effects.js';
 
 const NPC_FOOT = 17;
+const TALL_REACH = 170; // portais e cristais
 const BOSS_REACH = 180; // o desenho do chefe passa muito da área de colisão
 
 export const render = {
@@ -19,11 +23,24 @@ export const render = {
       if (hasInterior(b) && isOpen(b)) items.push(...churchItems(ctx, b, t, this.pixelRatio));
       items.push({ foot: buildingFoot(b), draw: () => drawBuilding(ctx, b, this.player, this.pixelRatio) });
     }
-    for (const n of this.npcs) if (vis(n.px, n.py, 38)) items.push({ foot: n.py + NPC_FOOT, draw: () => drawNpc(ctx, n, t, this.player) });
+    for (const n of this.npcs) {
+      const gate = n.kind === 'gate';
+      if (!vis(n.px, n.py, gate ? TALL_REACH : 38) || this.isGateHidden(n)) continue;
+      items.push({ foot: n.py + NPC_FOOT, draw: () => (gate ? this.drawGateNpc(ctx, n, t) : drawNpc(ctx, n, t, this.player)) });
+    }
+    for (const site of CRYSTAL_SITES) {
+      if (!vis(site.x * TILE, site.y * TILE, TALL_REACH)) continue;
+      items.push({ foot: (site.y + 0.8) * TILE, draw: () => drawEvilCrystal(ctx, site, !!this.defeatedBosses[site.boss], t, this.pixelRatio) });
+    }
     for (const m of this.monsters) if (vis(m.x, m.y, m.isBoss ? BOSS_REACH : m.w * 0.6 + 18)) items.push({ foot: m.y + m.h / 2, draw: () => drawMonster(ctx, m, t) });
     if (this.player) items.push({ foot: this.player.y + this.player.h / 2, draw: () => drawPlayer(ctx, this.player, t) });
     items.sort((a, b) => a.foot - b.foot);
     for (const item of items) item.draw();
+  },
+
+  drawGateNpc(ctx, gate, t) {
+    drawGate(ctx, gate, this.isGateLocked(gate), t, this.pixelRatio);
+    drawNpcName(ctx, gate);
   },
 
   render() {
@@ -118,6 +135,12 @@ export const render = {
     if (this.redFlash > 0) {
       ctx.fillStyle = 'rgba(255,40,40,' + (this.redFlash * 0.35).toFixed(3) + ')';
       ctx.fillRect(0, 0, this.cw, this.ch);
+    }
+
+    const shade = this.travelShade();
+    if (shade > 0) {
+      ctx.fillStyle = `rgba(4,2,8,${shade.toFixed(3)})`;
+      ctx.fillRect(-20, -20, this.cw + 40, this.ch + 40);
     }
 
     ctx.restore();
