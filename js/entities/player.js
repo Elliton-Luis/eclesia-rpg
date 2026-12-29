@@ -10,6 +10,8 @@ import { Particle } from './effects.js';
 
 const DIZZY_SPEED = 0.45;
 
+const FEET = { w: 20, h: 14 };
+
 export class Player {
   constructor(sub, x, y, game) {
     this.sub = sub;
@@ -279,6 +281,11 @@ export class Player {
   }
 
   box() { return { x: this.x - this.w / 2, y: this.y - this.h / 2, w: this.w, h: this.h }; }
+
+  // O chão só barra os pés: a cabeça e o peito passam na frente do que está atrás.
+  feet(x = this.x, y = this.y) {
+    return { x: x - FEET.w / 2, y: y + this.h / 2 - FEET.h, w: FEET.w, h: FEET.h };
+  }
 
   update(dt, g) {
     const K = g.keys;

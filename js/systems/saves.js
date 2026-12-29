@@ -243,7 +243,7 @@ export const saves = {
       this.world.restoreEdits(this._arr(d.world.destroyedKeys) || []);
     }
     // Save antigo: o lugar pode ter mudado e virado árvore ou pedra.
-    if (this.world.solidBox(p.box())) Object.assign(p, this.startPos);
+    if (this.world.solidBox(p.feet())) Object.assign(p, this.startPos);
     this.migrateBosses();
     this.noteFeats();
 

@@ -39,7 +39,7 @@ export const dodge = {
     for (let i = 1; i <= TELEPORT_STEPS; i++) {
       const x = from.x + Math.cos(angle) * distance * i / TELEPORT_STEPS;
       const y = from.y + Math.sin(angle) * distance * i / TELEPORT_STEPS;
-      const box = { x: x - p.w / 2, y: y - p.h / 2, w: p.w, h: p.h };
+      const box = p.feet(x, y);
       landed = !this.world.solidBox(box);
       if (landed) Object.assign(p, { x, y });
       else if (!leap || this.world.wallBox(box)) { landed = true; break; }

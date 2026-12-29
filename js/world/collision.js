@@ -46,7 +46,7 @@ export const worldCollision = {
 
   move(e, dx, dy) {
     if (e.ghost) { e.x += dx; e.y += dy; return; }
-    const b = e.box();
+    const b = e.feet ? e.feet() : e.box();
     // Eixo X — testa a box deslocada horizontalmente.
     if (!this.solidBox({ x: b.x + dx, y: b.y, w: b.w, h: b.h })) e.x += dx;
     // Eixo Y — recálcula a box a partir da posição X actual (já andou ou não).
