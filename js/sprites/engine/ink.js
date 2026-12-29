@@ -98,7 +98,17 @@ export function limb(x1, y1, x2, y2, w1, w2 = w1) {
   return p;
 }
 
+// Luzes ficam fora da silhueta: sem isto, o contorno viraria uma mancha escura.
+let glowEnabled = true;
+
+export function paintSolid(ctx, paint) {
+  glowEnabled = false;
+  paint(ctx);
+  glowEnabled = true;
+}
+
 export function glow(ctx, x, y, r, color) {
+  if (!glowEnabled) return;
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, color);
   g.addColorStop(1, 'transparent');

@@ -4,7 +4,8 @@ import { drawTemplarBody } from './templar.js';
 import { drawMageBody } from './mage.js';
 import { drawHead } from './head.js';
 import { drawWeapon } from './weapon.js';
-import { drawKnight } from './knight.js';
+import { glow } from '../engine/ink.js';
+import { drawFigure, hasFigure } from './figure.js';
 
 export function drawBody(ctx, s, fy) {
   const L = look(s);
@@ -12,9 +13,6 @@ export function drawBody(ctx, s, fy) {
   else if (s.casta === 'templarios') drawTemplarBody(ctx, s, L, fy);
   else drawMageBody(ctx, s, L, fy);
 }
-
-// Classes já redesenhadas; as demais usam o desenho clássico.
-const FIGURES = { guerreiro: drawKnight };
 
 function drawClassicFigure(ctx, p, fy, moving) {
   const s = p.sub;
@@ -79,14 +77,14 @@ export function drawPlayer(ctx, p, t) {
   ctx.translate(p.x, p.y + bob);
   const fy = p.h / 2;
 
-  // aura passiva brilhando ao redor (clero)
+  // aura passiva do clero: luz baixa no chão, em volta dos pés
   if (s.aura) {
-    ctx.globalAlpha = 0.12 + Math.sin(t * 4) * 0.05;
-    ctx.fillStyle = s.accent;
-    ctx.beginPath();
-    ctx.arc(0, fy - 16, s.aura.radius * 0.32, 0, 6.283);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.translate(0, fy);
+    ctx.scale(1, 0.4);
+    ctx.globalAlpha *= 0.3 + Math.sin(t * 3) * 0.08;
+    glow(ctx, 0, 0, s.aura.radius * 0.5, s.accent);
+    ctx.restore();
   }
 
   // Fadiga espiritual: aura cinzenta abatida quando o clero está exausto.
@@ -108,8 +106,8 @@ export function drawPlayer(ctx, p, t) {
     ctx.globalAlpha = 1;
   }
 
-  const drawFigure = FIGURES[s.id];
-  if (drawFigure) {
+  // Classes sem figura nova ainda usam o desenho clássico.
+  if (hasFigure(s.id)) {
     ctx.translate(0, fy - bob);
     drawFigure(ctx, p, t);
     ctx.translate(0, -fy);

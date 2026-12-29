@@ -1,7 +1,7 @@
 import { CASTAS, SUBCLASSES, SUB_ORDER, CASTA_ORDER } from '../data/classes.js';
 import { drawBody } from '../sprites/player/index.js';
 import { drawHead } from '../sprites/player/head.js';
-import { drawKnightPortrait } from '../sprites/player/knight.js';
+import { drawFigurePortrait, hasFigure } from '../sprites/player/figure.js';
 import { byId } from '../dom.js';
 
 export const menu = {
@@ -15,10 +15,8 @@ export const menu = {
     cv.width = 96;
     cv.height = 96;
     const ctx = cv.getContext('2d');
-    if (subId === 'guerreiro') {
-      ctx.translate(48, 110);
-      ctx.scale(1.45, 1.45);
-      drawKnightPortrait(ctx, 2);
+    if (hasFigure(subId)) {
+      drawFigurePortrait(ctx, subId);
     } else {
       const fy = 17;
       ctx.translate(48, 82);

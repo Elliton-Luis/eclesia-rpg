@@ -1,4 +1,4 @@
-import { INK } from './ink.js';
+import { INK, paintSolid } from './ink.js';
 
 const OUTLINE = 1.7;
 const cache = new Map();
@@ -26,18 +26,23 @@ export function bake(key, box, scale, paint, { flash = false, outline = OUTLINE 
   if (sprite) return sprite;
 
   const w = (box.left + box.right) * scale, h = (box.top + box.bottom) * scale;
-  const figure = newCanvas(w, h);
-  const ctx = figure.getContext('2d');
-  ctx.setTransform(scale, 0, 0, scale, box.left * scale, box.top * scale);
-  paint(ctx);
-  if (flash) tint(figure, '#fff');
+  const layer = paintLayer => {
+    const canvas = newCanvas(w, h), ctx = canvas.getContext('2d');
+    ctx.setTransform(scale, 0, 0, scale, box.left * scale, box.top * scale);
+    paintLayer(ctx);
+    return canvas;
+  };
+  const silhouette = layer(ctx => paintSolid(ctx, paint));
+  let figure = silhouette;
+  if (flash) tint(silhouette, '#fff');
+  else figure = layer(paint);
 
   const border = newCanvas(w, h);
   const bctx = border.getContext('2d');
   const r = outline * scale;
   for (let i = 0; i < 16 && outline; i++) {
     const a = i / 16 * Math.PI * 2;
-    bctx.drawImage(figure, Math.cos(a) * r, Math.sin(a) * r);
+    bctx.drawImage(silhouette, Math.cos(a) * r, Math.sin(a) * r);
   }
   tint(border, INK);
   bctx.globalCompositeOperation = 'source-over';

@@ -41,6 +41,7 @@ function helm(ctx) {
 
 export const warrior = {
   box: { left: 32, right: 30, top: 84, bottom: 5 },
+  portrait: { y: 110, scale: 1.45 },
   paint(ctx, { bob, step }) {
     // capa em farrapos
     const sway = step * 2.4;
