@@ -5,6 +5,7 @@ import { PAO } from '../data/charity.js';
 import { RELICS, MAX_RELICS } from '../data/relics.js';
 import { giftFor } from '../data/chests.js';
 import { DODGES } from '../data/dodge.js';
+import { TREASURES } from '../data/treasures.js';
 import { Particle } from './effects.js';
 
 const DIZZY_SPEED = 0.45;
@@ -70,6 +71,8 @@ export class Player {
     // Dons dos baús desta jornada (podem repetir) e visuais que a pessoa escondeu.
     this.gifts = [];
     this.hiddenLooks = [];
+    this.charms = []; // tesouros em uso
+    this.skin = null;
     this.supremeBlessed = false;
     this.supremeUses = 0;
     this.supreme = null;
@@ -191,17 +194,30 @@ export class Player {
     this.int += int;
   }
 
-  // Produto de todos os dons que mexem no mesmo valor (ex.: 'damage').
-  giftMult(what) {
-    let m = 1;
-    for (const id of this.gifts) m *= giftFor(id, this.sub.casta).mult?.[what] ?? 1;
-    return m;
+  // Efeitos que valem agora: os dons dos baús e os tesouros em uso.
+  effects() { return [...this.gifts.map(id => giftFor(id, this.sub.casta)), ...this.charms.map(id => TREASURES[id])]; }
+
+  // Produto de todos os efeitos que mexem no mesmo valor (ex.: 'damage').
+  giftMult(what) { return this.effects().reduce((m, e) => m * (e.mult?.[what] ?? 1), 1); }
+
+  giftLeech() { return this.effects().reduce((sum, e) => sum + (e.leech || 0), 0); }
+
+  addCharm(id) {
+    this.charms.push(id);
+    this.shiftStats(TREASURES[id].add, 1);
   }
 
-  giftLeech() {
-    let part = 0;
-    for (const id of this.gifts) part += giftFor(id, this.sub.casta).leech || 0;
-    return part;
+  removeCharm(id) {
+    this.charms = this.charms.filter(x => x !== id);
+    this.shiftStats(TREASURES[id].add, -1);
+  }
+
+  shiftStats({ hp = 0, str = 0, int = 0, spd = 0 } = {}, sign) {
+    this.maxHp += hp * sign;
+    this.hp = Math.min(this.maxHp, this.hp + (sign > 0 ? hp : 0));
+    this.str += str * sign;
+    this.int += int * sign;
+    this.spd += spd * sign;
   }
 
   // Truques com risco que os itens dos chefes dão aos magos.

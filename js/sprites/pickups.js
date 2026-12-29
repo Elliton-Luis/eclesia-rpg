@@ -1,3 +1,5 @@
+import { RARITIES, TREASURES } from '../data/treasures.js';
+import { iconFile } from '../ui/icons/index.js';
 import { bake, drawSprite } from './engine/bake.js';
 import { part, flat, stroke, shape, oval, glow } from './engine/ink.js';
 
@@ -24,12 +26,27 @@ function drawCoin(ctx, t) {
   ctx.fill(shape('M5 -13 L6.4 -7.4 L12 -6 L6.4 -4.6 L5 1 L3.6 -4.6 L-2 -6 L3.6 -7.4 Z'));
 }
 
+// O tesouro usa o mesmo desenho do inventário, sobre a luz da raridade dele.
+const TREASURE_SIZE = 34, pictures = new Map();
+function drawTreasure(ctx, id, t) {
+  if (!pictures.has(id)) {
+    const image = new Image();
+    image.src = `data:image/svg+xml,${encodeURIComponent(iconFile(id, TREASURE_SIZE * 3))}`;
+    pictures.set(id, image);
+  }
+  glow(ctx, 0, 0, 30 + Math.sin(t * 4) * 3, `${RARITIES[TREASURES[id].rarity].color}99`);
+  const image = pictures.get(id);
+  if (image.complete && image.naturalWidth) ctx.drawImage(image, -TREASURE_SIZE / 2, -TREASURE_SIZE / 2, TREASURE_SIZE, TREASURE_SIZE);
+}
+
 export function drawPickup(ctx, item) {
   const bob = Math.sin(item.t * 3) * 3;
   ctx.save();
   ctx.translate(item.x, item.y + bob);
   if (item.kind === 'coin') {
     drawCoin(ctx, item.t);
+  } else if (item.kind === 'treasure') {
+    drawTreasure(ctx, item.value, item.t);
   } else if (item.kind === 'heart') {
     ctx.fillStyle = '#ff5c7a';
     ctx.beginPath();

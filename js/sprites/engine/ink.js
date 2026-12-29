@@ -4,7 +4,16 @@ export const INK = '#1a1320';
 
 const toneCache = new Map();
 
-function toHsl(hex) {
+// Skin em uso durante um desenho: troca cada cor antes de ela chegar à tela.
+let dye = color => color;
+export function withDye(change, paint) {
+  const before = dye;
+  dye = change;
+  paint();
+  dye = before;
+}
+
+export function toHsl(hex) {
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
   const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
@@ -38,7 +47,7 @@ export function tones(hex) {
 
 // Peça com volume. `depth` é a espessura da sombra; `line` é o traço interno.
 export function part(ctx, path, color, { depth = 2.5, line = 1.1, shine = true } = {}) {
-  const t = tones(color);
+  const t = tones(dye(color));
   ctx.save();
   ctx.clip(path);
   ctx.fillStyle = t.shade;
@@ -61,12 +70,12 @@ export function part(ctx, path, color, { depth = 2.5, line = 1.1, shine = true }
 }
 
 export function flat(ctx, path, color) {
-  ctx.fillStyle = color;
+  ctx.fillStyle = dye(color);
   ctx.fill(path);
 }
 
 export function stroke(ctx, path, color, width) {
-  ctx.strokeStyle = color;
+  ctx.strokeStyle = dye(color);
   ctx.lineWidth = width;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';

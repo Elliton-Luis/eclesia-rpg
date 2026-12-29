@@ -19,3 +19,18 @@
 .giftgot { display: flex; align-items: center; gap: 24px; }
 .giftgot > div { flex: 1; }
 .giftgot .price { color: #a01c26; }
+
+/* ---------- Alfaiate e tesouros ---------- */
+.skins { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 12px 0; text-align: left; }
+.skin { display: flex; align-items: center; gap: 12px; padding: 10px; background: rgba(14, 7, 10, 0.5); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 4px; }
+.skin.on { border-color: #ffd75a; }
+.skin img { width: 104px; height: 104px; flex: none; background: radial-gradient(circle at 50% 40%, #54485a, #17101a 75%); border: 2px solid var(--ink); border-radius: 6px; }
+.skin > div { flex: 1; }
+.skin > div > b { display: block; font-size: 18px; }
+.skin .btn { margin-top: 6px; padding: 7px 14px; font-size: 14px; }
+.skin .btn:disabled { opacity: 0.4; cursor: default; }
+.skincost { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 14px; }
+.skincost .ok { color: #b9f0a0; }
+.skincost .miss { color: #ff9d8c; }
+.invrow.unknown { opacity: 0.45; cursor: default; }
+.invrow.unknown .sicon { display: flex; align-items: center; justify-content: center; font: 800 26px var(--title); background: #1a1320; }

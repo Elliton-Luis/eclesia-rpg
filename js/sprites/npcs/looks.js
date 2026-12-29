@@ -3,6 +3,7 @@ export const NPC_LOOKS = {
   forge: { robe: '#5b3a2a', head: 'bald', beard: '#5a3524', prop: 'hammer', under: ['apron'], wide: 1.15 },
   shop: { robe: '#28455c', head: 'cap', headColor: '#203a50', beard: '#5b3d28', prop: 'purse', behind: ['pack'] },
   skills: { robe: '#45275c', head: 'wizard', headColor: '#3a2150', beard: '#8b8791', prop: 'orbStaff', over: ['shawl'], shawl: '#5d3a78' },
+  tailor: { robe: '#6d2a45', head: 'long', headColor: '#4b2f20', prop: 'basket', over: ['shawl'], shawl: '#b58a3c' },
   guide: { robe: '#2f4d33', head: 'hood', headColor: '#28432e', prop: 'book' },
   tavern: { robe: '#694a2b', head: 'hair', headColor: '#4b2f20', beard: '#4b2f20', prop: 'mug', under: ['whiteApron'], wide: 1.2 },
   tower: { robe: '#3a3566', head: 'long', headColor: '#a9a4b0', beard: '#a9a4b0', prop: 'book', over: ['shawl'], shawl: '#4d4685' },

@@ -1,5 +1,6 @@
 import { GIFTS } from '../data/chests.js';
 import { SUBCLASSES } from '../data/classes.js';
+import { TREASURES } from '../data/treasures.js';
 import { TILE } from '../data/constants.js';
 import { clamp } from '../data/utils.js';
 import { byId } from '../dom.js';
@@ -97,6 +98,7 @@ export const saves = {
       ownedRelics: JSON.parse(JSON.stringify(p.ownedRelics)),
       gifts: [...p.gifts],
       hiddenLooks: [...p.hiddenLooks],
+      charms: [...p.charms],
       items: JSON.parse(JSON.stringify(p.items)),
       mw: (p.mw && typeof p.mw.kind === 'string') ? JSON.parse(JSON.stringify(p.mw)) : null,
       supreme: p.supreme ? JSON.parse(JSON.stringify(p.supreme)) : null,
@@ -225,6 +227,8 @@ export const saves = {
     // Os atributos salvos já contam os dons; aqui volta só a lista.
     p.gifts = (this._arr(pl.gifts) || []).filter(id => Object.hasOwn(GIFTS, id));
     p.hiddenLooks = this._arr(pl.hiddenLooks) || [];
+    p.charms = (this._arr(pl.charms) || []).filter(id => Object.hasOwn(TREASURES, id));
+    this.dropLostCharms();
     if (pl.items && typeof pl.items === 'object') p.items = Object.assign({}, p.items, pl.items);
     if (pl.mw && typeof pl.mw.kind === 'string') p.mw = pl.mw;
     if (pl.supremeBlessed) {

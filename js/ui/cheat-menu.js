@@ -7,6 +7,8 @@ import { CRYSTAL_SITES, DUNGEONS } from '../data/dungeons.js';
 import { MONSTERS } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
 import { RELICS } from '../data/relics.js';
+import { SKINS } from '../data/skins.js';
+import { TREASURES } from '../data/treasures.js';
 import { EXTRA_SKILLS } from '../data/skills.js';
 import { byId } from '../dom.js';
 import { freeSpot } from '../systems/cheat-console.js';
@@ -59,6 +61,18 @@ const TABS = {
       ['Ir até um baú', CHESTS.map(c => ({ label: `${CHEST_TIERS[c.tier].name}: ${regionName(c.id.slice(4))}`, leave: true, run: go(game, c.x, c.y + 1) }))]
     ];
   },
+  Coleção: game => [
+    ['Tesouros (ficam salvos na conta)', Object.entries(TREASURES).map(([id, t]) => ({ label: `${t.name} (${game.collection.items[id] || 0})`, icon: id, tip: t.text, run: () => { game.gainTreasure(id); return `${t.name}: agora são ${game.collection.items[id]}.`; } }))],
+    ['Skins (ficam salvas na conta)', [
+      ...Object.entries(SKINS).map(([id, s]) => ({ label: s.name, on: game.player?.skin === id, run: () => {
+        if (!game.collection.skins.includes(id)) game.collection.skins.push(id);
+        game.wearSkin(id);
+        return `Skin ${s.name} em uso.`;
+      } })),
+      { label: 'Original', on: !game.player?.skin, run: () => { game.wearSkin(null); return 'Visual original.'; } }
+    ]],
+    ['Lugar', [{ label: 'Ir até a Alfaiate Inês', leave: true, run: go(game, 110, 127) }]]
+  ],
   Chefes: game => CRYSTAL_SITES.map(({ boss }) => {
     const chest = CHESTS.find(c => c.boss === boss), lair = DUNGEONS.find(d => d.boss === boss);
     const at = lair ? { x: lair.bossAt.x, y: lair.bossAt.y + 5 } : { x: chest.x - 5, y: chest.y + 5 };

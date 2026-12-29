@@ -47,6 +47,19 @@ const ICONS = {
   rolamento: [WOOD, line('M-15 9 A18 18 0 1 1 5 17', '#f0c27a', 4) + fill('M10 9 L-1 23 L-4 9 Z', '#f0c27a') + at(0, -1, 0.42, shield(STEEL, at(0, 0, 0.9, cross(RED))))],
   salto_arcano: [VIOLET, at(-9, 0, 0.72, portal) + at(11, 0, 0.72, portal) + line('M-7 0 H8 M4 -4 L8 0 L4 4', LIGHT, 2.2)],
   graca_divina: [LIGHT, flat('M-9 -24 H9 L17 22 H-17 Z', 'rgba(255,240,168,.5)') + at(0, 2, 0.86, hands)],
+  // Tesouros
+  pedra_vermelha: [RED, fill('M-17 6 L-12 -10 L0 -17 L13 -11 L18 4 L9 16 L-9 16 Z', '#c4202c') + flat('M-12 -10 L0 -17 L-3 -4 L-17 6 Z', '#ff7a72') + flat('M-3 -4 L13 -11 L8 5 Z', '#e8434a') + line('M-3 -4 L8 5 L9 16 M-3 -4 L-9 16', '#7a0f1a', 0.6)],
+  olho_vidro: [SKY, fill(circle(16), '#f4f1e6') + fill(circle(8.5, 2, 0), '#3f8fd0') + flat(circle(4, 2, 0), '#12101a') + flat(circle(3, -4, -7), '#fff') + line('M-14 6 Q-9 5 -7 8 M-12 -8 Q-9 -6 -8 -7', '#d2575c', 0.5)],
+  anel_prata: [STEEL, line(circle(13, 0, 2), '#d5dbe8', 5) + flat('M-8 -8 Q0 -14 8 -8 L6 -6 Q0 -10 -6 -6 Z', '#fff')],
+  jade_peregrina: [GREEN, fill('M0 -19 C14 -19 18 -6 16 5 C14 15 6 19 0 19 C-6 19 -14 15 -16 5 C-18 -6 -14 -19 0 -19 Z', '#2f9e6b') + fill(circle(5, 0, -8), '#1b2b26') + flat('M-12 -4 Q-12 8 -4 14 Q-14 10 -12 -4 Z', '#a6f0c8') + line('M-6 4 Q2 0 8 6 M-4 11 Q2 8 6 12', '#1c6b48', 0.6)],
+  dente_fera: [BONE, fill('M-9 -17 Q2 -21 11 -15 Q14 4 -5 20 Q2 4 -9 -17 Z', BONE) + fill('M-11 -19 Q1 -24 13 -17 L12 -10 Q1 -15 -9 -11 Z', '#7a4a2c')],
+  lagrima_gelo: [SKY, drop('#bfeaff', at(0, 5, 0.9, frost))],
+  osso_santo: [BONE, at(0, 0, 1, fill('M-4 -9 C-13 -8 -13 -19 -5 -18 C-3 -23 5 -22 5 -17 C11 -16 10 -8 4 -9 L4 9 C13 8 13 19 5 18 C3 23 -5 22 -5 17 C-11 16 -10 8 -4 9 Z', BONE), 32) + at(0, 0, 0.5, cross(GOLD))],
+  moeda_antiga: [GOLD, fill(circle(17), '#b8862e') + fill(circle(12), '#d8a63c', 1.4) + flat('M-4 -8 Q4 -9 5 -2 L7 2 L4 3 L4 7 H-5 Q-2 2 -6 -2 Z', '#7c5414') + line('M-9 5 L8 -7', '#f8dc8c', 0.8)],
+  cristal_preto: [VIOLET, fill('M-3 -21 L7 -10 L6 14 L-3 20 L-10 12 L-10 -9 Z', '#1d1530') + fill('M8 -2 L16 5 L14 17 L6 18 Z', '#2b2048') + fill('M-11 3 L-18 9 L-15 18 L-7 18 Z', '#2b2048') + flat('M-3 -18 L-7 -8 L-7 10 L-4 14 Z', '#8f5cf0')],
+  pena_prata: [STEEL, at(0, 0, 1, fill('M0 -22 C11 -12 10 6 1 14 C-9 7 -10 -12 0 -22 Z', '#e2e8f4') + line('M0 -14 V21', '#8a93a8', 1) + flat('M2 2 L9 -3 L8 1 L2 6 Z', '#aeb7ca'), 28)],
+  anel_rubi: [RED, line(circle(12, 0, 7), GOLD, 5) + at(0, -10, 0.66, gem('#e2223a'))],
+  coracao_ambar: [FIRE, rays(8, 18, 23, '#ffcf4a', 1.4) + heart('#f09a1f') + flat('M-3 -4 l3 3 l3 -4 l1 5 l4 1 l-4 2 l0 4 l-4 -2 l-4 2 l1 -5 l-3 -2 z', '#6a3208')],
   // Dons dos baús
   dom_vigor: [GREEN, at(-2, 0, 0.94, heart(RED)) + rise(GREEN)],
   dom_passos: [SKY, at(-2, -1, 0.9, boot(WOOD)) + rise(SKY)],
@@ -135,5 +148,7 @@ const UNKNOWN = [GOLD, star(GOLD)];
 
 export const hasIcon = id => id in ICONS;
 export const iconSvg = id => `<svg viewBox="-24 -24 48 48" aria-hidden="true">${(ICONS[id] || UNKNOWN)[1]}</svg>`;
+// O mesmo desenho como arquivo SVG, para o canvas.
+export const iconFile = (id, size) => iconSvg(id).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" `);
 // `size` escolhe uma variação do CSS: big ou mini.
 export const icon = (id, size = '') => `<span class="opt-icon ${size}" style="--c:${(ICONS[id] || UNKNOWN)[0]}">${iconSvg(id)}</span>`;

@@ -8,16 +8,17 @@ const skillList = sub => sub.skills.map(x => `<span class="skl">${icon(x.id, 'mi
 export const menu = {
   // Retrato da classe gerado no canvas reaproveitando o sprite procedural do
   // jogador (corpo + rosto), mantendo visual idêntico ao personagem in-game.
-  classSprite(subId) {
+  classSprite(subId, skin = this.collection.worn[subId] || null) {
     if (!this._sprites) this._sprites = {};
-    if (this._sprites[subId]) return this._sprites[subId];
+    const key = `${subId}-${skin || ''}`;
+    if (this._sprites[key]) return this._sprites[key];
     const cv = document.createElement('canvas');
     cv.width = 96;
     cv.height = 96;
     const ctx = cv.getContext('2d');
-    drawFigurePortrait(ctx, subId);
-    this._sprites[subId] = cv.toDataURL();
-    return this._sprites[subId];
+    drawFigurePortrait(ctx, subId, skin);
+    this._sprites[key] = cv.toDataURL();
+    return this._sprites[key];
   },
 
   buildMenu() {

@@ -7,6 +7,7 @@ const CLERGY_THEME = { capela: 'diacono', padre: 'padre', bispo: 'bispo' };
 function npcTheme(npc) {
   if (npc.kind === 'church') return CLERGY_THEME[npc.rank] || 'padre';
   if (npc.kind === 'pope') return 'papa';
+  if (npc.kind === 'tailor') return 'skills';
   return npc.kind;
 }
 

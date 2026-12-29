@@ -9,6 +9,7 @@ import { World } from './world/world.js';
 import { byId } from './dom.js';
 import { menu } from './ui/menu.js';
 import { cheatMenu } from './ui/cheat-menu.js';
+import { tailor } from './ui/tailor.js';
 import { keepPanelsOnScreen } from './ui/fit.js';
 import { hud } from './ui/hud.js';
 import { theme } from './ui/theme.js';
@@ -22,6 +23,7 @@ import { interactions } from './systems/interactions.js';
 import { DODGE_DAMAGE } from './data/dodge.js';
 import { dodge } from './systems/dodge.js';
 import { chests, chestNpcs } from './systems/chests.js';
+import { collectionSystem } from './systems/collection.js';
 import { mageTricks } from './systems/mage-tricks.js';
 import { travel, dungeonGates } from './systems/travel.js';
 import { INTRO } from './data/lore.js';
@@ -109,6 +111,7 @@ const GAME = {
     this.resize();
     window.addEventListener('resize', () => this.resize());
 
+    this.loadCollection();
     this.world = new World();
 
     this.npcs = NPC_DEFS.map(n => Object.assign({}, n, {
@@ -226,6 +229,7 @@ const GAME = {
     else if (Math.random() < 0.07) this.spawnAnjo();
 
     this.player = new Player(sub, this.startPos.x, this.startPos.y, this);
+    this.dressPlayer();
     // O mouse é sempre a referência de mira: o alvo inicia na posição do jogador
     // e só se move quando o cursor se move. Andar não altera a direção da mira.
     this.mouseActive = true;
@@ -421,6 +425,6 @@ const GAME = {
 };
 
 GAME.sfx = sfx;
-Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
+Object.assign(GAME, menu, hud, theme, dialog, buildings, shops, records, inventory, cheats, cheatMenu, interactions, travel, dodge, mageTricks, chests, collectionSystem, tailor, input, zones, combat, effects, render, quality, playerDamage, enemyCombat, bosses, progression, saves, charity);
 
 export { GAME };

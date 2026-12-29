@@ -31,7 +31,8 @@ export const bosses = {
     const lootConfig = dangerLoot(regionDanger);
 
     const goldAmount = randint(d.gold[0], d.gold[1]);
-    const finalGold = Math.round(goldAmount * lootConfig.goldMult);
+    const finalGold = Math.round(goldAmount * lootConfig.goldMult * this.player.giftMult('gold'));
+    this.dropTreasure(m);
     if (finalGold > 0) this.pickups.push(new Pickup(m.x, m.y - 10, 'coin', finalGold));
     
     if (Math.random() < lootConfig.heartChance) this.pickups.push(new Pickup(m.x + rand(-10,10), m.y - 20, 'heart'));

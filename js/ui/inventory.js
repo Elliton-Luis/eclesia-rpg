@@ -1,6 +1,7 @@
 import { HOTBAR_SLOTS, T } from '../data/constants.js';
 import { EXTRA_SKILLS } from '../data/skills.js';
 import { giftFor } from '../data/chests.js';
+import { MAX_CHARMS, RARITIES, TREASURES } from '../data/treasures.js';
 import { RELICS, MAX_RELICS } from '../data/relics.js';
 import { SUBCLASSES, CASTAS } from '../data/classes.js';
 import { byId, COIN } from '../dom.js';
@@ -50,22 +51,32 @@ export const inventory = {
     if (!p) return;
     const el = byId('inventoryPanel');
     const equipped = this.hotbarCount(p), chests = this.chestCount();
-    el.innerHTML = `
-      <h2>INVENTÁRIO</h2>
-      <div class="sub">O aprendizado é livre — a <b>hotbar</b> comporta até ${HOTBAR_SLOTS} habilidades equipadas. Selecione com o <b>scroll</b> e use com o <b>clique esquerdo</b>; o ataque padrão (tecla J) fica à esquerda, fora da hotbar.</div>
-      <div class="invbar-label">HOTBAR · ${equipped}/${HOTBAR_SLOTS} equipadas · clique num ocupado para remover · arraste para rearranjar</div>
-      <div class="inv-hotbar">${this.hotbarHtml(p)}</div>
-      ${this.assignBarHtml(p)}
-      <div class="inv-sec">HABILIDADES APRENDIDAS</div>
-      <div class="invlist">${this.learnedHtml(p)}</div>
-      <div class="inv-sec">DISPONÍVEIS PARA APRENDER</div>
-      <div class="invlist">${this.availableHtml(p)}</div>
-      <div class="inv-sec">RELIQUIAS · ${p.relics.length}/${MAX_RELICS} equipadas</div>
-      <div class="invlist">${this.relicsHtml(p)}</div>
-      <div class="inv-sec">DONS DOS BAÚS · ${chests.open} de ${chests.total} baús abertos</div>
-      <div class="invlist">${this.giftsHtml(p)}</div>
-      <button class="btn ghost" id="closeInventory">Fechar (Esc)</button>
-    `;
+    const tabs = {
+      Habilidades: () => `
+        <div class="sub">A barra leva até ${HOTBAR_SLOTS} habilidades. Escolha com o <b>scroll</b> e use com o <b>clique esquerdo</b>.</div>
+        <div class="invbar-label">BARRA · ${equipped}/${HOTBAR_SLOTS} · clique para remover · arraste para trocar de lugar</div>
+        <div class="inv-hotbar">${this.hotbarHtml(p)}</div>
+        ${this.assignBarHtml(p)}
+        <div class="inv-sec">HABILIDADES APRENDIDAS</div>
+        <div class="invlist">${this.learnedHtml(p)}</div>
+        <div class="inv-sec">DISPONÍVEIS PARA APRENDER</div>
+        <div class="invlist">${this.availableHtml(p)}</div>`,
+      Tesouros: () => `
+        <div class="sub">Os tesouros ficam com você em todas as jornadas. Use até ${MAX_CHARMS} de cada vez, ou troque-os por skins com a Alfaiate Inês, na vila.</div>
+        <div class="inv-sec">TESOUROS · ${p.charms.length}/${MAX_CHARMS} em uso</div>
+        <div class="invlist">${this.treasuresHtml(p)}</div>`,
+      'Relíquias e dons': () => `
+        <div class="inv-sec">RELÍQUIAS · ${p.relics.length}/${MAX_RELICS} equipadas</div>
+        <div class="invlist">${this.relicsHtml(p)}</div>
+        <div class="inv-sec">DONS DOS BAÚS · ${chests.open} de ${chests.total} baús abertos</div>
+        <div class="invlist">${this.giftsHtml(p)}</div>`
+    };
+    const tab = this.invTab || 'Habilidades';
+    el.innerHTML = `<h2>INVENTÁRIO</h2>
+      <div class="cheattabs">${Object.keys(tabs).map(t => `<button class="cheattab${t === tab ? ' on' : ''}" data-tab="${t}">${t}</button>`).join('')}</div>
+      ${tabs[tab]()}
+      <button class="btn ghost" id="closeInventory">Fechar (Esc)</button>`;
+    el.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { this.invTab = b.dataset.tab; this.buildInventory(); }; });
     this.bindInventory(p, el);
   },
 
@@ -182,6 +193,19 @@ export const inventory = {
           <div class="desc">${r.desc}</div>
         </div>
         <div class="side">${side}</div>
+      </div>`;
+    }).join('');
+  },
+
+  treasuresHtml(p) {
+    const { items } = this.collection;
+    return Object.entries(TREASURES).map(([id, t]) => {
+      const count = items[id] || 0, { color, name } = RARITIES[t.rarity];
+      if (!count) return `<div class="invrow unknown" style="--c:#555"><div class="sicon">?</div><div class="meta"><b>Tesouro desconhecido</b><div class="desc">${name}</div></div></div>`;
+      return `<div class="invrow relic" style="--c:${color}">
+        <div class="sicon" style="background:${color}">${iconSvg(id)}</div>
+        <div class="meta"><b>${t.name}${count > 1 ? ` ×${count}` : ''}</b><div class="stats"><span style="color:${color}">${name}</span><span>${t.text}</span></div><div class="desc">${t.desc}</div></div>
+        <div class="side"><button class="btn${p.charms.includes(id) ? '' : ' ghost'} min" data-charm="${id}">${p.charms.includes(id) ? 'EM USO' : 'USAR'}</button></div>
       </div>`;
     }).join('');
   },
@@ -306,6 +330,7 @@ export const inventory = {
       };
     });
 
+    el.querySelectorAll('[data-charm]').forEach(b => { b.onclick = () => { this.toggleCharm(b.dataset.charm); this.buildInventory(); this.hud(); }; });
     el.querySelectorAll('[data-look]').forEach(b => {
       b.onclick = () => {
         const id = b.dataset.look;

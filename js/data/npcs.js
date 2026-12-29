@@ -4,6 +4,7 @@ export const NPC_DEFS = [
   { id: 'ferreiro', name: 'Ferreiro', kind: 'forge', x: 111, y: 121, color: '#b5651d', accent: '#ffb020' },
   { id: 'vendedor', name: 'Vendedor', kind: 'shop', x: 120, y: 121, color: '#2980b9', accent: '#7ec8e3' },
   { id: 'mestre', name: 'Mestre das Artes', kind: 'skills', x: 125, y: 121, color: '#8e44ad', accent: '#d8a1ff' },
+  { id: 'alfaiate', name: 'Alfaiate Inês', kind: 'tailor', x: 110, y: 125, color: '#9c3f5a', accent: '#ffcf9a' },
   { id: 'guia', name: 'Cronista', kind: 'guide', x: 116, y: 124, color: '#27ae60', accent: '#a8e6a1',
     // Revelações progressivas conforme o Nível de Batalha: cada fala nova
     // acrescenta um fragmento do mundo sem repetir o que já foi contado.

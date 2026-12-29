@@ -25,6 +25,8 @@ export const interactions = {
       this.state = 'shop';
       this.buildShop();
       byId('shop').classList.remove('hidden');
+    } else if (npc.kind === 'tailor') {
+      this.openTailor();
     } else if (npc.kind === 'skills') {
       this.state = 'skills';
       this.buildSkillShop();

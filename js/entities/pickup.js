@@ -59,6 +59,9 @@ export class Pickup {
       g.text(this.x, this.y - 12, '+' + amt, '#7cff8a', 14);
       g.healEffect(p);
       g.sfx.pick();
+    } else if (this.kind === 'treasure') {
+      g.gainTreasure(this.value);
+      g.burst(this.x, this.y, '#fff6d8', 12, 180);
     } else if (this.kind === 'chest') {
       g.openChest(this.x, this.y, this.value);
     } else {

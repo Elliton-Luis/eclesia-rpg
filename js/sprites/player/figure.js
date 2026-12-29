@@ -1,6 +1,8 @@
 import { clamp } from '../../data/utils.js';
 import { bake, drawSprite } from '../engine/bake.js';
 import { INK, glow, shape, stroke } from '../engine/ink.js';
+import { SKINS } from '../../data/skins.js';
+import { dyed } from '../engine/dye.js';
 import { drawLooksBehind, drawLooksFront, paintVeins } from './looks.js';
 import { warrior, sword } from '../characters/warrior.js';
 import { deacon, deaconStaff } from '../characters/deacon.js';
@@ -142,27 +144,30 @@ export function drawFigure(ctx, p, t) {
   ctx.scale(side * FIGURE_SCALE, FIGURE_SCALE);
   if (p.dashT > 0) ctx.rotate(0.16);
   if (dodging) applyDodge(ctx, p, side);
+  const { aura, ghost } = SKINS[p.skin] || {};
+  if (aura) glow(ctx, 0, -6, 34 + Math.sin(t * 2.4) * 4, `${aura}66`);
+  if (ghost) ctx.globalAlpha *= ghost;
   const looks = p.looks(), info = { p, t, scale, top: body.box.top }, veins = looks.includes('veias_negras');
   if (looks.length) drawLooksBehind(ctx, looks, info);
   const paint = c => {
     c.save();
-    body.paint(c, pose);
+    dyed(p.skin, x => body.paint(x, pose))(c);
     c.restore();
     if (veins) paintVeins(c, pose.bob);
   };
-  drawSprite(ctx, bake(`${id}-${pose.key}${veins ? '-veias' : ''}`, body.box, scale, paint, { flash: p.hurtT > 0.2 }));
+  drawSprite(ctx, bake(`${id}-${p.skin || ''}-${pose.key}${veins ? '-veias' : ''}`, body.box, scale, paint, { flash: p.hurtT > 0.2 }));
   if (looks.length) drawLooksFront(ctx, looks, info);
   if (!dodging) {
     ctx.translate(hand.x, hand.y + pose.bob);
-    drawWeapon(ctx, p, aim, bake(`${id}-arma`, weapon.box, scale, weapon.paint), weapon);
+    drawWeapon(ctx, p, aim, bake(`${id}-${p.skin || ''}-arma`, weapon.box, scale, dyed(p.skin, weapon.paint)), weapon);
   }
   ctx.restore();
 }
 
-export function drawFigurePortrait(ctx, id) {
+export function drawFigurePortrait(ctx, id, skin = null) {
   const { body } = FIGURES[id];
   const { y, scale } = body.portrait;
   ctx.translate(48, y);
   ctx.scale(scale, scale);
-  drawSprite(ctx, bake(`${id}-retrato`, body.box, 2, c => body.paint(c, { step: 0, bob: 0 })));
+  drawSprite(ctx, bake(`${id}-${skin || ''}-retrato`, body.box, 2, dyed(skin, c => body.paint(c, { step: 0, bob: 0 }))));
 }

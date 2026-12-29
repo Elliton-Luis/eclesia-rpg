@@ -2,6 +2,7 @@ import { TILE } from '../data/constants.js';
 import { CHESTS, CHEST_TIERS, COMMON_GIFTS, GIFTS, giftFor } from '../data/chests.js';
 import { MONSTERS } from '../data/monsters.js';
 import { randArr } from '../data/utils.js';
+import { Pickup } from '../entities/pickup.js';
 import { byId } from '../dom.js';
 import { icon } from '../ui/icons/index.js';
 
@@ -65,6 +66,7 @@ export const chests = {
     this.burst(chest.px, chest.py - 10, color, 26, 300);
     this.ring(chest.px, chest.py, 70, 0.6, color, 5);
     this.sfx.upgrade();
+    this.pickups.push(new Pickup(chest.px + 34, chest.py + 10, 'treasure', this.rollTreasure()));
   },
 
   finishGift() {
