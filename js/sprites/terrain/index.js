@@ -1,78 +1,21 @@
 import { TILE, CHUNK } from '../../data/constants.js';
-import { drawTile, drawTileObject, isUnderPaths, isAnimated, isBakedTile } from './tile.js';
-import { drawPaths, drawWetGround } from './paths.js';
+import { drawTile } from './tile.js';
 import { drawGroundField } from './field.js';
-import { collectCanopies, drawCanopy } from './trees.js';
+import { drawCanopy } from './trees.js';
+import { CHUNK_PX, PAD, PAD_TOP } from './chunk.js';
+import { requestDrawing } from '../engine/pool.js';
 
-const CHUNK_PX = CHUNK * TILE;
-const PAD = 8;       // sobra lateral e inferior: copas e bandeiras que passam do tile
-const BAKE_BUDGET = 3; // milissegundos por quadro
-const PAD_TOP = TILE; // sobra superior: chaminés, cruzes e copas da primeira linha
-
-// Desenha o chunk numa imagem, em etapas: cada `yield` permite continuar no quadro seguinte.
-// Inclui um anel de 1 tile dos vizinhos para as emendas ficarem invisíveis.
-function* bakeSteps(world, ch, scale) {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil((CHUNK_PX + PAD * 2) * scale);
-  canvas.height = Math.ceil((CHUNK_PX + PAD_TOP + PAD) * scale);
-  const ctx = canvas.getContext('2d');
-  const tx0 = ch.cx * CHUNK, ty0 = ch.cy * CHUNK;
-  const left = Math.max(0, tx0 - 1), right = Math.min(world.cols - 1, tx0 + CHUNK);
-  const top = Math.max(0, ty0 - 1), bottom = Math.min(world.rows - 1, ty0 + CHUNK);
-  const animated = [];
-  ctx.scale(scale, scale);
-  ctx.translate(PAD - tx0 * TILE, PAD_TOP - ty0 * TILE);
-  drawGroundField(ctx, world, tx0 - 1, ty0 - 1, tx0 + CHUNK + 1, ty0 + CHUNK + 1);
-  yield;
-  drawWetGround(ctx, world, tx0 - 1, ty0 - 1, tx0 + CHUNK, ty0 + CHUNK);
-  yield;
-  for (let ty = top; ty <= bottom; ty++) {
-    for (let tx = left; tx <= right; tx++) { const c = world.tileAt(tx, ty); if (isUnderPaths(c)) drawTile(ctx, world, tx, ty, c, 0); }
-    if (ty % 3 === 0) yield;
-  }
-  drawPaths(ctx, world, tx0 - 1, ty0 - 1, tx0 + CHUNK, ty0 + CHUNK);
-  yield;
-  for (let ty = top; ty <= bottom; ty++) {
-    for (let tx = left; tx <= right; tx++) {
-      const c = world.tileAt(tx, ty);
-      if (!isUnderPaths(c) && isBakedTile(c)) drawTile(ctx, world, tx, ty, c, 0);
-      const inside = tx >= tx0 && tx < tx0 + CHUNK && ty >= ty0 && ty < ty0 + CHUNK;
-      if (inside && isAnimated(c, tx, ty)) animated.push([tx, ty, c]);
-    }
-    if (ty % 3 === 0) yield;
-  }
-  for (let ty = top; ty <= Math.min(world.rows - 1, ty0 + CHUNK + 1); ty++) {
-    for (let tx = left; tx <= right; tx++) drawTileObject(ctx, world, tx, ty, world.tileAt(tx, ty));
-    yield;
-  }
-  const canopies = collectCanopies(ctx, world, tx0, ty0, CHUNK);
-  Object.assign(ch, { animated, canopies, image: canvas, imageScale: scale, stale: false });
-}
-
-const needsBake = (ch, scale) => !ch.image || ch.imageScale !== scale || ch.stale;
-
-// Avança o desenho do chunk até o fim ou até `deadline`.
-function advanceBake(world, ch, scale, deadline) {
-  if (!ch.baking || ch.bakingScale !== scale) { ch.baking = bakeSteps(world, ch, scale); ch.bakingScale = scale; }
-  do {
-    if (ch.baking.next().done) { ch.baking = null; return; }
-  } while (performance.now() < deadline);
-}
-
-// Gasta poucos milissegundos por quadro com as imagens velhas da tela e com os vizinhos que ainda vão entrar nela.
-function bakeInBackground(world, x0, y0, x1, y1, scale) {
-  const deadline = performance.now() + BAKE_BUDGET;
-  const waiting = [];
-  for (const ch of world.chunks.values()) {
-    if (ch.cx < x0 - 1 || ch.cx > x1 + 1 || ch.cy < y0 - 1 || ch.cy > y1 + 1 || !needsBake(ch, scale)) continue;
-    const visible = ch.cx >= x0 && ch.cx <= x1 && ch.cy >= y0 && ch.cy <= y1;
-    waiting.push([visible ? 0 : ch.baking ? 1 : 2, ch]);
-  }
-  waiting.sort((a, b) => a[0] - b[0]);
-  for (const [, ch] of waiting) {
-    if (performance.now() >= deadline) return;
-    advanceBake(world, ch, scale, deadline);
-  }
+// Pede ao Worker a imagem do chunk. Se o tile mudar no meio do caminho, a versão muda e o resultado é descartado.
+function requestChunk(world, ch, scale, priority) {
+  const version = ch.version || 0;
+  if (ch.image && ch.imageScale === scale && ch.imageVersion === version) return;
+  const job = { type: 'chunk', cx: ch.cx, cy: ch.cy, scale, openTiles: [...world.openTiles], destroyedKeys: [...world.destroyedKeys] };
+  requestDrawing(`chunk-${ch.cx}-${ch.cy}-${scale}-${version}`, job, priority, result => {
+    const current = world.chunks.get(world.chunkKey(ch.cx, ch.cy)) === ch && (ch.version || 0) === version;
+    if (!current) return;
+    if (ch.image && ch.image.close) ch.image.close();
+    Object.assign(ch, result, { imageVersion: version });
+  }, true);
 }
 
 export function drawTerrain(ctx, world, cam, t, scale) {
@@ -80,23 +23,21 @@ export function drawTerrain(ctx, world, cam, t, scale) {
   const y0 = Math.max(0, Math.floor((cam.y - TILE) / CHUNK_PX));
   const x1 = Math.min(Math.ceil(world.cols / CHUNK) - 1, Math.floor((cam.x + cam.w + TILE) / CHUNK_PX));
   const y1 = Math.min(Math.ceil(world.rows / CHUNK) - 1, Math.floor((cam.y + cam.h + TILE) / CHUNK_PX));
-  const visible = [];
-  for (let cy = y0; cy <= y1; cy++) {
-    for (let cx = x0; cx <= x1; cx++) {
-      const ch = world.getChunk(cx, cy);
-      if (!ch.image) advanceBake(world, ch, scale, Infinity);
-      ctx.drawImage(ch.image, cx * CHUNK_PX - PAD, cy * CHUNK_PX - PAD_TOP, ch.image.width / ch.imageScale, ch.image.height / ch.imageScale);
-      visible.push(ch);
-    }
+  const visible = [], midX = (x0 + x1) / 2, midY = (y0 + y1) / 2;
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) visible.push(world.getChunk(cx, cy));
+  // enquanto a imagem não chega, aparece só a cor do chão
+  for (const ch of visible) if (!ch.image) drawGroundField(ctx, world, ch.cx * CHUNK, ch.cy * CHUNK, (ch.cx + 1) * CHUNK, (ch.cy + 1) * CHUNK);
+  for (const ch of visible) {
+    if (ch.image) ctx.drawImage(ch.image, ch.cx * CHUNK_PX - PAD, ch.cy * CHUNK_PX - PAD_TOP, ch.image.width / ch.imageScale, ch.image.height / ch.imageScale);
   }
   for (const ch of visible) {
-    for (const [tx, ty, c] of ch.animated) {
+    for (const [tx, ty, c] of ch.animated || []) {
       const x = tx * TILE, y = ty * TILE;
       if (x > cam.x + cam.w + TILE || x < cam.x - TILE * 2 || y > cam.y + cam.h + TILE || y < cam.y - TILE * 2) continue;
       drawTile(ctx, world, tx, ty, c, t);
     }
   }
-  bakeInBackground(world, x0, y0, x1, y1, scale);
+  for (const ch of world.chunks.values()) requestChunk(world, ch, scale, Math.hypot(ch.cx - midX, ch.cy - midY));
 }
 
 const CANOPY_REACH = 150; // a copa passa bastante do tile do tronco

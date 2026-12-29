@@ -1,4 +1,4 @@
-import { bake, drawSprite } from '../engine/bake.js';
+import { render, bakeAway, drawSprite } from '../engine/bake.js';
 import { goblin, archer } from '../characters/monsters/goblins.js';
 import { wolf, bat, bomber } from '../characters/monsters/forest.js';
 import { rat, boar, crocodile, werewolf, minotaur } from '../characters/monsters/beasts.js';
@@ -33,22 +33,47 @@ for (const { body } of Object.values(FIGURES)) {
 
 export const figureHeight = def => def.size * FIGURES[def.id].size;
 
-function framePose(m, t, fly) {
+const STILL = 'parado';
+
+function poseKey(m, t, fly) {
   const moving = fly || Math.hypot(m.vx, m.vy) > MOVING;
-  if (!moving) return { key: 'parado', step: 0, bob: 0, wing: 0, pulse: 0.5 };
-  const frame = Math.floor(t * (fly ? 9 : 10) + m.pose) % WALK_FRAMES, phase = frame / WALK_FRAMES * Math.PI * 2;
-  return { key: frame, step: Math.sin(phase), bob: -Math.abs(Math.sin(phase)) * 2, wing: Math.sin(phase), pulse: (1 + Math.sin(phase)) / 2 };
+  return moving ? Math.floor(t * (fly ? 9 : 10) + m.pose) % WALK_FRAMES : STILL;
+}
+
+function poseOf(key) {
+  if (key === STILL) return { step: 0, bob: 0, wing: 0, pulse: 0.5 };
+  const phase = key / WALK_FRAMES * Math.PI * 2;
+  return { step: Math.sin(phase), bob: -Math.abs(Math.sin(phase)) * 2, wing: Math.sin(phase), pulse: (1 + Math.sin(phase)) / 2 };
+}
+
+// Roda no Worker.
+export function renderFigure({ id, pose, scale, size, flash }) {
+  const { body } = FIGURES[id];
+  return render(body.box, scale, ctx => body.paint(ctx, poseOf(pose)), { flash, outline: 1.4 / size });
+}
+
+const prepared = new Set();
+const figureSprite = (id, pose, scale, size, flash, priority) => bakeAway(`bicho-${id}-${pose}`, { type: 'figure', id, pose, scale, size, flash }, priority);
+
+// No primeiro encontro com um monstro, pede todos os passos dele de uma vez.
+function prepare(id, scale, size) {
+  if (prepared.has(`${id}-${scale}`)) return;
+  prepared.add(`${id}-${scale}`);
+  for (const flash of [false, true]) for (const pose of [STILL, 0, 1, 2, 3, 4, 5]) figureSprite(id, pose, scale, size, flash, flash ? 4 : 2);
 }
 
 // Desenha o monstro com os pés em (0, 0).
 export function drawFigure(ctx, m, t, pixelRatio) {
   const def = m.def, { body } = FIGURES[def.id];
   if (m.pose === undefined) m.pose = Math.random() * WALK_FRAMES; // cada um no próprio passo
-  const size = figureHeight(def) / body.height, pose = framePose(m, t, body.fly);
-  const sprite = bake(`bicho-${def.id}-${pose.key}`, body.box, pixelRatio * size, c => body.paint(c, pose), { flash: m.hitT > 0, outline: 1.4 / size });
+  const size = figureHeight(def) / body.height, scale = pixelRatio * size, pose = poseKey(m, t, body.fly);
+  prepare(def.id, scale, size);
+  const sprite = figureSprite(def.id, pose, scale, size, m.hitT > 0, 0) || m.lastSprite;
+  if (!sprite) return;
+  m.lastSprite = sprite;
   ctx.save();
   // respiração de quem está parado, sem gerar outra imagem
-  ctx.scale(m.facing < 0 ? -size : size, size * (pose.key === 'parado' ? 1 + Math.sin(t * 3 + m.pose) * 0.02 : 1));
+  ctx.scale(m.facing < 0 ? -size : size, size * (pose === STILL ? 1 + Math.sin(t * 3 + m.pose) * 0.02 : 1));
   drawSprite(ctx, sprite);
   ctx.restore();
 }

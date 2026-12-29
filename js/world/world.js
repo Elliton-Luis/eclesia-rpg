@@ -27,17 +27,31 @@ export class World {
   chunkKey(cx, cy) { return cx + '_' + cy; }
   chunkSize() { return CHUNK; }
 
-  genChunk(cx, cy) {
+  genTiles(cx, cy) {
     const tiles = [];
     const o = cx * CHUNK, ot = cy * CHUNK;
-    const region = this.regionOfChunk(cx, cy);
     for (let ly = 0; ly < CHUNK; ly++) {
       tiles.push([]);
       for (let lx = 0; lx < CHUNK; lx++) {
         tiles[ly].push(this.charFor(o + lx, ot + ly));
       }
     }
-    return { cx, cy, tiles, region: region ? region.id : null, spawns: this.genSpawns(cx, cy) };
+    return tiles;
+  }
+
+  genChunk(cx, cy) {
+    const region = this.regionOfChunk(cx, cy);
+    return { cx, cy, tiles: this.genTiles(cx, cy), region: region ? region.id : null, spawns: this.genSpawns(cx, cy) };
+  }
+
+  // Troca as mudanças feitas no mapa (partida nova ou jogo salvo) e refaz o que já estava carregado.
+  restoreEdits(openTiles = [], destroyedKeys = []) {
+    this.openTiles = new Set(openTiles);
+    this.destroyedKeys = new Set(destroyedKeys);
+    for (const ch of this.chunks.values()) {
+      ch.tiles = this.genTiles(ch.cx, ch.cy);
+      ch.version = (ch.version || 0) + 1;
+    }
   }
 
   getChunk(cx, cy) {
@@ -69,7 +83,7 @@ export class World {
     for (const dy of [-reach, reach]) {
       for (const dx of [-reach, reach]) {
         const near = this.chunks.get(this.chunkKey(Math.floor((tx + dx) / CHUNK), Math.floor((ty + dy) / CHUNK)));
-        if (near) { near.stale = true; near.baking = null; }
+        if (near) near.version = (near.version || 0) + 1;
       }
     }
   }
@@ -131,6 +145,7 @@ export class World {
         d.monster = null;
       }
     }
+    if (ch.image && ch.image.close) ch.image.close();
     this.chunks.delete(this.chunkKey(ch.cx, ch.cy));
   }
 

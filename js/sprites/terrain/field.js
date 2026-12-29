@@ -2,6 +2,7 @@ import { WORLD_W, WORLD_H, TILE } from '../../data/constants.js';
 import { REGIONS } from '../../data/regions.js';
 import { hash2 } from '../../world/noise.js';
 import { groundColor, hexToRgb } from './colors.js';
+import { newCanvas, softContext } from '../engine/bake.js';
 
 const BLUR = 3, PASSES = 3;  // três médias seguidas: transição macia de ~9 tiles
 const PATCH = 7;             // tamanho, em tiles, das manchas claras e escuras do chão
@@ -56,10 +57,8 @@ function buildField(world) {
     weight[i] = 1;
   }
   const soft = rgb.map(blur), total = blur(weight);
-  const canvas = document.createElement('canvas');
-  canvas.width = WORLD_W;
-  canvas.height = WORLD_H;
-  const ctx = canvas.getContext('2d'), image = ctx.createImageData(WORLD_W, WORLD_H);
+  const canvas = newCanvas(WORLD_W, WORLD_H);
+  const ctx = softContext(canvas), image = ctx.createImageData(WORLD_W, WORLD_H);
   for (let i = 0; i < size; i++) {
     const light = 1 + (patchNoise(i % WORLD_W, Math.floor(i / WORLD_W)) - 0.5) * PATCH_AMOUNT;
     for (let k = 0; k < 3; k++) image.data[i * 4 + k] = total[i] > 0.01 ? soft[k][i] / total[i] * light : 48;

@@ -1,6 +1,6 @@
 import { TILE } from '../../data/constants.js';
 import { BUILDINGS } from '../../world/buildings.js';
-import { bake, drawSprite } from '../engine/bake.js';
+import { render, bakeAway, drawSprite } from '../engine/bake.js';
 import { paintHouse } from './house.js';
 import { paintChurch, paintChapel } from './church.js';
 
@@ -33,11 +33,18 @@ function hides(b, p) {
   return p.x > x - 12 && p.x < x + b.w * TILE + 12 && feet > b.y * TILE - extraTop(b) * 0.45 && feet < buildingFoot(b) + 1;
 }
 
-export function drawBuilding(ctx, b, player, scale) {
+// Roda no Worker.
+export function renderBuilding(b, scale) {
   const w = b.w * TILE, h = b.h * TILE;
   const box = { left: w / 2 + PAD, right: w / 2 + PAD, top: h + extraTop(b), bottom: 12 };
   const paint = PAINTERS[b.style] || paintHouse;
-  const sprite = bake(`casa-${b.x}-${b.y}`, box, scale, c => paint(c, b), { outline: 1.8 });
+  return render(box, scale, ctx => paint(ctx, b), { outline: 1.8 });
+}
+
+export function drawBuilding(ctx, b, player, scale) {
+  const sprite = bakeAway(`casa-${b.x}-${b.y}`, { type: 'building', x: b.x, y: b.y, scale }) || b.lastSprite;
+  if (!sprite) return;
+  b.lastSprite = sprite;
   const target = player && hides(b, player) ? (hasInterior(b) ? CHURCH_ALPHA : FADED_ALPHA) : 1;
   b.alpha = b.alpha === undefined ? target : b.alpha + (target - b.alpha) * 0.15;
   ctx.save();

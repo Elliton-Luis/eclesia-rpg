@@ -225,8 +225,7 @@ export const saves = {
 
     // --- Mundo (deltas permanentes + reabertura dos selos pelo nível) ---
     if (d.world) {
-      this.world.openTiles = new Set(this._arr(d.world.openTiles) || []);
-      this.world.destroyedKeys = new Set(this._arr(d.world.destroyedKeys) || []);
+      this.world.restoreEdits(this._arr(d.world.openTiles) || [], this._arr(d.world.destroyedKeys) || []);
     }
     this.applyBarriers();
 

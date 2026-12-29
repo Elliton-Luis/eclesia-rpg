@@ -127,6 +127,9 @@ const GAME = {
     byId('btnQuickSave').onclick = () => this.openSaveMenu();
 
     this.buildMenu();
+    // atrás do menu, o cenário da vila já fica pronto
+    this.cam.x = this.startPos.x - this.cw / 2;
+    this.cam.y = this.startPos.y - this.ch / 2;
 
     requestAnimationFrame(ts => { this.last = ts; this.loop(ts); });
   },
@@ -225,8 +228,7 @@ const GAME = {
 
     // Nova partida: o mundo é redefinido — barreiras de selos e árvores
     // destruídas não persistem entre runs.
-    this.world.openTiles.clear();
-    this.world.destroyedKeys.clear();
+    if (this.world.openTiles.size || this.world.destroyedKeys.size) this.world.restoreEdits();
     this.world.resetSpawns();
     this.world.update(0.01, this);
     this.applyBarriers();
